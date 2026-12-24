@@ -68,12 +68,12 @@ export default function PwaInstall() {
 
   return (
     <div className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md sm:inset-x-auto sm:right-5 sm:bottom-5 sm:mx-0 sm:w-[380px]">
-      <div className="glass-panel rounded-3xl p-4">
+      <div className="overflow-hidden rounded-[2rem] border border-ink-900/10 bg-cream-50 p-4 shadow-[0_24px_50px_-24px_rgba(7,19,13,0.65)]">
         <div className="flex items-start gap-3">
           <img src="/icons/icon-192.png" alt="" className="h-14 w-14 shrink-0 rounded-2xl" />
           <div className="min-w-0 flex-1">
-            <p className="font-display text-base font-extrabold text-white">📲 {t(lang, "installApp")}</p>
-            <p className="mt-1 text-sm leading-snug text-emerald-50/80">
+            <p className="font-display text-base font-extrabold text-ink-900">📲 {t(lang, "installApp")}</p>
+            <p className="mt-1 text-sm leading-snug text-ink-900/60">
               {ios ? t(lang, "iosHint") : t(lang, "installNote")}
             </p>
           </div>
@@ -81,7 +81,7 @@ export default function PwaInstall() {
             type="button"
             onClick={dismiss}
             aria-label={t(lang, "later")}
-            className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none text-emerald-50/70 transition hover:bg-white/10 hover:text-white"
+            className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none text-ink-900/60 transition hover:bg-ink-900/10 hover:text-ink-900"
           >
             ×
           </button>
@@ -91,14 +91,14 @@ export default function PwaInstall() {
             <button
               type="button"
               onClick={install}
-              className="lime-btn h-11 flex-1 rounded-xl text-sm font-extrabold"
+              className="grad-btn h-11 flex-1 rounded-full text-sm font-extrabold uppercase tracking-wide"
             >
               {t(lang, "installBtn")}
             </button>
             <button
               type="button"
               onClick={dismiss}
-              className="h-11 rounded-xl border border-lime-300/30 px-4 text-sm font-bold text-lime-100 transition hover:bg-lime-300/10"
+              className="h-11 rounded-full border border-ink-900/20 bg-cream-50 px-4 text-sm font-bold text-ink-900 transition hover:border-ink-900"
             >
               {t(lang, "later")}
             </button>

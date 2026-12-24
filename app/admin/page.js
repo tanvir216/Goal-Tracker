@@ -75,7 +75,7 @@ export default function AdminPage() {
 
   const statCards = stats ? [
     ["👥", lang === "bn" ? "মোট User" : "Total users", stats.totalUsers],
-    ["🟢", lang === "bn" ? "আজ সক্রিয়" : "Active today", stats.activeToday],
+    ["🟣", lang === "bn" ? "আজ সক্রিয়" : "Active today", stats.activeToday],
     ["🔥", lang === "bn" ? "এই সপ্তাহে সক্রিয়" : "Active this week", stats.activeThisWeek],
     ["🎯", lang === "bn" ? "মোট Goal" : "Total goals", stats.totalGoals],
     ["⏱️", lang === "bn" ? "এই সপ্তাহে মোট কাজ" : "Hours this week", `${stats.hoursThisWeek}h`],
@@ -84,36 +84,38 @@ export default function AdminPage() {
 
   return (
     <div className="summit-bg relative min-h-screen overflow-hidden">
-      <div className="contours pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="relative">
+            <div className="relative">
         <TopBar user={user} />
         <main className="mx-auto w-full max-w-7xl px-4 pb-14 pt-8 sm:px-6">
           <span className="kicker">🛡️ {lang === "bn" ? "শুধু Admin-এর জন্য · Full Control" : "Admin only · Full control"}</span>
-          <h1 className="headline mt-4 text-4xl text-white sm:text-5xl">
-            {lang === "bn" ? <>Admin <span className="amber">Basecamp</span></> : <>Admin <span className="amber">basecamp</span></>}
+          <h1 className="headline mt-3 text-4xl text-ink-900 sm:text-6xl">
+            {lang === "bn" ? <>Admin <span className="text-ember-500">Basecamp</span></> : <>Admin <span className="text-ember-500">basecamp</span></>}
           </h1>
-          <p className="mt-2 max-w-2xl text-sm font-semibold text-lime-50/75">
+          <p className="mt-2 max-w-2xl text-sm font-semibold text-ink-900/60">
             {lang === "bn"
               ? "কতজন User আছে, কারা আজ ও এই সপ্তাহে কাজ করেছে, কে কত ঘণ্টা কাজ করেছে — সব এখানে। Role বদল, Disable/Enable, Goal দেখা আর User মোছাও এখান থেকে।"
               : "How many users there are, who worked today and this week, and how many hours each person tracked. Change roles, disable or enable, view goals and delete users from here."}
           </p>
-          {error && <p className="mt-5 rounded-2xl border border-red-400/40 bg-red-500/15 p-4 font-bold text-red-200">{error} (403)</p>}
+          {error && <p className="mt-5 rounded-2xl border border-red-300 bg-red-500/15 p-4 font-bold text-red-700">{error} (403)</p>}
 
           {stats && (
             <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-              {statCards.map(([icon, label, value]) => (
-                <div key={label} className="panel panel-hover rounded-[1.8rem] p-5">
-                  <p className="text-2xl">{icon}</p>
-                  <p className="font-display mt-2 text-4xl font-black text-white">{value}</p>
-                  <p className="mt-1 text-[11px] font-black uppercase tracking-[0.16em] text-lime-300">{label}</p>
+              {statCards.map(([icon, label, value], i) => {
+                const styles = ["pitch-art text-white", "bg-volt-400 text-ink-900", "panel text-ink-900", "bg-ember-500 text-white", "panel text-ink-900", "bg-volt-400 text-ink-900"];
+                return (
+                <div key={label} className={`relative overflow-hidden rounded-[1.8rem] p-5 transition duration-300 hover:-translate-y-1.5 ${styles[i % styles.length]}`}>
+                  <p className="relative text-2xl">{icon}</p>
+                  <p className="display relative mt-2 text-4xl">{value}</p>
+                  <p className="relative mt-1 text-[11px] font-extrabold uppercase tracking-[0.16em] opacity-70">{label}</p>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
-          <section className="glass-panel mt-5 rounded-[2rem] p-6 sm:p-7">
+          <section className="panel mt-5 rounded-[2rem] p-6 sm:p-7">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="font-display text-xl font-black uppercase text-white">{t(lang, "users")} · {filtered.length}</h2>
+              <h2 className="font-display text-xl font-black uppercase text-ink-900">{t(lang, "users")} · {filtered.length}</h2>
               <div className="ml-auto w-full sm:w-80">
                 <input
                   type="search"
@@ -127,21 +129,21 @@ export default function AdminPage() {
             </div>
             <div className="mt-5 grid gap-3">
               {filtered.map((u) => (
-                <div key={u.id} className={`rounded-3xl border p-5 ${u.disabled ? "border-red-400/35 bg-red-500/[0.07]" : "border-lime-300/15 bg-black/25"}`}>
+                <div key={u.id} className={`rounded-3xl border p-5 ${u.disabled ? "border-red-300 bg-red-500/[0.07]" : "border-ink-900/10 bg-ink-900/5"}`}>
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-lime-300 to-lime-600 font-display text-lg font-black text-[#16260a]">
+                    <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-volt-400 to-volt-500 font-display text-lg font-black text-ink-900">
                       {(u.name || u.email || "?").slice(0, 1).toUpperCase()}
-                      <span className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#0b1a2c] ${u.activeToday ? "bg-lime-400" : "bg-zinc-500"}`} />
+                      <span className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-cream-50 ${u.activeToday ? "bg-volt-400" : "bg-zinc-500"}`} />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate font-bold text-white">
+                      <p className="truncate font-bold text-ink-900">
                         {u.name}
-                        {user && u.id === user.id && <span className="ml-2 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black uppercase text-amber-950">{lang === "bn" ? "আপনি" : "You"}</span>}
+                        {user && u.id === user.id && <span className="ml-2 rounded-full bg-volt-400 px-2 py-0.5 text-[10px] font-black uppercase text-ink-900">{lang === "bn" ? "আপনি" : "You"}</span>}
                         {u.disabled && <span className="ml-2 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-black uppercase text-white">Disabled</span>}
                       </p>
-                      <p className="truncate text-sm text-lime-50/65">{u.email} · {u.provider}</p>
+                      <p className="truncate text-sm text-ink-900/60">{u.email} · {u.provider}</p>
                     </div>
-                    <span className={`ml-auto rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wider ${u.role === "admin" ? "bg-amber-400 text-amber-950" : "bg-lime-400/20 text-lime-200"}`}>
+                    <span className={`ml-auto rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wider ${u.role === "admin" ? "bg-volt-400 text-ink-900" : "bg-volt-400/25 text-ink-900/60"}`}>
                       {u.role}
                     </span>
                   </div>
@@ -153,9 +155,9 @@ export default function AdminPage() {
                       ["Goals", u.goalCount],
                       [lang === "bn" ? "এই সপ্তাহে কাজ" : "Hours this week", `${u.hoursThisWeek}h`],
                     ].map(([label, value]) => (
-                      <div key={label} className="rounded-2xl bg-white/[0.04] px-2 py-2.5">
-                        <p className="truncate text-sm font-black text-white">{value}</p>
-                        <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-lime-200/70">{label}</p>
+                      <div key={label} className="rounded-2xl bg-ink-900/5 px-2 py-2.5">
+                        <p className="truncate text-sm font-black text-ink-900">{value}</p>
+                        <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-900/60">{label}</p>
                       </div>
                     ))}
                   </div>
@@ -168,27 +170,27 @@ export default function AdminPage() {
                         {t(lang, "makeUser")}
                       </button>
                     ) : (
-                      <button disabled={busyId === u.id} onClick={() => patch(u.id, { role: "admin" })} className="rounded-full bg-amber-400 px-4 py-2 text-sm font-black text-amber-950 transition hover:bg-amber-300 disabled:opacity-50">
+                      <button disabled={busyId === u.id} onClick={() => patch(u.id, { role: "admin" })} className="rounded-full bg-volt-400 px-4 py-2 text-sm font-black text-ink-900 transition hover:bg-volt-300 disabled:opacity-50">
                         {t(lang, "makeAdmin")}
                       </button>
                     )}
                     {u.disabled ? (
-                      <button disabled={busyId === u.id} onClick={() => patch(u.id, { disabled: false })} className="lime-btn rounded-full px-4 py-2 text-sm font-black disabled:opacity-50">
+                      <button disabled={busyId === u.id} onClick={() => patch(u.id, { disabled: false })} className="grad-btn rounded-full px-4 py-2 text-sm font-black disabled:opacity-50">
                         ✅ {lang === "bn" ? "Enable করুন" : "Enable"}
                       </button>
                     ) : (
-                      <button disabled={busyId === u.id} onClick={() => patch(u.id, { disabled: true })} className="rounded-full border border-orange-400/50 bg-orange-500/15 px-4 py-2 text-sm font-bold text-orange-200 transition hover:bg-orange-500/25 disabled:opacity-50">
+                      <button disabled={busyId === u.id} onClick={() => patch(u.id, { disabled: true })} className="rounded-full border border-ember-400/60 bg-ember-400/15 px-4 py-2 text-sm font-bold text-ember-500 transition hover:bg-ember-400/25 disabled:opacity-50">
                         🚫 {lang === "bn" ? "Disable করুন" : "Disable"}
                       </button>
                     )}
-                    <button disabled={busyId === u.id} onClick={() => deleteUser(u)} className="ml-auto rounded-full border border-red-400/50 bg-red-500/15 px-4 py-2 text-sm font-bold text-red-200 transition hover:bg-red-500/25 disabled:opacity-50">
+                    <button disabled={busyId === u.id} onClick={() => deleteUser(u)} className="ml-auto rounded-full border border-red-300 bg-red-500/15 px-4 py-2 text-sm font-bold text-red-700 transition hover:bg-red-500/25 disabled:opacity-50">
                       🗑️ {lang === "bn" ? "User মুছুন" : "Delete user"}
                     </button>
                   </div>
                 </div>
               ))}
               {!filtered.length && !error && (
-                <p className="rounded-3xl border border-lime-300/15 bg-black/25 p-6 text-center font-semibold text-lime-50/75">
+                <p className="rounded-3xl border border-ink-900/10 bg-ink-900/5 p-6 text-center font-semibold text-ink-900/60">
                   {search
                     ? (lang === "bn" ? "এই নাম/Email-এ কোনো User পাওয়া যায়নি।" : "No user matches that search.")
                     : (lang === "bn" ? "এখনো কোনো User নেই।" : "No users yet.")}
@@ -200,19 +202,19 @@ export default function AdminPage() {
           {detail && (
             <section className="panel mt-5 rounded-[2rem] p-6 sm:p-7">
               <div className="flex flex-wrap items-center gap-3">
-                <h2 className="font-display text-xl font-black uppercase text-white">
+                <h2 className="font-display text-xl font-black uppercase text-ink-900">
                   {detail.user.icon || "🎯"} {detail.user.name}
                 </h2>
-                <span className="rounded-full bg-lime-400/20 px-3 py-1 text-xs font-black text-lime-200">{detail.user.email}</span>
+                <span className="rounded-full bg-volt-400/25 px-3 py-1 text-xs font-black text-ink-900/60">{detail.user.email}</span>
                 <button onClick={() => setDetail(null)} className="ghost-btn ml-auto rounded-full px-4 py-2 text-sm font-bold">
                   {lang === "bn" ? "বন্ধ করুন" : "Close"}
                 </button>
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {detail.goals.map((g) => (
-                  <div key={g.id} className="rounded-3xl border border-lime-300/15 bg-black/25 p-5">
-                    <p className="font-display font-black uppercase text-white">{g.icon} {g.title}</p>
-                    <p className="mt-1 text-xs font-bold uppercase tracking-wider text-lime-300">{g.category} · {g.startDate || "—"} → {g.endDate || "—"}</p>
+                  <div key={g.id} className="rounded-3xl border border-ink-900/10 bg-ink-900/5 p-5">
+                    <p className="font-display font-black uppercase text-ink-900">{g.icon} {g.title}</p>
+                    <p className="mt-1 text-xs font-bold uppercase tracking-wider text-ember-500">{g.category} · {g.startDate || "—"} → {g.endDate || "—"}</p>
                     <div className="mt-3 grid grid-cols-2 gap-2 text-center">
                       {[
                         [lang === "bn" ? "মোট কাজ" : "Total", `${Math.round((g.totalMinutes / 60) * 10) / 10}h`],
@@ -220,19 +222,19 @@ export default function AdminPage() {
                         [lang === "bn" ? "সক্রিয় দিন" : "Active days", g.activeDays],
                         ["Milestone", `${g.milestonesDone}/${g.milestonesTotal}`],
                       ].map(([label, value]) => (
-                        <div key={label} className="rounded-2xl bg-white/[0.04] px-2 py-2">
-                          <p className="text-sm font-black text-white">{value}</p>
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-lime-200/70">{label}</p>
+                        <div key={label} className="rounded-2xl bg-ink-900/5 px-2 py-2">
+                          <p className="text-sm font-black text-ink-900">{value}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-ink-900/60">{label}</p>
                         </div>
                       ))}
                     </div>
-                    <p className="mt-3 text-xs font-semibold text-lime-50/65">
+                    <p className="mt-3 text-xs font-semibold text-ink-900/60">
                       {lang === "bn" ? "শেষ কাজের দিন" : "Last active day"}: {g.lastDay || "—"}
                     </p>
                   </div>
                 ))}
                 {!detail.goals.length && (
-                  <p className="rounded-3xl border border-lime-300/15 bg-black/25 p-5 font-semibold text-lime-50/75">
+                  <p className="rounded-3xl border border-ink-900/10 bg-ink-900/5 p-5 font-semibold text-ink-900/60">
                     {lang === "bn" ? "এই User এখনো কোনো Goal বানায়নি।" : "This user has not created any goal yet."}
                   </p>
                 )}

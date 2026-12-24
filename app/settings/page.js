@@ -44,7 +44,7 @@ function PasswordField({ id, label, value, onChange, autoComplete }) {
           onClick={() => setShow((v) => !v)}
           aria-label={show ? "Hide password" : "Show password"}
           title={show ? "Hide password" : "Show password"}
-          className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-lime-200/80 transition hover:bg-lime-400/15 hover:text-lime-300 focus:outline-none focus:ring-2 focus:ring-lime-400/50"
+          className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-ink-900/60 transition hover:bg-volt-400/25 hover:text-ember-500 focus:outline-none focus:ring-2 focus:ring-volt-400"
         >
           <EyeIcon open={show} />
         </button>
@@ -147,61 +147,60 @@ export default function SettingsPage() {
   if (!user) {
     return (
       <div className="summit-bg grid min-h-screen place-items-center">
-        <p className="font-display text-lg font-black uppercase tracking-widest text-lime-300">Loading…</p>
+        <p className="font-display text-lg font-black uppercase tracking-widest text-ember-500">Loading…</p>
       </div>
     );
   }
 
   return (
     <div className="summit-bg relative min-h-screen overflow-hidden">
-      <div className="contours pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className="relative">
         <TopBar user={user} />
         <main className="mx-auto w-full max-w-5xl px-4 pb-14 pt-8 sm:px-6">
           <span className="kicker">⚙️ {lang === "bn" ? "আপনার Account" : "Your account"}</span>
-          <h1 className="headline mt-4 text-4xl text-white sm:text-5xl">
-            {lang === "bn" ? <>আমার <span className="lime">Settings</span></> : <>My <span className="lime">settings</span></>}
+          <h1 className="headline mt-3 text-4xl text-ink-900 sm:text-6xl">
+            {lang === "bn" ? <>আমার <span className="text-ember-500">Settings</span></> : <>My <span className="text-ember-500">settings</span></>}
           </h1>
 
-          {msg && <p className="mt-5 rounded-2xl border border-lime-400/40 bg-lime-400/12 px-4 py-3 font-bold text-lime-200">{msg}</p>}
-          {error && <p className="mt-5 rounded-2xl border border-red-400/40 bg-red-500/15 px-4 py-3 font-bold text-red-200">{error}</p>}
+          {msg && <p className="mt-5 rounded-2xl border border-volt-500/60 bg-volt-400/25 px-4 py-3 font-bold text-ink-900/60">{msg}</p>}
+          {error && <p className="mt-5 rounded-2xl border border-red-300 bg-red-500/15 px-4 py-3 font-bold text-red-700">{error}</p>}
 
-          <section className="glass-panel mt-7 rounded-[2rem] p-6 sm:p-8">
-            <div className="flex flex-wrap items-center gap-4">
-              <span className="grid h-16 w-16 shrink-0 place-items-center rounded-3xl bg-gradient-to-br from-lime-300 to-lime-600 font-display text-2xl font-black text-[#16260a] shadow-glow">
+          <section className="pitch-art mt-7 rounded-[2rem] p-6 text-white sm:p-8">
+            <div className="relative flex flex-wrap items-center gap-4">
+              <span className="grid h-16 w-16 shrink-0 place-items-center rounded-3xl bg-gradient-to-br from-volt-400 to-volt-500 font-display text-2xl font-black text-ink-900 shadow-glow">
                 {(user.name || user.email || "?").slice(0, 1).toUpperCase()}
               </span>
               <div className="min-w-0">
-                <p className="font-display truncate text-2xl font-black uppercase text-white">{user.name}</p>
-                <p className="truncate text-sm text-lime-50/70">{user.email}</p>
+                <p className="display truncate text-2xl text-white">{user.name}</p>
+                <p className="truncate text-sm text-cream-100/70">{user.email}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <span className={`rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wider ${user.role === "admin" ? "bg-amber-400 text-amber-950" : "bg-lime-400/20 text-lime-200"}`}>{user.role}</span>
-                  <span className="rounded-full border border-lime-300/30 bg-white/5 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-lime-100">
+                  <span className={`rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wider ${user.role === "admin" ? "bg-volt-400 text-ink-900" : "bg-white/10 text-cream-100/85"}`}>{user.role}</span>
+                  <span className="rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-cream-100/80">
                     {user.provider === "google" ? "Google" : "Email"}
                   </span>
                   {user.createdAt && (
-                    <span className="rounded-full border border-lime-300/30 bg-white/5 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-lime-100">
+                    <span className="rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-cream-100/80">
                       {lang === "bn" ? "যোগ দিয়েছেন" : "Joined"} {new Date(user.createdAt).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB")}
                     </span>
                   )}
                 </div>
               </div>
-              <Link href="/dashboard" className="ghost-btn ml-auto rounded-full px-5 py-2.5 text-sm font-black">
+              <Link href="/dashboard" className="grad-btn ml-auto rounded-full px-5 py-2.5 text-sm font-extrabold uppercase tracking-wide">
                 ← {t(lang, "goals")}
               </Link>
             </div>
             {stats && (
-              <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <div className="relative mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {[
                   ["🎯", lang === "bn" ? "মোট Goal" : "Goals", stats.goalCount],
                   ["⏱️", lang === "bn" ? "মোট কাজ" : "Total hours", `${stats.totalHours}h`],
                   ["🔥", lang === "bn" ? "এই সপ্তাহে" : "This week", `${stats.hoursThisWeek}h`],
                   ["📅", lang === "bn" ? "সক্রিয় দিন" : "Active days", stats.activeDays],
-                ].map(([icon, label, value]) => (
-                  <div key={label} className="rounded-3xl border border-lime-300/15 bg-black/25 p-4 text-center">
+                ].map(([icon, label, value], i) => (
+                  <div key={label} className={`rounded-3xl p-4 text-center ${["bg-volt-400 text-ink-900", "bg-cream-50 text-ink-900", "bg-ember-500 text-white", "bg-white/10 text-white"][i % 4]}`}>
                     <p className="text-xl">{icon}</p>
-                    <p className="font-display mt-1 text-2xl font-black text-white">{value}</p>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-lime-300">{label}</p>
+                    <p className="display mt-1 text-2xl">{value}</p>
+                    <p className="text-[10px] font-extrabold uppercase tracking-widest opacity-70">{label}</p>
                   </div>
                 ))}
               </div>
@@ -210,7 +209,7 @@ export default function SettingsPage() {
 
           <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
             <section className="panel rounded-[2rem] p-6 sm:p-7">
-              <h2 className="font-display text-lg font-black uppercase text-white">👤 {lang === "bn" ? "Profile" : "Profile"}</h2>
+              <h2 className="font-display text-lg font-black uppercase text-ink-900">👤 {lang === "bn" ? "Profile" : "Profile"}</h2>
               <form onSubmit={saveName} className="mt-4 grid gap-4">
                 <div className="w-full">
                   <label htmlFor="settings-name" className="field-label">{t(lang, "name")}</label>
@@ -219,31 +218,31 @@ export default function SettingsPage() {
                 <div className="w-full">
                   <span className="field-label">{t(lang, "email")}</span>
                   <input type="email" value={user.email} disabled className="field w-full opacity-60" />
-                  <p className="mt-1.5 text-xs font-semibold text-lime-50/60">
+                  <p className="mt-1.5 text-xs font-semibold text-ink-900/60">
                     {lang === "bn" ? "Email বদলানো যাবে না, এটা দিয়েই Login হয়।" : "Email cannot be changed, it is your login ID."}
                   </p>
                 </div>
-                <button type="submit" disabled={busy === "name"} className="lime-btn h-12 w-full rounded-xl font-display text-sm font-black uppercase disabled:opacity-50">
+                <button type="submit" disabled={busy === "name"} className="grad-btn h-12 w-full rounded-full font-display text-sm font-black uppercase disabled:opacity-50">
                   {busy === "name" ? "..." : lang === "bn" ? "নাম Save করুন" : "Save name"}
                 </button>
               </form>
-              <div className="mt-6 border-t border-lime-300/15 pt-5">
-                <h3 className="font-display text-sm font-black uppercase tracking-widest text-white">💾 {lang === "bn" ? "আমার Data" : "My data"}</h3>
-                <p className="mt-1.5 text-sm text-lime-50/70">
+              <div className="mt-6 border-t border-ink-900/10 pt-5">
+                <h3 className="font-display text-sm font-black uppercase tracking-widest text-ink-900">💾 {lang === "bn" ? "আমার Data" : "My data"}</h3>
+                <p className="mt-1.5 text-sm text-ink-900/60">
                   {lang === "bn" ? "আপনার সব Goal আর অগ্রগতি JSON File হিসেবে Download করুন।" : "Download all your goals and progress as a JSON file."}
                 </p>
-                <button onClick={exportData} className="ghost-btn mt-3 w-full rounded-xl py-3 font-display text-sm font-black uppercase">
+                <button onClick={exportData} className="ghost-btn mt-3 w-full rounded-full py-3 font-display text-sm font-black uppercase">
                   {t(lang, "download")} JSON
                 </button>
               </div>
             </section>
 
             <section className="panel rounded-[2rem] p-6 sm:p-7">
-              <h2 className="font-display text-lg font-black uppercase text-white">
+              <h2 className="font-display text-lg font-black uppercase text-ink-900">
                 🔐 {user.hasPassword ? (lang === "bn" ? "Password বদলান" : "Change password") : (lang === "bn" ? "Password বসান" : "Set a password")}
               </h2>
               {!user.hasPassword && (
-                <p className="mt-2 rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm font-semibold text-amber-200">
+                <p className="mt-2 rounded-2xl border border-volt-500/60 bg-volt-400/25 px-4 py-3 text-sm font-semibold text-ink-800">
                   {lang === "bn"
                     ? "আপনি Google দিয়ে Login করেছেন, তাই এখনো Password নেই। এখানে Password বসালে Email + Password দিয়েও Login করতে পারবেন।"
                     : "You signed in with Google, so you have no password yet. Set one here to also log in with email and password."}
@@ -266,16 +265,16 @@ export default function SettingsPage() {
                   onChange={setNewPassword}
                   autoComplete="new-password"
                 />
-                <button type="submit" disabled={busy === "password" || newPassword.length < 6} className="lime-btn h-12 w-full rounded-xl font-display text-sm font-black uppercase disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="submit" disabled={busy === "password" || newPassword.length < 6} className="grad-btn h-12 w-full rounded-full font-display text-sm font-black uppercase disabled:cursor-not-allowed disabled:opacity-50">
                   {busy === "password" ? "..." : user.hasPassword ? (lang === "bn" ? "Password বদলান" : "Change password") : (lang === "bn" ? "Password বসান" : "Set password")}
                 </button>
               </form>
             </section>
           </div>
 
-          <section className="mt-5 rounded-[2rem] border border-red-400/40 bg-red-950/30 p-6 sm:p-7">
-            <h2 className="font-display text-lg font-black uppercase text-red-200">⚠️ {lang === "bn" ? "Danger Zone" : "Danger zone"}</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-red-100/85">
+          <section className="mt-5 rounded-[2rem] border border-red-200 bg-red-50 p-6 sm:p-7">
+            <h2 className="font-display text-lg font-black uppercase text-red-700">⚠️ {lang === "bn" ? "Danger Zone" : "Danger zone"}</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-red-800/80">
               {lang === "bn"
                 ? "Account মুছলে আপনার সব Goal, অগ্রগতি আর Data চিরদিনের জন্য মুছে যাবে। এটা ফেরানো যাবে না। মুছার আগে উপরে থেকে Data Download করে রাখুন।"
                 : "Deleting your account permanently removes all your goals, progress and data. This cannot be undone. Download your data above first."}
@@ -307,7 +306,7 @@ export default function SettingsPage() {
               <button
                 type="submit"
                 disabled={busy === "delete" || (user.hasPassword ? !deletePassword : deleteConfirm !== "DELETE")}
-                className="h-12 w-full rounded-xl bg-red-600 font-display text-sm font-black uppercase text-white shadow-lg shadow-red-900/50 transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:px-8"
+                className="h-12 w-full rounded-xl bg-red-600 font-display text-sm font-black uppercase text-white shadow-lg shadow-red-600/30 transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:px-8"
               >
                 {busy === "delete" ? "..." : lang === "bn" ? "আমার Account মুছে ফেলুন" : "Delete my account"}
               </button>

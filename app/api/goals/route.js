@@ -18,7 +18,7 @@ export async function POST(req) {
   await connectDB();
   const goal = await Goal.create({
     user: user._id, title: body.title.trim(), category: body.category || "custom",
-    description: body.description || "", color: body.color || "#059669", icon: body.icon || "🎯",
+    description: body.description || "", color: body.color || "#a8e61e", icon: body.icon || "🎯",
     startDate: body.startDate || "", endDate: body.endDate || "",
     dailyTargetMinutes: body.dailyTargetMinutes || 120,
     blocks: body.blocks || [], milestones: body.milestones || [], ielts: body.ielts || null, days: [],

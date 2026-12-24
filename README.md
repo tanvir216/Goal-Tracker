@@ -14,7 +14,7 @@ A standalone, deployable goal tracker: fix any goal (IELTS Band 8.0, university 
 - Weekly report: this week vs last week hours, per-goal split, best day, copyable summary; daily and monthly totals
 - IELTS module: baseline/mock/retest scores with graph and two weakest skills, 9 grammar topics, 6-topic vocabulary notebook with collocation + word form, error log, Dec 2026–Jun 2027 roadmap
 - Browser persistence: localStorage mirror + note draft autosave, language choice saved, JSON backup export and merge-restore (never wipes existing data)
-- English/Bangla toggle, deep emerald HeroUI design, responsive
+- English/Bangla toggle, TurfBook-style floodlit design (cream, ink-green, volt lime, ember orange), responsive
 
 ## Quick start
 See **SETUP-BN.md** for full step-by-step Bengali instructions (Windows PowerShell, MongoDB Atlas, Google OAuth, Vercel).

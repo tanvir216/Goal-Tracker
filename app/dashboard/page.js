@@ -12,8 +12,8 @@ import { dateStr, addDays, minutesBetween, weekRange, streak, fmtHours, goalProg
 function SummitCheck({ checked, onChange, children }) {
   return (
     <button type="button" onClick={() => onChange(!checked)} aria-pressed={checked} className="flex min-w-0 items-center gap-3 text-left">
-      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 text-sm font-black transition ${checked ? "border-lime-400 bg-lime-400 text-[#16260a] shadow-glow" : "border-lime-300/40 bg-black/30 text-transparent hover:border-lime-300"}`}>✓</span>
-      <span className="min-w-0 text-white">{children}</span>
+      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 text-sm font-black transition ${checked ? "border-volt-500 bg-volt-400 text-ink-900 shadow-glow" : "border-ink-900/10 bg-ink-900/5 text-transparent hover:border-ink-900"}`}>✓</span>
+      <span className="min-w-0 text-ink-900">{children}</span>
     </button>
   );
 }
@@ -145,7 +145,7 @@ export default function Dashboard() {
       <div className="summit-bg grid min-h-screen place-items-center">
         <div className="text-center">
           <p className="text-5xl">🏔️</p>
-          <p className="font-display mt-3 text-lg font-black uppercase tracking-widest text-lime-300">Loading…</p>
+          <p className="font-display mt-3 text-lg font-black uppercase tracking-widest text-ember-500">Loading…</p>
         </div>
       </div>
     );
@@ -158,47 +158,45 @@ export default function Dashboard() {
 
   return (
     <div className="summit-bg relative min-h-screen overflow-hidden">
-      <div className="contours pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className="relative">
         <TopBar user={user} />
         <main className="mx-auto w-full max-w-7xl px-4 pb-14 pt-7 sm:px-6">
-          <section className="glass-panel relative overflow-hidden rounded-[2.2rem] p-6 sm:p-9">
+          <section className="pitch-art rounded-[2.2rem] p-6 text-white sm:p-9">
             <svg className="pointer-events-none absolute -right-8 top-0 hidden h-full w-2/3 opacity-70 md:block" viewBox="0 0 600 260" fill="none" preserveAspectRatio="none" aria-hidden="true">
-              <path className="route-line" d="M10 235 C140 150 220 235 330 140 C440 45 520 110 590 30" stroke="#a3e635" strokeWidth="2.5" strokeLinecap="round" />
-              <circle cx="590" cy="30" r="7" fill="#f59e0b" />
-              <circle cx="330" cy="140" r="5" fill="#bef264" />
-              <circle cx="10" cy="235" r="5" fill="#bef264" />
+              <path className="route-line" d="M10 235 C140 150 220 235 330 140 C440 45 520 110 590 30" stroke="#c8ff3d" strokeWidth="2.5" strokeLinecap="round" />
+              <circle cx="590" cy="30" r="7" fill="#c8ff3d" />
+              <circle cx="330" cy="140" r="5" fill="#ff8a2a" />
+              <circle cx="10" cy="235" r="5" fill="#ff8a2a" />
             </svg>
             <div className="relative flex flex-wrap items-center gap-6">
               <div className="min-w-0 flex-1">
-                <span className="kicker">
-                  <span className="pulse-dot h-2 w-2 rounded-full bg-lime-400" />
-                  {t(lang, "welcome")}, {user?.name} 👋
+                <span className="sticker bg-ember-500 text-white">
+                  ● {lang === "bn" ? "আপনার Board" : "Your board"} · {t(lang, "welcome")}, {user?.name} 👋
                 </span>
-                <h1 className="headline mt-4 max-w-2xl text-4xl text-white sm:text-5xl">
-                  {lang === "bn" ? <>আজকের ধাপ, <span className="lime">চূড়ার দিকে</span></> : <>Today&apos;s step <span className="lime">to the summit</span></>}
+                <h1 className="headline mt-5 max-w-2xl text-4xl text-white sm:text-6xl">
+                  {lang === "bn" ? <>আজকের ধাপ, <span className="volt">চূড়ার দিকে</span></> : <>Today&apos;s step <span className="volt">to the summit</span></>}
                 </h1>
-                <p className="mt-3 text-sm font-semibold text-lime-50/75">
+                <p className="mt-3 text-sm font-semibold text-cream-100/75">
                   {saveState || (lang === "bn" ? "Data Browser + Server দুই জায়গাতেই Save থাকে" : "Data is saved in your browser and on the server")}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <div className="relative h-24 w-24 shrink-0">
                   <svg viewBox="0 0 84 84" className="h-24 w-24 -rotate-90">
-                    <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(163,230,53,0.15)" strokeWidth="9" />
-                    <circle cx="42" cy="42" r="34" fill="none" stroke="#a3e635" strokeWidth="9" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * (1 - todayPct / 100)} />
+                    <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(251,250,243,0.18)" strokeWidth="9" />
+                    <circle cx="42" cy="42" r="34" fill="none" stroke="#a8e61e" strokeWidth="9" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * (1 - todayPct / 100)} />
                   </svg>
                   <div className="absolute inset-0 grid place-items-center text-center">
                     <div>
-                      <p className="font-display text-xl font-black text-white">{Math.round(todayPct)}%</p>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-lime-200/80">{t(lang, "todayTotal")}</p>
+                      <p className="display text-xl text-white">{Math.round(todayPct)}%</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-cream-100/60">{t(lang, "todayTotal")}</p>
                     </div>
                   </div>
                 </div>
-                {[[`🔥 ${streak(goals)}`, t(lang, "streak")], [fmtHours(todayMin), t(lang, "todayTotal")], [fmtHours(weekMin), t(lang, "thisWeek")]].map(([v, l]) => (
-                  <div key={l} className="min-w-28 rounded-3xl border border-lime-300/20 bg-black/30 px-5 py-4 text-center">
-                    <p className="font-display text-2xl font-black text-lime-300">{v}</p>
-                    <p className="mt-0.5 text-[11px] font-bold uppercase tracking-widest text-lime-50/70">{l}</p>
+                {[[`🔥 ${streak(goals)}`, t(lang, "streak"), "bg-volt-400 text-ink-900"], [fmtHours(todayMin), t(lang, "todayTotal"), "bg-cream-50 text-ink-900"], [fmtHours(weekMin), t(lang, "thisWeek"), "bg-ember-500 text-white"]].map(([v, l, cls]) => (
+                  <div key={l} className={`relative min-w-28 overflow-hidden rounded-3xl px-5 py-4 text-center ${cls}`}>
+                    <p className="display relative text-2xl">{v}</p>
+                    <p className="relative mt-0.5 text-[11px] font-extrabold uppercase tracking-widest opacity-70">{l}</p>
                   </div>
                 ))}
               </div>
@@ -206,9 +204,9 @@ export default function Dashboard() {
           </section>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <h2 className="headline text-3xl text-white">{t(lang, "goals")}</h2>
-            <span className="rounded-full border border-lime-300/30 bg-lime-400/10 px-3 py-1 text-xs font-black text-lime-200">{goals.length}</span>
-            <button onClick={onOpen} className="lime-btn ml-auto rounded-full px-6 py-3 font-display text-sm font-black uppercase tracking-wide">
+            <div><p className="text-xs font-extrabold uppercase tracking-[0.3em] text-ember-500">{lang === "bn" ? "আজকের Board" : "Today's board"}</p><h2 className="headline mt-1 text-3xl text-ink-900 sm:text-4xl">{t(lang, "goals")}</h2></div>
+            <span className="rounded-full border border-ink-900/10 bg-volt-400/25 px-3 py-1 text-xs font-black text-ink-900/60">{goals.length}</span>
+            <button onClick={onOpen} className="grad-btn ml-auto rounded-full px-6 py-3 font-display text-sm font-black uppercase tracking-wide">
               + {t(lang, "newGoal")}
             </button>
           </div>
@@ -219,28 +217,51 @@ export default function Dashboard() {
                 <button
                   key={g._id}
                   onClick={() => setActiveId(g._id)}
-                  className={`panel panel-hover relative w-72 shrink-0 overflow-hidden rounded-[1.8rem] p-5 text-left ${isActive ? "!border-lime-400/70 shadow-glow" : ""}`}
+                  className={`group relative w-80 shrink-0 overflow-hidden rounded-[2rem] border bg-cream-50 text-left shadow-[0_24px_50px_-28px_rgba(7,19,13,0.55)] transition duration-300 hover:-translate-y-1.5 ${isActive ? "border-volt-500 ring-4 ring-volt-400/40" : "border-ink-900/10"}`}
                 >
-                  <span className="absolute -right-4 -top-7 select-none text-[6rem] opacity-[0.08]" aria-hidden="true">{g.icon}</span>
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl border border-lime-300/30 bg-lime-400/10 text-2xl">{g.icon}</span>
-                  <p className="font-display mt-3 truncate text-lg font-black uppercase text-white">{g.title}</p>
-                  <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/10">
-                    <div className="h-full rounded-full bg-gradient-to-r from-lime-600 to-lime-300 transition-all" style={{ width: `${goalProgress(g)}%` }} />
-                  </div>
-                  <p className="mt-2 text-xs font-bold text-lime-200/85">
-                    {goalProgress(g)}% {t(lang, "progress")}{daysLeft(g) !== null ? ` · ${daysLeft(g)} ${t(lang, "daysLeft")}` : ""}
-                  </p>
-                  {isActive && <span className="mt-3 inline-block rounded-full bg-lime-400 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-[#16260a]">● {lang === "bn" ? "চলমান" : "Active"}</span>}
+                  <span className="pitch-art relative block h-36 text-white">
+                    <span className="absolute -right-3 -top-7 select-none text-[7rem] opacity-20" aria-hidden="true">{g.icon}</span>
+                    <span className="relative flex h-full flex-col p-5">
+                      <span className="flex items-start justify-between gap-3">
+                        <span className="sticker bg-volt-400 text-ink-900">{g.icon} {g.category}</span>
+                        <span className="rounded-full bg-cream-50/95 px-3 py-1 text-xs font-black text-ink-900">★ {goalProgress(g)}%</span>
+                      </span>
+                      <span className="mt-auto flex items-end justify-between gap-3">
+                        <span className="min-w-0">
+                          <span className="block text-[11px] font-extrabold uppercase tracking-[0.25em] text-volt-300">{lang === "bn" ? "Day by Day" : "Day by day"}</span>
+                          <span className="display mt-1 block truncate text-xl text-white">{g.title}</span>
+                        </span>
+                        {daysLeft(g) !== null && (
+                          <span className="shrink-0 rotate-[-2deg] rounded-2xl bg-ember-500 px-3 py-2 text-center leading-none text-white shadow-lg">
+                            <span className="block text-base font-black">{daysLeft(g)}</span>
+                            <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-widest">{t(lang, "daysLeft")}</span>
+                          </span>
+                        )}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="block p-5">
+                    <span className="block h-2.5 overflow-hidden rounded-full bg-ink-900/10">
+                      <span className="block h-full rounded-full bg-gradient-to-r from-ink-800 to-volt-400 transition-all" style={{ width: `${goalProgress(g)}%` }} />
+                    </span>
+                    <span className="mt-2 block text-xs font-bold text-ink-900/60">
+                      {goalProgress(g)}% {t(lang, "progress")}{isActive ? ` · ● ${lang === "bn" ? "চলমান" : "Active"}` : ""}
+                    </span>
+                    <span className="btn-dark mt-4 w-full px-5 py-3 text-sm">
+                      <span>{lang === "bn" ? "আজকের কাজ" : "Today's tasks"}</span>
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-volt-400 font-black text-ink-900 transition group-hover:translate-x-1">→</span>
+                    </span>
+                  </span>
                 </button>
               );
             })}
             {!goals.length && (
               <div className="glass-panel w-full rounded-[1.8rem] p-8 text-center">
                 <p className="text-5xl">🏔️</p>
-                <p className="font-display mt-3 text-2xl font-black uppercase text-white">
+                <p className="font-display mt-3 text-2xl font-black uppercase text-ink-900">
                   {lang === "bn" ? "এখনো কোনো Goal নেই" : "No goals yet"}
                 </p>
-                <p className="mx-auto mt-1 max-w-md text-sm text-lime-50/75">
+                <p className="mx-auto mt-1 max-w-md text-sm text-ink-900/60">
                   {lang === "bn" ? "নিচের যেকোনো একটায় Click করলেই সেই Goal তৈরি শুরু হয়ে যাবে।" : "Click any peak below and that goal setup opens right away."}
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-2.5">
@@ -259,26 +280,26 @@ export default function Dashboard() {
             <div className="mt-3 grid items-start gap-4 lg:grid-cols-[1.55fr_1fr]">
               <section className="panel rounded-[2rem] p-6">
                 <div className="flex flex-wrap items-center gap-3">
-                  <h3 className="font-display text-xl font-black uppercase text-white">{active.icon} {active.title}</h3>
-                  <span className="rounded-full bg-lime-400 px-3 py-1 text-xs font-black text-[#16260a]">
+                  <h3 className="font-display text-xl font-black uppercase text-ink-900">{active.icon} {active.title}</h3>
+                  <span className="rounded-full bg-volt-400 px-3 py-1 text-xs font-black text-ink-900">
                     {fmtHours(entry.totalMinutes)} / {fmtHours(active.dailyTargetMinutes)}
                   </span>
                   <button
                     onClick={async () => { if (confirm(lang === "bn" ? "এই Goal মুছে ফেলবেন?" : "Delete this goal?")) { await fetch(`/api/goals/${active._id}`, { method: "DELETE" }); setGoals(goals.filter((g) => g._id !== active._id)); setActiveId(null); } }}
-                    className="ml-auto rounded-full border border-red-400/40 bg-red-500/10 px-4 py-1.5 text-sm font-bold text-red-200 transition hover:bg-red-500/20"
+                    className="ml-auto rounded-full border border-red-300 bg-red-500/10 px-4 py-1.5 text-sm font-bold text-red-700 transition hover:bg-red-500/20"
                   >
                     {t(lang, "delete")}
                   </button>
                 </div>
-                <p className="mt-1 text-sm font-bold uppercase tracking-widest text-lime-300">{t(lang, "today")} · {today}</p>
-                <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/10">
-                  <div className="h-full rounded-full bg-gradient-to-r from-lime-600 via-lime-400 to-amber-300 transition-all" style={{ width: `${todayPct}%` }} />
+                <p className="mt-1 text-sm font-bold uppercase tracking-widest text-ember-500">{t(lang, "today")} · {today}</p>
+                <div className="mt-4 h-3 overflow-hidden rounded-full bg-ink-900/10">
+                  <div className="h-full rounded-full bg-gradient-to-r from-ink-800 via-volt-500 to-volt-400 transition-all" style={{ width: `${todayPct}%` }} />
                 </div>
                 <div className="mt-5 grid gap-3">
                   {(active.blocks || []).map((block) => {
                     const done = entry.done.includes(block.id);
                     return (
-                      <div key={block.id} className={`flex flex-wrap items-center gap-3 rounded-3xl border px-4 py-3.5 transition ${done ? "border-lime-400/50 bg-lime-400/10" : "border-white/10 bg-black/25"}`}>
+                      <div key={block.id} className={`flex flex-wrap items-center gap-3 rounded-3xl border px-4 py-3.5 transition ${done ? "border-volt-500/60 bg-volt-400/25" : "border-ink-900/10 bg-ink-900/5"}`}>
                         <SummitCheck checked={done} onChange={(c) => toggleBlock(active, block, c)}>
                           <span className={`font-bold ${done ? "line-through opacity-60" : ""}`}>{block.title}</span>
                         </SummitCheck>
@@ -294,7 +315,7 @@ export default function Dashboard() {
                             }}
                             className="field !h-11 !w-24 text-center font-bold"
                           />
-                          <span className="text-xs font-bold uppercase tracking-wide text-lime-200/80">{t(lang, "minutes")}</span>
+                          <span className="text-xs font-bold uppercase tracking-wide text-ink-900/60">{t(lang, "minutes")}</span>
                         </div>
                       </div>
                     );
@@ -310,11 +331,11 @@ export default function Dashboard() {
                     placeholder={lang === "bn" ? "আজ কী শিখলেন, কোথায় আটকালেন…" : "What did you learn today, where did you get stuck…"}
                   />
                 </div>
-                <div className="mt-6 border-t border-lime-300/15 pt-5">
-                  <h4 className="font-display text-base font-black uppercase text-white">🏁 {t(lang, "milestones")}</h4>
+                <div className="mt-6 border-t border-ink-900/10 pt-5">
+                  <h4 className="font-display text-base font-black uppercase text-ink-900">🏁 {t(lang, "milestones")}</h4>
                   <div className="mt-3 grid gap-2">
                     {(active.milestones || []).map((m) => (
-                      <div key={m.id} className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 ${m.done ? "border-lime-400/40 bg-lime-400/10" : "border-white/10 bg-black/25"}`}>
+                      <div key={m.id} className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 ${m.done ? "border-volt-500/60 bg-volt-400/25" : "border-ink-900/10 bg-ink-900/5"}`}>
                         <SummitCheck checked={m.done}
                           onChange={(c) => updateGoal({ ...active, milestones: active.milestones.map((x) => x.id === m.id ? { ...x, done: c } : x) })}>
                           <span className={m.done ? "line-through opacity-60" : ""}>{m.title}{m.date ? ` · ${m.date}` : ""}</span>
@@ -333,7 +354,7 @@ export default function Dashboard() {
                     <button
                       disabled={!newMilestone.trim()}
                       onClick={() => { updateGoal({ ...active, milestones: [...(active.milestones || []), { id: uid(), title: newMilestone, date: "", done: false }] }); setNewMilestone(""); }}
-                      className="lime-btn h-12 shrink-0 rounded-xl px-5 font-display text-lg font-black disabled:cursor-not-allowed"
+                      className="grad-btn h-12 shrink-0 rounded-xl px-5 font-display text-lg font-black disabled:cursor-not-allowed"
                     >
                       +
                     </button>
@@ -342,22 +363,22 @@ export default function Dashboard() {
               </section>
 
               <div className="grid content-start gap-4">
-                <section className="glass-panel rounded-[2rem] p-6 text-center">
-                  <h3 className="font-display text-base font-black uppercase tracking-wide text-white">⏱️ {t(lang, "focus")}</h3>
-                  <p className="font-display mt-3 text-6xl font-black tabular-nums text-lime-300" style={{ textShadow: "0 0 36px rgba(163,230,53,0.45)" }}>
+                <section className="pitch-art rounded-[2rem] p-6 text-center text-white">
+                  <h3 className="relative font-display text-base font-black uppercase tracking-wide text-white">⏱️ {t(lang, "focus")}</h3>
+                  <p className="display relative mt-3 text-6xl tabular-nums text-volt-400">
                     {String(Math.floor(timer.seconds / 60)).padStart(2, "0")}:{String(timer.seconds % 60).padStart(2, "0")}
                   </p>
-                  <div className="mt-4 flex justify-center gap-2">
-                    <button onClick={() => setTimer((s) => ({ ...s, running: !s.running }))} className="lime-btn rounded-full px-7 py-3 font-display text-sm font-black uppercase tracking-wide">
+                  <div className="relative mt-4 flex justify-center gap-2">
+                    <button onClick={() => setTimer((s) => ({ ...s, running: !s.running }))} className="grad-btn rounded-full px-7 py-3 font-display text-sm font-black uppercase tracking-wide">
                       {timer.running ? t(lang, "pause") : t(lang, "start")}
                     </button>
-                    <button onClick={() => setTimer({ seconds: 25 * 60, running: false })} className="ghost-btn rounded-full px-6 py-3 font-display text-sm font-black uppercase tracking-wide">
+                    <button onClick={() => setTimer({ seconds: 25 * 60, running: false })} className="rounded-full border border-white/25 px-6 py-3 font-display text-sm font-black uppercase tracking-wide text-white transition hover:border-volt-400 hover:text-volt-300">
                       {t(lang, "reset")}
                     </button>
                   </div>
-                  <div className="mt-3 flex justify-center gap-1.5">
+                  <div className="relative mt-3 flex justify-center gap-1.5">
                     {[15, 25, 45, 60].map((m) => (
-                      <button key={m} onClick={() => setTimer({ seconds: m * 60, running: false })} className="rounded-full border border-lime-300/25 bg-white/5 px-3.5 py-1.5 text-xs font-black text-lime-100 transition hover:bg-lime-400/15">
+                      <button key={m} onClick={() => setTimer({ seconds: m * 60, running: false })} className="relative rounded-full border border-white/20 bg-white/5 px-3.5 py-1.5 text-xs font-black text-cream-100/85 transition hover:bg-volt-400 hover:text-ink-900">
                         {m}m
                       </button>
                     ))}
@@ -365,18 +386,18 @@ export default function Dashboard() {
                 </section>
 
                 <section className="panel rounded-[2rem] p-6">
-                  <h3 className="font-display text-base font-black uppercase tracking-wide text-white">🗓️ {t(lang, "heatmap")}</h3>
+                  <h3 className="font-display text-base font-black uppercase tracking-wide text-ink-900">🗓️ {t(lang, "heatmap")}</h3>
                   <div className="mt-4 grid grid-cols-12 gap-1.5">
                     {heatDays.map((d) => {
                       const m = minutesBetween(goals, d, d);
-                      const bg = m === 0 ? "bg-white/[0.06]" : m < 60 ? "bg-lime-900" : m < 180 ? "bg-lime-600" : "bg-lime-300";
-                      return <span key={d} title={`${d}: ${fmtHours(m)}`} className={`aspect-square rounded-md ${bg} ${d === today ? "ring-2 ring-amber-400" : ""}`} />;
+                      const bg = m === 0 ? "bg-ink-900/10" : m < 60 ? "bg-volt-300" : m < 180 ? "bg-volt-500" : "bg-ember-500";
+                      return <span key={d} title={`${d}: ${fmtHours(m)}`} className={`aspect-square rounded-md ${bg} ${d === today ? "ring-2 ring-ink-900" : ""}`} />;
                     })}
                   </div>
-                  <h3 className="font-display mt-6 text-base font-black uppercase tracking-wide text-white">🏅 {t(lang, "badges")}</h3>
+                  <h3 className="font-display mt-6 text-base font-black uppercase tracking-wide text-ink-900">🏅 {t(lang, "badges")}</h3>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {badges(goals).map((bd) => (
-                      <span key={bd.en} className={`rounded-full px-3.5 py-1.5 text-xs font-black ${bd.got ? "bg-gradient-to-r from-amber-400 to-lime-400 text-[#16260a]" : "border border-white/15 bg-white/5 text-lime-50/45"}`}>
+                      <span key={bd.en} className={`rounded-full px-3.5 py-1.5 text-xs font-black ${bd.got ? "bg-ink-900 text-volt-300" : "border border-ink-900/15 bg-ink-900/5 text-ink-900/45"}`}>
                         {bd.icon} {lang === "bn" ? bd.bn : bd.en}
                       </span>
                     ))}
@@ -388,8 +409,8 @@ export default function Dashboard() {
 
           <section className="panel mt-5 rounded-[2rem] p-6 sm:p-7">
             <div className="flex flex-wrap items-center gap-3">
-              <h3 className="font-display text-xl font-black uppercase text-white">📊 {t(lang, "report")}</h3>
-              <span className="rounded-full border border-lime-300/30 bg-lime-400/10 px-3 py-1 text-xs font-black text-lime-200">{week.from} → {week.to}</span>
+              <h3 className="font-display text-xl font-black uppercase text-ink-900">📊 {t(lang, "report")}</h3>
+              <span className="rounded-full border border-ink-900/10 bg-volt-400/25 px-3 py-1 text-xs font-black text-ink-900/60">{week.from} → {week.to}</span>
               <button onClick={copySummary} className="ghost-btn ml-auto rounded-full px-5 py-2.5 text-sm font-black">
                 {copied ? t(lang, "copied") : t(lang, "copySummary")}
               </button>
@@ -401,29 +422,29 @@ export default function Dashboard() {
                 [t(lang, "monthTotal"), fmtHours(monthMin), false],
                 [t(lang, "bestDay"), `${bestDay.date} · ${fmtHours(bestDay.min)}`, false],
               ].map(([label, value, hot]) => (
-                <div key={label} className={`rounded-3xl border p-5 ${hot ? "border-lime-400/50 bg-lime-400/10" : "border-white/10 bg-black/25"}`}>
-                  <p className="text-[11px] font-black uppercase tracking-[0.2em] text-lime-300">{label}</p>
-                  <p className="font-display mt-1.5 text-3xl font-black text-white">{value}</p>
+                <div key={label} className={`rounded-3xl border p-5 ${hot ? "border-transparent bg-volt-400" : "border-ink-900/10 bg-ink-900/5"}`}>
+                  <p className="text-[11px] font-black uppercase tracking-[0.2em] text-ember-500">{label}</p>
+                  <p className="font-display mt-1.5 text-3xl font-black text-ink-900">{value}</p>
                 </div>
               ))}
             </div>
-            <p className="mt-6 font-display text-sm font-black uppercase tracking-widest text-white">{t(lang, "perGoal")}</p>
+            <p className="mt-6 font-display text-sm font-black uppercase tracking-widest text-ink-900">{t(lang, "perGoal")}</p>
             <div className="mt-3 grid gap-3">
               {goals.map((g) => {
                 const m = minutesBetween([g], week.from, week.to);
                 return (
                   <div key={g._id} className="grid items-center gap-2 sm:grid-cols-[230px_1fr_72px]">
-                    <span className="truncate text-sm font-bold text-lime-50/90">{g.icon} {g.title}</span>
-                    <div className="h-3 overflow-hidden rounded-full bg-white/10">
-                      <div className="h-full rounded-full bg-gradient-to-r from-lime-600 to-lime-300 transition-all" style={{ width: `${weekMin ? (m / weekMin) * 100 : 0}%` }} />
+                    <span className="truncate text-sm font-bold text-ink-900/60">{g.icon} {g.title}</span>
+                    <div className="h-3 overflow-hidden rounded-full bg-ink-900/10">
+                      <div className="h-full rounded-full bg-gradient-to-r from-ink-800 to-volt-400 transition-all" style={{ width: `${weekMin ? (m / weekMin) * 100 : 0}%` }} />
                     </div>
-                    <span className="text-sm font-black text-lime-300 sm:text-right">{fmtHours(m)}</span>
+                    <span className="text-sm font-black text-ember-500 sm:text-right">{fmtHours(m)}</span>
                   </div>
                 );
               })}
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-lime-300/15 pt-5">
-              <span className="font-display text-sm font-black uppercase tracking-widest text-white">💾 {t(lang, "backup")}</span>
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-ink-900/10 pt-5">
+              <span className="font-display text-sm font-black uppercase tracking-widest text-ink-900">💾 {t(lang, "backup")}</span>
               <button onClick={exportBackup} className="ghost-btn rounded-full px-5 py-2.5 text-sm font-black">{t(lang, "download")} JSON</button>
               <label className="ghost-btn cursor-pointer rounded-full px-5 py-2.5 text-sm font-black">
                 {t(lang, "restore")} JSON
@@ -440,17 +461,17 @@ export default function Dashboard() {
         <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm" onClick={() => setIsOpen(false)}>
           <div className="glass-panel w-full max-w-2xl rounded-[2rem] p-6 sm:p-8" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-3">
-              <h3 className="font-display text-2xl font-black uppercase text-white">{t(lang, "newGoal")}</h3>
-              <button onClick={() => setIsOpen(false)} aria-label="Close" className="ml-auto grid h-10 w-10 place-items-center rounded-full border border-lime-300/30 bg-white/5 text-lg font-black text-lime-100 transition hover:bg-lime-400/15">×</button>
+              <h3 className="font-display text-2xl font-black uppercase text-ink-900">{t(lang, "newGoal")}</h3>
+              <button onClick={() => setIsOpen(false)} aria-label="Close" className="ml-auto grid h-10 w-10 place-items-center rounded-full border border-ink-900/15 bg-cream-50 text-lg font-black text-ink-900 transition hover:bg-volt-400">×</button>
             </div>
-            <p className="font-display mt-5 text-sm font-black uppercase tracking-widest text-lime-300">{t(lang, "template")}</p>
+            <p className="font-display mt-5 text-sm font-black uppercase tracking-widest text-ember-500">{t(lang, "template")}</p>
             <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
               {TEMPLATES.map((tpl) => (
                 <button key={tpl.key} onClick={() => setDraft({ ...draft, template: tpl.key })}
-                  className={`rounded-3xl border p-4 text-left transition ${draft.template === tpl.key ? "border-lime-400 bg-lime-400/10 shadow-glow" : "border-white/10 bg-black/25 hover:border-lime-300/40"}`}>
+                  className={`rounded-3xl border p-4 text-left transition ${draft.template === tpl.key ? "border-volt-500 bg-volt-400/25 ring-4 ring-volt-400/30" : "border-ink-900/10 bg-ink-900/5 hover:border-ink-900/10"}`}>
                   <span className="text-2xl">{tpl.icon}</span>
-                  <span className="font-display ml-2 font-black uppercase text-white">{lang === "bn" ? tpl.titleBn : tpl.titleEn}</span>
-                  <p className="mt-1 text-xs leading-relaxed text-lime-50/70">{lang === "bn" ? tpl.descBn : tpl.descEn}</p>
+                  <span className="font-display ml-2 font-black uppercase text-ink-900">{lang === "bn" ? tpl.titleBn : tpl.titleEn}</span>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-900/60">{lang === "bn" ? tpl.descBn : tpl.descEn}</p>
                 </button>
               ))}
             </div>
@@ -477,7 +498,7 @@ export default function Dashboard() {
             </div>
             <div className="mt-6 flex flex-wrap justify-end gap-2.5">
               <button onClick={() => setIsOpen(false)} className="ghost-btn rounded-full px-6 py-3 font-display text-sm font-black uppercase">{t(lang, "cancel")}</button>
-              <button onClick={() => createGoal(() => setIsOpen(false))} className="lime-btn rounded-full px-7 py-3 font-display text-sm font-black uppercase">{t(lang, "create")} →</button>
+              <button onClick={() => createGoal(() => setIsOpen(false))} className="grad-btn rounded-full px-7 py-3 font-display text-sm font-black uppercase">{t(lang, "create")} →</button>
             </div>
           </div>
         </div>

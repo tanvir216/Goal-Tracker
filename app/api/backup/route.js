@@ -10,8 +10,6 @@ export async function GET() {
   return Response.json({ app: "goal-tracker", version: 1, exportedAt: new Date().toISOString(), goals });
 }
 
-// Import merges: existing goals are never deleted. A goal whose title already
-// exists is skipped unless it has new day entries, which are merged by date.
 export async function POST(req) {
   const user = await getCurrentUser();
   if (!user) return jsonError("Please log in first.", 401);
@@ -26,7 +24,7 @@ export async function POST(req) {
     if (!existing) {
       await Goal.create({
         user: user._id, title: g.title, category: g.category || "custom", description: g.description || "",
-        color: g.color || "#059669", icon: g.icon || "🎯", startDate: g.startDate || "", endDate: g.endDate || "",
+        color: g.color || "#a8e61e", icon: g.icon || "🎯", startDate: g.startDate || "", endDate: g.endDate || "",
         dailyTargetMinutes: g.dailyTargetMinutes || 120, blocks: g.blocks || [], days: g.days || [],
         milestones: g.milestones || [], ielts: g.ielts || null,
       });

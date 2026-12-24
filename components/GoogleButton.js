@@ -30,7 +30,7 @@ export default function GoogleButton() {
       });
       if (ref.current) {
         const w = Math.min(400, Math.max(240, ref.current.parentElement?.clientWidth || 320));
-        window.google?.accounts.id.renderButton(ref.current, { theme: "filled_black", size: "large", width: w, text: "signin_with", shape: "pill" });
+        window.google?.accounts.id.renderButton(ref.current, { theme: "outline", size: "large", width: w, text: "signin_with", shape: "pill" });
       }
     };
     document.body.appendChild(script);
@@ -39,7 +39,7 @@ export default function GoogleButton() {
 
   if (!clientId || clientId.includes("your-google")) {
     return (
-      <div className="w-full rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-center text-sm font-semibold text-amber-200">
+      <div className="w-full rounded-2xl border border-volt-500/50 bg-volt-400/20 px-4 py-3 text-center text-sm font-semibold text-ink-800">
         {lang === "bn"
           ? "Google Sign-In চালু করতে .env.local-এ NEXT_PUBLIC_GOOGLE_CLIENT_ID বসান (SETUP-BN.md দেখুন)। Email দিয়ে এখনই Login করা যাবে।"
           : "Add NEXT_PUBLIC_GOOGLE_CLIENT_ID in .env.local to enable Google sign-in (see SETUP-BN.md). Email login works now."}
@@ -49,7 +49,7 @@ export default function GoogleButton() {
   return (
     <div className="flex w-full flex-col items-center gap-2">
       <div ref={ref} className="flex w-full justify-center overflow-hidden" />
-      {msg && <p className="text-sm font-semibold text-red-300">{msg}</p>}
+      {msg && <p className="text-sm font-semibold text-red-600">{msg}</p>}
     </div>
   );
 }

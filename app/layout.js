@@ -1,6 +1,7 @@
 import "./globals.css";
 import Providers from "@/components/Providers";
 import PwaInstall from "@/components/PwaInstall";
+import Footer from "@/components/Footer";
 
 export const metadata = {
   title: "Goal Tracker — প্রতিদিনের লক্ষ্য",
@@ -22,7 +23,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#050b14",
+  themeColor: "#07130d",
   width: "device-width",
   initialScale: 1,
 };
@@ -33,6 +34,7 @@ export default function RootLayout({ children }) {
       <body>
         <Providers>
           {children}
+          <Footer />
           <PwaInstall />
         </Providers>
       </body>
