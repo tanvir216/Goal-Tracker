@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#050b14" />
+<title>Goal Tracker — Offline</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-family: "Hind Siliguri", system-ui, sans-serif;
+    color: #eef6ee;
+    background:
+      radial-gradient(900px 520px at 88% -10%, rgba(163, 230, 53, 0.20), transparent 60%),
+      radial-gradient(820px 520px at -10% 18%, rgba(245, 158, 11, 0.14), transparent 55%),
+      linear-gradient(180deg, #050b14 0%, #071224 52%, #050b14 100%);
+  }
+  .card {
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    padding: 40px 28px;
+    border-radius: 28px;
+    background: linear-gradient(160deg, rgba(20, 38, 58, 0.88), rgba(9, 20, 36, 0.92));
+    border: 1px solid rgba(163, 230, 53, 0.28);
+    box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.85), 0 0 44px -18px rgba(163, 230, 53, 0.45);
+  }
+  .card img { width: 96px; height: 96px; border-radius: 24px; margin-bottom: 20px; }
+  h1 { font-size: 26px; line-height: 1.35; margin-bottom: 12px; }
+  h1 .lime { color: #a3e635; }
+  p { color: #c9d8c9; line-height: 1.7; font-size: 16px; margin-bottom: 24px; }
+  button {
+    width: 100%;
+    height: 52px;
+    border: 0;
+    border-radius: 16px;
+    font-size: 17px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    color: #16260a;
+    background: linear-gradient(135deg, #bef264, #84cc16);
+    box-shadow: 0 14px 34px -12px rgba(132, 204, 22, 0.75);
+  }
+  .small { margin-top: 16px; font-size: 13px; color: #8fa58f; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <img src="/icons/icon-192.png" alt="Goal Tracker" />
+    <h1>এখন <span class="lime">Internet নেই</span></h1>
+    <p>আপনার Goal আর Data Server-এ Save থাকে, তাই দেখতে ও Update করতে Internet লাগবে। Connection ফিরে এলেই আবার চেষ্টা করুন, আপনার Data ঠিকই আছে।</p>
+    <button onclick="location.reload()">আবার চেষ্টা করুন</button>
+    <p class="small">Goal Tracker — প্রতিদিনের লক্ষ্য</p>
+  </main>
+</body>
+</html>
