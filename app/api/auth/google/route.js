@@ -19,13 +19,16 @@ export async function POST(req) {
     if (!user) {
       user = await User.create({
         name: payload.name || email.split("@")[0], email, googleId: payload.sub,
-        avatar: payload.picture || "", provider: "google", role: roleForEmail(email, "user"), lastActiveAt: new Date(), lastLoginAt: new Date(),
+        avatar: payload.picture || "", provider: "google", role: roleForEmail(email, "user"), emailVerified: true, lastActiveAt: new Date(), lastLoginAt: new Date(),
       });
     } else {
       if (user.disabled) return jsonError("Your account has been disabled by the admin. Please contact the admin.", 403);
       user.googleId = user.googleId || payload.sub;
       user.avatar = user.avatar || payload.picture || "";
       user.role = roleForEmail(email, user.role);
+      user.emailVerified = true;
+      user.otpHash = "";
+      user.otpExpiresAt = null;
       await touchActivity(user, true);
     }
     await setAuthCookie(user);

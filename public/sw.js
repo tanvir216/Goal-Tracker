@@ -1,4 +1,4 @@
-const CACHE = "goal-tracker-v3";
+const CACHE = "goal-tracker-v4";
 const PRECACHE = [
   "/offline.html",
   "/icons/icon-192.png",

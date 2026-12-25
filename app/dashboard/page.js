@@ -7,6 +7,7 @@ import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
 import { TEMPLATES, emptyIelts, uid } from "@/lib/templates";
 import { dateStr, addDays, minutesBetween, weekRange, streak, fmtHours, goalProgress, daysLeft, badges } from "@/lib/stats";
+import { fetchMe } from "@/lib/session";
 
 
 function SummitCheck({ checked, onChange, children }) {
@@ -37,10 +38,10 @@ export default function Dashboard() {
 
   useEffect(() => {
     (async () => {
-      const me = await fetch("/api/auth/me").then((r) => r.json()).catch(() => ({}));
-      if (!me.user) { router.push("/login"); return; }
-      setUser(me.user);
-      const cached = localStorage.getItem(`goal-tracker-cache-${me.user.email}`);
+      const meUser = await fetchMe();
+      if (!meUser) { router.push("/login"); return; }
+      setUser(meUser);
+      const cached = localStorage.getItem(`goal-tracker-cache-${meUser.email}`);
       if (cached) { try { const g = JSON.parse(cached); setGoals(g); if (g[0]) setActiveId(g[0]._id); } catch {} }
       const data = await fetch("/api/goals").then((r) => r.json()).catch(() => ({ goals: [] }));
       setGoals(data.goals || []);

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import TopBar from "./TopBar";
 import GoogleButton from "./GoogleButton";
+import OtpForm from "./OtpForm";
 import { useLang } from "./Providers";
 import { t } from "@/lib/i18n";
 
@@ -34,6 +35,7 @@ export default function AuthForm({ mode }) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [otp, setOtp] = useState(null);
 
   async function submit(e) {
     e.preventDefault();
@@ -46,6 +48,10 @@ export default function AuthForm({ mode }) {
     });
     const data = await r.json().catch(() => ({}));
     setBusy(false);
+    if (data.needsVerification) {
+      setOtp({ email: data.email || form.email.trim().toLowerCase(), wait: data.resendWait ?? 60, mailSent: data.mailSent !== false });
+      return;
+    }
     if (!r.ok) {
       setError(data.error || "Something went wrong.");
       return;
@@ -62,7 +68,7 @@ export default function AuthForm({ mode }) {
     <div className="min-h-screen bg-cream-100">
       <TopBar />
       <main className="mx-auto w-full max-w-7xl px-4 pb-20 pt-10 sm:px-6 lg:pt-14">
-        <section className="grid overflow-hidden rounded-[2.5rem] border border-ink-900/10 bg-cream-50 shadow-[0_34px_70px_-30px_rgba(7,19,13,0.60)] lg:grid-cols-2">
+        <section className="animate-fade-up grid overflow-hidden rounded-[2.5rem] border border-ink-900/10 bg-cream-50 shadow-[0_34px_70px_-30px_rgba(7,19,13,0.60)] lg:grid-cols-2">
           <div className="pitch-art relative p-8 text-white sm:p-12">
             <div className="relative flex h-full flex-col">
               <p className="sticker self-start bg-ember-500 text-white">● {lang === "bn" ? "Floodlights on" : "Floodlights on"}</p>
@@ -79,7 +85,7 @@ export default function AuthForm({ mode }) {
               </p>
               <div className="mt-auto grid grid-cols-3 gap-3 pt-12">
                 {checkpoints.map(([num, label]) => (
-                  <div key={num} className="rounded-3xl border border-white/15 bg-white/5 p-4 text-center backdrop-blur">
+                  <div key={num} className="rounded-3xl border border-white/15 bg-white/5 p-4 text-center backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-volt-400/50 hover:bg-white/10">
                     <p className="display text-2xl text-volt-400">{num}</p>
                     <p className="mt-1 text-[11px] font-extrabold uppercase tracking-widest text-cream-100/70">{label}</p>
                   </div>
@@ -89,12 +95,24 @@ export default function AuthForm({ mode }) {
           </div>
 
           <div className="p-6 sm:p-10 lg:p-12">
+            {otp ? (
+              <OtpForm
+                email={otp.email}
+                initialWait={otp.wait}
+                mailSent={otp.mailSent}
+                onBack={() => { setOtp(null); setError(""); }}
+                onVerified={() => { router.push("/dashboard"); router.refresh(); }}
+              />
+            ) : (
+              <>
             <p className="sticker bg-ink-900 text-volt-300">● {isSignup ? (lang === "bn" ? "নতুন অভিযান শুরু" : "Start the expedition") : (lang === "bn" ? "আবার স্বাগতম" : "Welcome back")}</p>
             <h2 className="headline mt-4 text-4xl text-ink-900">
               {isSignup ? t(lang, "signup") : (lang === "bn" ? "Welcome back" : "Welcome back")}
             </h2>
             <p className="mt-2 text-sm font-semibold text-ink-900/60">
-              {lang === "bn" ? "Login করে আপনার Goal আর Dashboard দেখুন।" : "Log in to see your goals and dashboard."}
+              {isSignup
+                  ? (lang === "bn" ? "Account খুললে Email-এ ৬ ডিজিটের Code যাবে, সেটা বসালেই Account তৈরি।" : "We email you a 6-digit code to verify your address.")
+                  : (lang === "bn" ? "Login করে আপনার Goal আর Dashboard দেখুন।" : "Log in to see your goals and dashboard.")}
             </p>
             <div className="mt-7">
               <GoogleButton />
@@ -139,9 +157,11 @@ export default function AuthForm({ mode }) {
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-2">
               {[`📅 ${t(lang, "daily")}`, `📊 ${t(lang, "weekly")}`, `🔒 ${t(lang, "safe")}`].map((chip) => (
-                <span key={chip} className="rounded-full bg-ink-900/5 px-3.5 py-1.5 text-xs font-bold text-ink-900/70">{chip}</span>
+                <span key={chip} className="rounded-full bg-ink-900/5 px-3.5 py-1.5 text-xs font-bold text-ink-900/70 transition hover:bg-volt-400/30 hover:text-ink-900">{chip}</span>
               ))}
             </div>
+              </>
+            )}
           </div>
         </section>
       </main>

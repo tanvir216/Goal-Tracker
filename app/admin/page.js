@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import TopBar from "@/components/TopBar";
 import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
+import { fetchMe } from "@/lib/session";
 
 function fmtDate(v, lang) {
   if (!v) return lang === "bn" ? "কখনো না" : "Never";
@@ -27,9 +28,9 @@ export default function AdminPage() {
   const [busyId, setBusyId] = useState("");
 
   async function load() {
-    const me = await fetch("/api/auth/me").then((r) => r.json()).catch(() => ({}));
-    if (!me.user) { router.push("/login"); return; }
-    setUser(me.user);
+    const meUser = await fetchMe();
+    if (!meUser) { router.push("/login"); return; }
+    setUser(meUser);
     const r = await fetch("/api/admin/users");
     const data = await r.json();
     if (!r.ok) { setError(data.error || "Admin only."); return; }

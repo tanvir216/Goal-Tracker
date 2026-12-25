@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import { setAuthCookie, publicUser, roleForEmail, jsonError, touchActivity } from "@/lib/auth";
+import { issueOtp, verificationRequired } from "@/lib/otp";
 
 export async function POST(req) {
   try {
@@ -12,6 +13,13 @@ export async function POST(req) {
     if (!user || !user.passwordHash) return jsonError("Email or password is wrong. If you signed up with Google, use Google sign-in.", 401);
     if (!(await bcrypt.compare(password, user.passwordHash))) return jsonError("Email or password is wrong.", 401);
     if (user.disabled) return jsonError("Your account has been disabled by the admin. Please contact the admin.", 403);
+    if (verificationRequired(user)) {
+      const result = await issueOtp(user);
+      return Response.json({
+        error: "Please verify your email first. We sent a 6-digit code to your email.",
+        needsVerification: true, email: user.email, mailSent: result.sent, resendWait: result.wait,
+      }, { status: 403 });
+    }
     user.role = roleForEmail(user.email, user.role);
     await touchActivity(user, true);
     await setAuthCookie(user);

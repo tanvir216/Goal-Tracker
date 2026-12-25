@@ -4,6 +4,7 @@
 @tailwind utilities;
 
 html { scroll-behavior: smooth; }
+html, body { overflow-x: clip; }
 body {
   background-color: #f6f3e7;
   color: #12241a;
@@ -174,3 +175,22 @@ textarea[data-slot="input"] { min-height: 5rem; }
 input[type="range"].summit-range { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #12301e, #a8e61e); outline: none; cursor: pointer; }
 input[type="range"].summit-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 999px; background: #fbfaf3; border: 3px solid #12301e; box-shadow: 0 4px 14px rgba(7,19,13,.35); cursor: pointer; }
 input[type="range"].summit-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 999px; background: #fbfaf3; border: 3px solid #12301e; box-shadow: 0 4px 14px rgba(7,19,13,.35); cursor: pointer; }
+
+a, button { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #a8e61e; outline-offset: 2px; }
+.field:hover { border-color: rgba(7, 19, 13, 0.35); }
+.panel, .glass-panel { transition: box-shadow 0.3s ease, transform 0.3s ease; }
+input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 60px #ffffff inset;
+  -webkit-text-fill-color: #07130d;
+  caret-color: #07130d;
+  border-radius: 1rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

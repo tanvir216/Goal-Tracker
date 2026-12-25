@@ -9,6 +9,11 @@ const UserSchema = new mongoose.Schema({
   provider: { type: String, enum: ["email", "google"], default: "email" },
   role: { type: String, enum: ["user", "admin"], default: "user" },
   disabled: { type: Boolean, default: false },
+  emailVerified: { type: Boolean, default: undefined },
+  otpHash: { type: String, default: "" },
+  otpExpiresAt: { type: Date, default: null },
+  otpAttempts: { type: Number, default: 0 },
+  otpSentAt: { type: Date, default: null },
   lastActiveAt: { type: Date, default: null },
   lastLoginAt: { type: Date, default: null },
 }, { timestamps: true });

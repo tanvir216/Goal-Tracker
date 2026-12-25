@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import TopBar from "@/components/TopBar";
 import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
+import { fetchAccount } from "@/lib/session";
 
 function EyeIcon({ open }) {
   if (open) {
@@ -68,9 +69,8 @@ export default function SettingsPage() {
   const [busy, setBusy] = useState("");
 
   async function load() {
-    const r = await fetch("/api/account");
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok || !data.user) { router.push("/login"); return; }
+    const { ok, data } = await fetchAccount();
+    if (!ok || !data.user) { router.push("/login"); return; }
     setUser(data.user);
     setStats(data.stats);
     setName(data.user.name);
