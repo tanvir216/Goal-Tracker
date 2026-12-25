@@ -8,20 +8,22 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "Hind Siliguri", "system-ui", "sans-serif"],
-        display: ["Archivo", "Hind Siliguri", "system-ui", "sans-serif"],
+        sans: ["ui-sans-system", "system-ui", "-apple-system", "Segoe UI", "Roboto", "Hind Siliguri", "sans-serif"],
+        display: ["ui-sans-system", "system-ui", "-apple-system", "Segoe UI", "Roboto", "Hind Siliguri", "sans-serif"],
       },
       colors: {
-        ink: { 950: "#050b14", 900: "#071224", 800: "#0b1a2c", 700: "#12263f" },
-        lime2: { 300: "#d9f99d", 400: "#bef264", 500: "#a3e635", 600: "#84cc16" },
-        brand: { 50: "#f7fee7", 100: "#ecfccb", 500: "#84cc16", 600: "#65a30d", 700: "#4d7c0f", 900: "#1a2e05" },
+        ink: { 950: "#050f0a", 900: "#07130d", 800: "#0c2115", 700: "#12301e" },
+        volt: { 300: "#dcff8a", 400: "#c8ff3d", 500: "#a8e61e", 600: "#6f9c00" },
+        ember: { 400: "#ff8a2a", 500: "#ff6b00" },
+        cream: { 50: "#fbfaf3", 100: "#f6f3e7", 200: "#ece7d4" },
+        brand: { 50: "#f6f3e7", 100: "#ece7d4", 500: "#a8e61e", 600: "#6f9c00", 700: "#12301e", 900: "#07130d" },
       },
       boxShadow: {
-        glow: "0 24px 70px -24px rgba(132, 204, 22, 0.55)",
-        panel: "0 24px 60px -32px rgba(0, 0, 0, 0.9)",
+        glow: "0 8px 24px rgba(168, 230, 30, 0.35)",
+        panel: "0 18px 45px -24px rgba(7, 19, 13, 0.45)",
       },
     },
   },
   darkMode: "class",
-  plugins: [heroui({ themes: { light: { colors: { primary: { DEFAULT: "#84cc16", foreground: "#16260a" }, success: { DEFAULT: "#84cc16", foreground: "#16260a" }, focus: "#a3e635" } } } })],
+  plugins: [heroui({ themes: { light: { colors: { primary: { DEFAULT: "#c8ff3d", foreground: "#07130d" }, success: { DEFAULT: "#12301e", foreground: "#c8ff3d" }, focus: "#a8e61e" } } } })],
 };
