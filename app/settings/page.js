@@ -153,7 +153,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="summit-bg relative min-h-screen overflow-hidden">
+    <div className="summit-bg relative min-h-screen overflow-x-clip">
       <div className="relative">
         <TopBar user={user} />
         <main className="mx-auto w-full max-w-5xl px-4 pb-14 pt-8 sm:px-6">

@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import TopBar from "@/components/TopBar";
 import IeltsPanel from "@/components/IeltsPanel";
+import TaskEditor from "@/components/TaskEditor";
+import { validateBlocks } from "@/lib/blocks";
 import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
 import { TEMPLATES, emptyIelts, uid } from "@/lib/templates";
@@ -31,8 +33,20 @@ export default function Dashboard() {
   const [timer, setTimer] = useState({ seconds: 25 * 60, running: false });
   const saveTimers = useRef({});
   const [isOpen, setIsOpen] = useState(false);
-  const onOpen = () => setIsOpen(true);
   const [draft, setDraft] = useState({ template: "ielts", title: "", startDate: dateStr(), endDate: "" });
+  const [draftBlocks, setDraftBlocks] = useState(() => TEMPLATES[0].blocks());
+  const [createError, setCreateError] = useState("");
+  const [editingTasks, setEditingTasks] = useState(false);
+  const [taskDraft, setTaskDraft] = useState([]);
+  const [taskError, setTaskError] = useState("");
+  function openCreate(templateKey) {
+    const key = templateKey || draft.template;
+    const tpl = TEMPLATES.find((x) => x.key === key) || TEMPLATES[6];
+    setDraft((d) => ({ ...d, template: tpl.key }));
+    setDraftBlocks(tpl.blocks());
+    setCreateError("");
+    setIsOpen(true);
+  }
   const [newMilestone, setNewMilestone] = useState("");
   const today = dateStr();
 
@@ -91,13 +105,15 @@ export default function Dashboard() {
 
   async function createGoal(onClose) {
     const tpl = TEMPLATES.find((x) => x.key === draft.template) || TEMPLATES[6];
-    const blocks = tpl.blocks();
+    const checked = validateBlocks(draftBlocks, lang);
+    if (!checked.ok) { setCreateError(checked.error); return; }
+    const blocks = checked.blocks;
     const body = {
       title: draft.title.trim() || (lang === "bn" ? tpl.titleBn : tpl.titleEn),
       category: tpl.key, icon: tpl.icon, color: tpl.color,
       description: lang === "bn" ? tpl.descBn : tpl.descEn,
       startDate: draft.startDate, endDate: draft.endDate,
-      dailyTargetMinutes: blocks.reduce((s, b) => s + b.minutes, 0),
+      dailyTargetMinutes: checked.totalMinutes,
       blocks, milestones: tpl.milestones(), ielts: tpl.key === "ielts" ? emptyIelts() : null,
     };
     const r = await fetch("/api/goals", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -119,6 +135,18 @@ export default function Dashboard() {
     entry.minutes = { ...entry.minutes, [block.id]: checked ? (entry.minutes[block.id] || block.minutes) : 0 };
     entry.totalMinutes = Object.values(entry.minutes).reduce((s, v) => s + (+v || 0), 0);
     setToday(goal, entry);
+  }
+  function startEditTasks(goal) {
+    setTaskDraft((goal.blocks || []).map((b) => ({ ...b })));
+    setTaskError("");
+    setEditingTasks(true);
+  }
+  function saveTasks(goal) {
+    const checked = validateBlocks(taskDraft, lang);
+    if (!checked.ok) { setTaskError(checked.error); return; }
+    updateGoal({ ...goal, blocks: checked.blocks, dailyTargetMinutes: checked.totalMinutes });
+    setTaskError("");
+    setEditingTasks(false);
   }
 
   async function exportBackup() {
@@ -158,7 +186,7 @@ export default function Dashboard() {
   const ring = 2 * Math.PI * 34;
 
   return (
-    <div className="summit-bg relative min-h-screen overflow-hidden">
+    <div className="summit-bg relative min-h-screen overflow-x-clip">
       <div className="relative">
         <TopBar user={user} />
         <main className="mx-auto w-full max-w-7xl px-4 pb-14 pt-7 sm:px-6">
@@ -207,7 +235,7 @@ export default function Dashboard() {
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <div><p className="text-xs font-extrabold uppercase tracking-[0.3em] text-ember-500">{lang === "bn" ? "আজকের Board" : "Today's board"}</p><h2 className="headline mt-1 text-3xl text-ink-900 sm:text-4xl">{t(lang, "goals")}</h2></div>
             <span className="rounded-full border border-ink-900/10 bg-volt-400/25 px-3 py-1 text-xs font-black text-ink-900/60">{goals.length}</span>
-            <button onClick={onOpen} className="grad-btn ml-auto rounded-full px-6 py-3 font-display text-sm font-black uppercase tracking-wide">
+            <button onClick={() => openCreate()} className="grad-btn ml-auto rounded-full px-6 py-3 font-display text-sm font-black uppercase tracking-wide">
               + {t(lang, "newGoal")}
             </button>
           </div>
@@ -217,7 +245,7 @@ export default function Dashboard() {
               return (
                 <button
                   key={g._id}
-                  onClick={() => setActiveId(g._id)}
+                  onClick={() => { setActiveId(g._id); setEditingTasks(false); setTaskError(""); }}
                   className={`group relative w-80 shrink-0 overflow-hidden rounded-[2rem] border bg-cream-50 text-left shadow-[0_24px_50px_-28px_rgba(7,19,13,0.55)] transition duration-300 hover:-translate-y-1.5 ${isActive ? "border-volt-500 ring-4 ring-volt-400/40" : "border-ink-900/10"}`}
                 >
                   <span className="pitch-art relative block h-36 text-white">
@@ -267,7 +295,7 @@ export default function Dashboard() {
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-2.5">
                   {TEMPLATES.map((tpl) => (
-                    <button key={tpl.key} onClick={() => { setDraft({ ...draft, template: tpl.key }); onOpen(); }}
+                    <button key={tpl.key} onClick={() => openCreate(tpl.key)}
                       className="ghost-btn rounded-full px-5 py-3 font-display text-sm font-black">
                       {tpl.icon} {lang === "bn" ? tpl.titleBn : tpl.titleEn}
                     </button>
@@ -285,17 +313,43 @@ export default function Dashboard() {
                   <span className="rounded-full bg-volt-400 px-3 py-1 text-xs font-black text-ink-900">
                     {fmtHours(entry.totalMinutes)} / {fmtHours(active.dailyTargetMinutes)}
                   </span>
-                  <button
-                    onClick={async () => { if (confirm(lang === "bn" ? "এই Goal মুছে ফেলবেন?" : "Delete this goal?")) { await fetch(`/api/goals/${active._id}`, { method: "DELETE" }); setGoals(goals.filter((g) => g._id !== active._id)); setActiveId(null); } }}
-                    className="ml-auto rounded-full border border-red-300 bg-red-500/10 px-4 py-1.5 text-sm font-bold text-red-700 transition hover:bg-red-500/20"
-                  >
-                    {t(lang, "delete")}
-                  </button>
+                  <div className="ml-auto flex flex-wrap items-center gap-2">
+                    {!editingTasks && (
+                      <button
+                        onClick={() => startEditTasks(active)}
+                        className="rounded-full border border-ink-900/20 bg-cream-50 px-4 py-1.5 text-sm font-bold text-ink-900 transition hover:border-ink-900 hover:bg-volt-400"
+                      >
+                        ✏️ {t(lang, "editTasks")}
+                      </button>
+                    )}
+                    <button
+                      onClick={async () => { if (confirm(lang === "bn" ? "এই Goal মুছে ফেলবেন?" : "Delete this goal?")) { await fetch(`/api/goals/${active._id}`, { method: "DELETE" }); setGoals(goals.filter((g) => g._id !== active._id)); setActiveId(null); setEditingTasks(false); } }}
+                      className="rounded-full border border-red-300 bg-red-500/10 px-4 py-1.5 text-sm font-bold text-red-700 transition hover:bg-red-500/20"
+                    >
+                      {t(lang, "delete")}
+                    </button>
+                  </div>
                 </div>
                 <p className="mt-1 text-sm font-bold uppercase tracking-widest text-ember-500">{t(lang, "today")} · {today}</p>
                 <div className="mt-4 h-3 overflow-hidden rounded-full bg-ink-900/10">
                   <div className="h-full rounded-full bg-gradient-to-r from-ink-800 via-volt-500 to-volt-400 transition-all" style={{ width: `${todayPct}%` }} />
                 </div>
+                {editingTasks ? (
+                  <div className="mt-5 rounded-[1.8rem] border border-volt-500/60 bg-volt-400/15 p-4 sm:p-5">
+                    <p className="font-display text-base font-black uppercase text-ink-900">✏️ {t(lang, "dailyTasks")}</p>
+                    <p className="mt-1 text-sm font-semibold text-ink-900/60">{t(lang, "editTasksHint")}</p>
+                    <div className="mt-4">
+                      <TaskEditor blocks={taskDraft} onChange={(next) => { setTaskDraft(next); setTaskError(""); }} lang={lang} />
+                    </div>
+                    {taskError && (
+                      <p className="mt-3 rounded-2xl border border-red-300 bg-red-500/10 px-4 py-2.5 text-sm font-bold text-red-700">{taskError}</p>
+                    )}
+                    <div className="mt-4 flex flex-wrap justify-end gap-2.5">
+                      <button onClick={() => { setEditingTasks(false); setTaskError(""); }} className="ghost-btn rounded-full px-6 py-3 font-display text-sm font-black uppercase">{t(lang, "cancel")}</button>
+                      <button onClick={() => saveTasks(active)} className="grad-btn rounded-full px-7 py-3 font-display text-sm font-black uppercase">{t(lang, "saveTasks")} →</button>
+                    </div>
+                  </div>
+                ) : (
                 <div className="mt-5 grid gap-3">
                   {(active.blocks || []).map((block) => {
                     const done = entry.done.includes(block.id);
@@ -322,6 +376,7 @@ export default function Dashboard() {
                     );
                   })}
                 </div>
+                )}
                 <div className="mt-5 w-full">
                   <label htmlFor="today-note" className="field-label">{t(lang, "note")}</label>
                   <textarea
@@ -468,7 +523,7 @@ export default function Dashboard() {
             <p className="font-display mt-5 text-sm font-black uppercase tracking-widest text-ember-500">{t(lang, "template")}</p>
             <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
               {TEMPLATES.map((tpl) => (
-                <button key={tpl.key} onClick={() => setDraft({ ...draft, template: tpl.key })}
+                <button key={tpl.key} onClick={() => { setDraft({ ...draft, template: tpl.key }); setDraftBlocks(tpl.blocks()); setCreateError(""); }}
                   className={`rounded-3xl border p-4 text-left transition ${draft.template === tpl.key ? "border-volt-500 bg-volt-400/25 ring-4 ring-volt-400/30" : "border-ink-900/10 bg-ink-900/5 hover:border-ink-900/10"}`}>
                   <span className="text-2xl">{tpl.icon}</span>
                   <span className="font-display ml-2 font-black uppercase text-ink-900">{lang === "bn" ? tpl.titleBn : tpl.titleEn}</span>
@@ -496,6 +551,16 @@ export default function Dashboard() {
                 <label htmlFor="goal-end" className="field-label">{t(lang, "endDate")}</label>
                 <input id="goal-end" type="date" value={draft.endDate} onChange={(ev) => setDraft({ ...draft, endDate: ev.target.value })} className="field w-full" />
               </div>
+            </div>
+            <div className="mt-6 rounded-[1.8rem] border border-volt-500/60 bg-volt-400/15 p-4 sm:p-5">
+              <p className="font-display text-sm font-black uppercase tracking-widest text-ink-900">✏️ {t(lang, "dailyTasks")}</p>
+              <p className="mt-1 text-sm font-semibold text-ink-900/60">{t(lang, "editTasksHint")}</p>
+              <div className="mt-4">
+                <TaskEditor blocks={draftBlocks} onChange={(next) => { setDraftBlocks(next); setCreateError(""); }} lang={lang} />
+              </div>
+              {createError && (
+                <p className="mt-3 rounded-2xl border border-red-300 bg-red-500/10 px-4 py-2.5 text-sm font-bold text-red-700">{createError}</p>
+              )}
             </div>
             <div className="mt-6 flex flex-wrap justify-end gap-2.5">
               <button onClick={() => setIsOpen(false)} className="ghost-btn rounded-full px-6 py-3 font-display text-sm font-black uppercase">{t(lang, "cancel")}</button>
