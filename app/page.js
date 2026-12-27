@@ -14,9 +14,9 @@ function PreviewCard({ lang }) {
   const days = lang === "bn" ? ["শনি", "রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র"] : ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
   const ring = 2 * Math.PI * 34;
   return (
-    <article className="group relative w-full min-w-0 overflow-hidden rounded-[2rem] border border-ink-900/10 bg-cream-50 shadow-[0_24px_50px_-28px_rgba(7,19,13,0.55)] transition duration-300 hover:-translate-y-1.5">
-      <div className="pitch-art relative h-52 text-white">
-        <div className="relative flex h-full flex-col p-5">
+    <article className="group relative w-full min-w-0 overflow-hidden rounded-[1.75rem] border border-ink-900/10 bg-cream-50 shadow-[0_20px_44px_-26px_rgba(7,19,13,0.55)] transition duration-300 hover:-translate-y-1.5">
+      <div className="pitch-art relative h-36 text-white sm:h-40">
+        <div className="relative flex h-full flex-col p-4">
           <div className="flex items-start justify-between gap-3">
             <span className="sticker bg-volt-400 text-ink-900">🎓 IELTS Band {bnDigits("8.0", lang)}</span>
             <span className="rounded-full bg-cream-50/95 px-3 py-1 text-xs font-black text-ink-900">★ {bnDigits("72%", lang)} {t(lang, "todayTotal")}</span>
@@ -26,7 +26,7 @@ function PreviewCard({ lang }) {
               <p className="text-[11px] font-extrabold uppercase tracking-[0.25em] text-volt-300">
                 {lang === "bn" ? "আজকের অভিযান · Live" : "Today's expedition · Live"}
               </p>
-              <p className="display mt-1 text-2xl text-white">🔥 {bnDigits(12, lang)} {t(lang, "streak")}</p>
+              <p className="display mt-1 text-xl text-white">🔥 {bnDigits(12, lang)} {t(lang, "streak")}</p>
             </div>
             <p className="shrink-0 rotate-[-2deg] rounded-2xl bg-ember-500 px-3 py-2 text-center leading-none text-white shadow-lg">
               <span className="block text-base font-black">{bnDigits("18.5h", lang)}</span>
@@ -35,41 +35,41 @@ function PreviewCard({ lang }) {
           </div>
         </div>
       </div>
-      <div className="p-5">
-        <div className="flex flex-wrap items-center gap-5">
-          <div className="relative h-24 w-24 shrink-0">
-            <svg viewBox="0 0 84 84" className="h-24 w-24 -rotate-90">
+      <div className="p-4">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="relative h-20 w-20 shrink-0">
+            <svg viewBox="0 0 84 84" className="h-20 w-20 -rotate-90">
               <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(7,19,13,0.10)" strokeWidth="9" />
               <circle cx="42" cy="42" r="34" fill="none" stroke="#a8e61e" strokeWidth="9" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * 0.28} />
             </svg>
             <div className="absolute inset-0 grid place-items-center text-center">
               <div>
-                <p className="display text-xl text-ink-900">{bnDigits("72%", lang)}</p>
+                <p className="display text-base text-ink-900">{bnDigits("72%", lang)}</p>
                 <p className="text-[10px] font-bold uppercase tracking-wider text-ink-900/50">{t(lang, "todayTotal")}</p>
               </div>
             </div>
           </div>
           <div className="min-w-0 flex-1">
-            <div className="grid gap-2 text-sm">
+            <div className="grid gap-1.5 text-[13px]">
               {[["Grammar · 35m", true], ["Listening · 45m", true], ["Writing · 55m", false]].map(([name, done]) => (
                 <p key={name} className="flex items-center gap-2 font-bold text-ink-900/80">
-                  <span className={`grid h-6 w-6 place-items-center rounded-lg text-[11px] font-black ${done ? "bg-volt-400 text-ink-900" : "border-2 border-ink-900/20 text-transparent"}`}>✓</span>
+                  <span className={`grid h-5 w-5 place-items-center rounded-md text-[11px] font-black ${done ? "bg-volt-400 text-ink-900" : "border-2 border-ink-900/20 text-transparent"}`}>✓</span>
                   <span className={done ? "line-through opacity-55" : ""}>{bnDigits(name, lang)}</span>
                 </p>
               ))}
             </div>
-            <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold text-ink-900/70">
+            <div className="mt-2.5 flex flex-wrap gap-2 text-[11px] font-bold text-ink-900/70">
               <span className="rounded-full bg-ink-900/5 px-3 py-1">{bnDigits("4h", lang)} / {lang === "bn" ? "দিন" : "day"}</span>
               <span className="rounded-full bg-volt-400/25 px-3 py-1 text-ink-800">✓ {t(lang, "weekly")}</span>
             </div>
           </div>
         </div>
-        <div className="mt-5 rounded-3xl bg-ink-900/5 p-4">
+        <div className="mt-4 rounded-3xl bg-ink-900/5 p-3.5">
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-xs font-black uppercase tracking-[0.2em] text-ink-900/50">📊 {t(lang, "report")}</p>
             <p className="display text-lg text-ink-900">{bnDigits("18.5", lang)} {t(lang, "hours")}</p>
           </div>
-          <div className="mt-3 flex h-24 items-end gap-2">
+          <div className="mt-2.5 flex h-16 items-end gap-2">
             {bars.map((h, i) => (
               <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
                 <div className={`bar-grow w-full rounded-t-lg ${i === 5 ? "bg-ember-500" : "bg-gradient-to-t from-ink-800 to-volt-400"}`} style={{ height: `${h}%`, animationDelay: `${i * 0.08}s` }} />
@@ -98,59 +98,59 @@ export default function Home() {
       <TopBar user={user} />
       <section className="pitch-art text-white">
         <div className="pitch-halfway hidden lg:block" />
-        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 px-4 pb-14 pt-14 sm:px-6 md:pb-20 md:pt-20 lg:grid-cols-[1.15fr_1fr]">
+        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-8 px-4 pb-10 pt-8 sm:px-6 md:pb-12 md:pt-10 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
           <div className="min-w-0">
             <p className="sticker animate-fade-up bg-ember-500 text-white">● {lang === "bn" ? "Floodlights on · প্রতিদিন" : "Floodlights on · Every day"}</p>
-            <h1 className="headline animate-fade-up mt-6 max-w-4xl text-5xl text-white sm:text-7xl xl:text-8xl">
+            <h1 className={`headline animate-fade-up mt-4 max-w-3xl leading-[1.04] text-white ${lang === "bn" ? "text-[2.3rem] sm:text-5xl lg:text-[3.15rem]" : "text-[2.55rem] sm:text-6xl lg:text-[3.7rem] xl:text-[4rem]"}`}>
               {lang === "bn" ? (
-                <>লক্ষ্য <span className="volt">Fixed.</span><br /><span className="outline-text">প্রতিদিন</span> টিক।<br />চূড়া <span className="volt">আপনার।</span></>
+                <>লক্ষ্য <span className="volt">Fixed.</span> <span className="outline-text">প্রতিদিন</span> টিক।<br />চূড়া <span className="volt">আপনার।</span></>
               ) : (
-                <>Fix it.<br /><span className="volt">Tick it.</span><br /><span className="outline-text">Climb daily.</span></>
+                <>Fix it. <span className="volt">Tick it.</span><br /><span className="outline-text">Climb daily.</span></>
               )}
             </h1>
-            <p className="animate-fade-up-delay mt-6 max-w-xl text-base leading-relaxed text-cream-100/80 md:text-lg">
+            <p className="animate-fade-up-delay mt-4 max-w-lg text-[15px] leading-relaxed text-cream-100/80">
               {lang === "bn"
                 ? "একটা নির্দিষ্ট Goal Fixed করুন, তারপর Day by Day টিক দিন। সপ্তাহে কত ঘণ্টা কাজ করলেন, কোন Goal-এ কতটা এগোলেন — Report-এ সব চোখের সামনে।"
                 : "Fix one goal, tick it off day by day, and see exactly how many hours you worked each week and how far each goal has climbed."}
             </p>
-            <div className="animate-fade-up-delay mt-9 max-w-2xl rounded-[2rem] border border-white/15 bg-cream-50 p-4 shadow-2xl sm:p-5">
+            <div className="animate-fade-up-delay mt-6 max-w-xl rounded-[1.75rem] border border-white/15 bg-cream-50 p-4 shadow-2xl">
               <p className="px-1 text-xs font-extrabold uppercase tracking-[0.25em] text-ink-900/50">
                 {lang === "bn" ? "Quick Goal Finder" : "Quick goal finder"}
               </p>
-              <div className="mt-3 flex flex-wrap gap-2 px-1">
+              <div className="mt-2.5 flex flex-wrap gap-1.5 px-1">
                 {TEMPLATES.map((tpl) => (
-                  <Link key={tpl.key} href={user ? "/dashboard" : "/signup"} className="rounded-full bg-ink-900/5 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-ink-900/70 transition hover:bg-volt-400 hover:text-ink-900">
+                  <Link key={tpl.key} href={user ? "/dashboard" : "/signup"} className="rounded-full bg-ink-900/5 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-ink-900/70 transition hover:bg-volt-400 hover:text-ink-900">
                     {tpl.icon} {lang === "bn" ? tpl.titleBn : tpl.titleEn}
                   </Link>
                 ))}
               </div>
-              <div className="mt-4 flex flex-wrap gap-3 px-1 pb-1">
-                <Link href={user ? "/dashboard" : "/signup"} className="grad-btn rounded-full px-7 py-3.5 text-base font-extrabold uppercase tracking-wide">
+              <div className="mt-3.5 flex flex-wrap gap-2.5 px-1">
+                <Link href={user ? "/dashboard" : "/signup"} className="grad-btn rounded-full px-6 py-2.5 text-sm font-extrabold uppercase tracking-wide">
                   {user ? t(lang, "goals") : t(lang, "signup")} →
                 </Link>
                 {!user && (
-                  <Link href="/login" className="rounded-full border border-ink-900/20 bg-cream-50 px-7 py-3.5 text-base font-bold text-ink-900 transition hover:border-ink-900">
+                  <Link href="/login" className="rounded-full border border-ink-900/20 bg-cream-50 px-6 py-2.5 text-sm font-bold text-ink-900 transition hover:border-ink-900">
                     {t(lang, "login")}
                   </Link>
                 )}
               </div>
             </div>
-            <div className="mt-10 flex flex-wrap items-center gap-6 text-sm font-bold text-cream-100/70">
-              <span><span className="display text-2xl text-white">{bnDigits(7, lang)}</span> {lang === "bn" ? "Template" : "templates"}</span>
-              <span><span className="display text-2xl text-white">{bnDigits("24h", lang)}</span> {lang === "bn" ? "সপ্তাহে" : "per week"}</span>
-              <span><span className="display text-2xl text-volt-400">{bnDigits(0, lang)}</span> {lang === "bn" ? "দিন বাদ" : "days skipped"}</span>
+            <div className="mt-6 flex flex-wrap items-center gap-5 text-xs font-bold text-cream-100/70">
+              <span><span className="display text-xl text-white">{bnDigits(7, lang)}</span> {lang === "bn" ? "Template" : "templates"}</span>
+              <span><span className="display text-xl text-white">{bnDigits("24h", lang)}</span> {lang === "bn" ? "সপ্তাহে" : "per week"}</span>
+              <span><span className="display text-xl text-volt-400">{bnDigits(0, lang)}</span> {lang === "bn" ? "দিন বাদ" : "days skipped"}</span>
             </div>
           </div>
           <div className="animate-fade-up-delay min-w-0">
             <PreviewCard lang={lang} />
           </div>
         </div>
-        <div className="relative overflow-hidden border-t border-white/10 bg-ink-950/60 py-3">
+        <div className="relative overflow-hidden border-t border-white/10 bg-ink-950/60 py-2">
           <div className="marquee-track">
             {[0, 1].map((copy) => (
               <div key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
                 {marquee.map((word) => (
-                  <span key={`${copy}-${word}`} className="display flex items-center gap-8 whitespace-nowrap pr-8 text-sm text-cream-100/60">
+                  <span key={`${copy}-${word}`} className="display flex items-center gap-8 whitespace-nowrap pr-8 text-xs text-cream-100/60">
                     {word} <span className="text-volt-400" aria-hidden="true">✦</span>
                   </span>
                 ))}
