@@ -6,6 +6,9 @@ import { bnDigits } from "@/lib/stats";
 // equal cards that advance one by one (auto, pause on hover/touch/focus),
 // with arrows, dots, swipe/drag scroll and keyboard support. The strip
 // scrolls internally only — the page never overflows sideways.
+// gt17: mouse wheel over the strip moves the cards one by one and the
+// page stays still; at the first/last card the wheel is released so the
+// page scrolls normally again (the user is never trapped).
 export default function CardStrip({
   lang,
   items,
@@ -20,6 +23,8 @@ export default function CardStrip({
   const resumeTimerRef = useRef(null);
   const indexRef = useRef(0);
   const programmaticUntilRef = useRef(0);
+  const wheelAccumRef = useRef(0);
+  const wheelLastStepRef = useRef(0);
   const [index, setIndex] = useState(0);
 
   const goTo = useCallback((next, behavior = "smooth") => {
@@ -50,6 +55,46 @@ export default function CardStrip({
   }, [goTo, intervalMs]);
 
   useEffect(() => () => clearTimeout(resumeTimerRef.current), []);
+
+  // gt17: wheel over the cards moves only the cards, not the page.
+  // A non-passive listener is required so preventDefault can stop the
+  // page from scrolling. Small trackpad deltas accumulate into one
+  // card step; a short cooldown keeps one gesture from skipping cards.
+  // At the first/last card in the wheel direction we do NOT prevent
+  // default, so the page scrolls as usual and nobody gets trapped.
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    function onWheel(event) {
+      if (event.ctrlKey) return; // browser zoom — never hijack
+      // Trackpad horizontal swipe: native strip scrolling already
+      // handles it (and chains to the page at the ends), so stepping
+      // here as well would double-scroll.
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? strip.clientHeight : 1;
+      const delta = event.deltaY * unit;
+      if (!delta) return;
+      const last = strip.children.length - 1;
+      const atStart = indexRef.current <= 0 && strip.scrollLeft <= 4;
+      const atEnd = indexRef.current >= last || strip.scrollLeft >= strip.scrollWidth - strip.clientWidth - 4;
+      if ((delta > 0 && atEnd) || (delta < 0 && atStart)) {
+        wheelAccumRef.current = 0;
+        return; // release: let the page scroll
+      }
+      event.preventDefault();
+      pausedRef.current = true;
+      wheelAccumRef.current += delta;
+      const now = Date.now();
+      if (Math.abs(wheelAccumRef.current) >= 50 && now - wheelLastStepRef.current >= 300) {
+        const step = wheelAccumRef.current > 0 ? 1 : -1;
+        wheelAccumRef.current = 0;
+        wheelLastStepRef.current = now;
+        goTo(Math.min(last, Math.max(0, indexRef.current + step)));
+      }
+    }
+    strip.addEventListener("wheel", onWheel, { passive: false });
+    return () => strip.removeEventListener("wheel", onWheel);
+  }, [goTo]);
 
   function pause() {
     clearTimeout(resumeTimerRef.current);
