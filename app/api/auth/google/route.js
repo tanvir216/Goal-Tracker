@@ -5,6 +5,7 @@ import { setAuthCookie, publicUser, roleForEmail, jsonError, serverError, touchA
 import { isMailConfigured } from "@/lib/mailer";
 import { clearResetFields, hasCompletedEmailCode, issueOtp, resendWaitSeconds } from "@/lib/otp";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import { validateAvatarUrl } from "@/lib/avatar";
 
 export async function POST(req) {
   try {
@@ -32,7 +33,7 @@ export async function POST(req) {
     if (!user) {
       user = await User.create({
         name: (payload.name || email.split("@")[0]).slice(0, 100), email, googleId: payload.sub,
-        avatar: payload.picture || "", provider: "google",
+        avatar: validateAvatarUrl(payload.picture || "").value || "", provider: "google",
         role: roleForEmail(email, "user", !mailReady),
         emailVerified: !mailReady,
         lastActiveAt: new Date(),
@@ -44,7 +45,7 @@ export async function POST(req) {
         user.tokenVersion = (user.tokenVersion || 0) + 1;
       }
       user.googleId = user.googleId || payload.sub;
-      user.avatar = user.avatar || payload.picture || "";
+      if (!user.avatar) user.avatar = validateAvatarUrl(payload.picture || "").value || "";
       clearResetFields(user);
     }
     if (mailReady && !hasCompletedEmailCode(user)) {

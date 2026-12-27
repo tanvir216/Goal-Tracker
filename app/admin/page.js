@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import TopBar from "@/components/TopBar";
+import Avatar from "@/components/Avatar";
 import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
 import { fetchMe } from "@/lib/session";
@@ -135,8 +136,8 @@ export default function AdminPage() {
               {filtered.map((u) => (
                 <div key={u.id} className={`rounded-3xl border p-5 ${u.disabled ? "border-red-300 bg-red-500/[0.07]" : "border-ink-900/10 bg-ink-900/5"}`}>
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-volt-400 to-volt-500 font-display text-lg font-black text-ink-900">
-                      {(u.name || u.email || "?").slice(0, 1).toUpperCase()}
+                    <span className="relative shrink-0">
+                      <Avatar user={u} size={48} textClass="text-lg" />
                       <span className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-cream-50 ${u.activeToday ? "bg-volt-400" : "bg-zinc-500"}`} />
                     </span>
                     <div className="min-w-0">

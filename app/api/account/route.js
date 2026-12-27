@@ -3,6 +3,8 @@ import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import Goal from "@/models/Goal";
 import { getCurrentUser, jsonError, publicUser, publicPreferences, clearAuthCookie, serverError } from "@/lib/auth";
+import { validateAvatarUrl } from "@/lib/avatar";
+import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function GET() {
   try {
@@ -43,6 +45,14 @@ export async function PATCH(req) {
       if (!name) return jsonError("Name cannot be empty.");
       if (name.length > 100) return jsonError("Name is too long.");
       me.name = name;
+    }
+    const avatarInput = body.avatarUrl !== undefined ? body.avatarUrl : body.avatar;
+    if (avatarInput !== undefined) {
+      const limit = await checkRateLimit(req, "profile-photo", me.email, 30, 15 * 60);
+      if (!limit.ok) return rateLimitResponse(limit.retryAfter);
+      const checked = validateAvatarUrl(avatarInput);
+      if (!checked.ok) return jsonError(checked.error);
+      me.avatar = checked.value;
     }
     if (body.preferences !== undefined) {
       const prefs = body.preferences;

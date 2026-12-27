@@ -13,7 +13,7 @@ const UserSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
   passwordHash: { type: String, default: "" },
   googleId: { type: String, default: "", index: true },
-  avatar: { type: String, default: "" },
+  avatar: { type: String, default: "", maxlength: 2048 }, // profile photo LINK only, never an uploaded file
   provider: { type: String, enum: ["email", "google"], default: "email" },
   role: { type: String, enum: ["user", "admin"], default: "user" },
   disabled: { type: Boolean, default: false },

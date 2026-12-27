@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import TopBar, { clearBrowserData } from "@/components/TopBar";
+import Avatar from "@/components/Avatar";
+import { validateAvatarUrl } from "@/lib/avatar";
 import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
 import { fetchAccount } from "@/lib/session";
@@ -81,6 +83,8 @@ export default function SettingsPage() {
   const [shareEnabled, setShareEnabled] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
   const [copied, setCopied] = useState(false);
+  const [avatarInput, setAvatarInput] = useState("");
+  const [avatarStatus, setAvatarStatus] = useState("idle"); // idle|checking|ok|bad
 
   async function load() {
     const { ok, data } = await fetchAccount();
@@ -90,6 +94,8 @@ export default function SettingsPage() {
     setName(data.user.name);
     setPrefs({ ...DEFAULT_PREFS, ...(data.user.preferences || {}), restDays: data.user.preferences?.restDays || [] });
     setShareEnabled(Boolean(data.user.shareEnabled));
+    setAvatarInput(data.user.avatarUrl || data.user.avatar || "");
+    setAvatarStatus(data.user.avatarUrl || data.user.avatar ? "ok" : "idle");
   }
   useEffect(() => { load(); }, []);
 
@@ -109,6 +115,48 @@ export default function SettingsPage() {
     if (!r.ok) { flash(data.error || "Failed.", true); return; }
     setUser(data.user);
     flash(lang === "bn" ? "নাম Save হয়েছে।" : "Name saved.");
+  }
+
+  function onAvatarInputChange(value) {
+    setAvatarInput(value);
+    const checked = validateAvatarUrl(value);
+    if (!value.trim()) { setAvatarStatus("idle"); return; }
+    setAvatarStatus(checked.ok ? "checking" : "bad");
+  }
+
+  async function saveAvatar(e) {
+    e.preventDefault();
+    const checked = validateAvatarUrl(avatarInput);
+    if (!checked.ok) { flash(checked.error, true); return; }
+    setBusy("avatar");
+    const r = await fetch("/api/account", {
+      method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ avatarUrl: checked.value }),
+    }).catch(() => null);
+    const data = r ? await r.json().catch(() => ({})) : {};
+    setBusy("");
+    if (!r || !r.ok) { flash(data.error || (bn ? "ছবি Save হয়নি। আবার চেষ্টা করুন।" : "Could not save the photo. Please try again."), true); return; }
+    setUser(data.user);
+    setAvatarInput(data.user.avatarUrl || "");
+    setAvatarStatus(data.user.avatarUrl ? "ok" : "idle");
+    window.dispatchEvent(new CustomEvent("goal-tracker-user-updated", { detail: data.user }));
+    flash(checked.value ? t(lang, "photoSaved") : t(lang, "photoRemoved"));
+  }
+
+  async function removeAvatar() {
+    setAvatarInput("");
+    setAvatarStatus("idle");
+    setBusy("avatar");
+    const r = await fetch("/api/account", {
+      method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ avatarUrl: "" }),
+    }).catch(() => null);
+    const data = r ? await r.json().catch(() => ({})) : {};
+    setBusy("");
+    if (!r || !r.ok) { flash(data.error || (bn ? "ছবি মোছা যায়নি। আবার চেষ্টা করুন।" : "Could not remove the photo. Please try again."), true); return; }
+    setUser(data.user);
+    window.dispatchEvent(new CustomEvent("goal-tracker-user-updated", { detail: data.user }));
+    flash(t(lang, "photoRemoved"));
   }
 
   async function changePassword(e) {
@@ -234,9 +282,7 @@ export default function SettingsPage() {
 
           <section className="pitch-art mt-7 rounded-[2rem] p-6 text-white sm:p-8">
             <div className="relative flex flex-wrap items-center gap-4">
-              <span className="grid h-16 w-16 shrink-0 place-items-center rounded-3xl bg-gradient-to-br from-volt-400 to-volt-500 font-display text-2xl font-black text-ink-900 shadow-glow">
-                {(user.name || user.email || "?").slice(0, 1).toUpperCase()}
-              </span>
+              <Avatar user={user} size={72} textClass="font-display text-3xl" ringClass="shadow-glow ring-4 ring-volt-400/50" />
               <div className="min-w-0">
                 <p className="display truncate text-2xl text-white">{user.name}</p>
                 <p className="truncate text-sm text-cream-100/70">{user.email}</p>
@@ -277,7 +323,70 @@ export default function SettingsPage() {
           <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
             <section className="panel rounded-[2rem] p-6 sm:p-7">
               <h2 className="font-display text-lg font-black uppercase text-ink-900">👤 {lang === "bn" ? "Profile" : "Profile"}</h2>
-              <form onSubmit={saveName} className="mt-4 grid gap-4">
+              <form onSubmit={saveAvatar} className="mt-4 grid gap-4 rounded-3xl bg-ink-900/5 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center gap-4">
+                  <span className="relative shrink-0">
+                    {avatarInput.trim() && avatarStatus !== "bad" ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={avatarInput.trim()}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        onLoad={() => setAvatarStatus("ok")}
+                        onError={() => setAvatarStatus("bad")}
+                        className="h-20 w-20 rounded-full object-cover ring-4 ring-volt-400/60"
+                      />
+                    ) : (
+                      <Avatar user={{ ...user, avatar: "", avatarUrl: "" }} size={80} textClass="font-display text-3xl" ringClass="ring-4 ring-volt-400/60" />
+                    )}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-display text-base font-black uppercase text-ink-900">📷 {t(lang, "profilePhoto")}</span>
+                    <span className="mt-1 block truncate text-sm font-bold text-ink-900/70">{user.name} · {user.role}</span>
+                    <span className="block truncate text-xs font-semibold text-ink-900/55">{user.email}</span>
+                  </span>
+                </div>
+                <div className="w-full">
+                  <label htmlFor="settings-avatar-url" className="field-label">{t(lang, "photoLink")}</label>
+                  <input
+                    id="settings-avatar-url"
+                    type="url"
+                    inputMode="url"
+                    autoComplete="off"
+                    spellCheck={false}
+                    placeholder={t(lang, "photoLinkPh")}
+                    value={avatarInput}
+                    onChange={(e) => onAvatarInputChange(e.target.value)}
+                    className="field w-full"
+                  />
+                  <p className="mt-2 text-xs font-semibold leading-relaxed text-ink-900/65">{t(lang, "photoHelp")}</p>
+                  <p className="mt-1.5 text-xs font-semibold leading-relaxed text-ink-900/65">{t(lang, "photoHow")}</p>
+                  <p className="mt-1.5 text-xs font-semibold leading-relaxed text-ink-900/65">{t(lang, "photoGoogleNote")}</p>
+                  {avatarStatus === "checking" && <p className="mt-2 text-sm font-bold text-ink-900/70">{t(lang, "photoChecking")}</p>}
+                  {avatarStatus === "ok" && avatarInput.trim() && <p className="mt-2 text-sm font-bold text-emerald-700">{t(lang, "photoOk")}</p>}
+                  {avatarStatus === "bad" && <p className="mt-2 text-sm font-bold text-red-700">{t(lang, "photoBad")}</p>}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="submit"
+                    disabled={busy === "avatar" || avatarStatus === "checking" || avatarStatus === "bad" || avatarInput.trim() === (user.avatarUrl || user.avatar || "")}
+                    className="grad-btn h-12 flex-1 rounded-full font-display text-sm font-black uppercase disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {busy === "avatar" ? "..." : t(lang, "photoSave")}
+                  </button>
+                  {(user.avatarUrl || user.avatar) && (
+                    <button
+                      type="button"
+                      onClick={removeAvatar}
+                      disabled={busy === "avatar"}
+                      className="h-12 shrink-0 rounded-full border border-red-300 bg-red-500/10 px-5 font-display text-sm font-black uppercase text-red-700 transition hover:bg-red-500/20 disabled:opacity-50"
+                    >
+                      {t(lang, "photoRemove")}
+                    </button>
+                  )}
+                </div>
+              </form>
+              <form onSubmit={saveName} className="mt-5 grid gap-4">
                 <div className="w-full">
                   <label htmlFor="settings-name" className="field-label">{t(lang, "name")}</label>
                   <input id="settings-name" type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} className="field w-full" />

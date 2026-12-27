@@ -53,7 +53,7 @@ export default function PwaInstall() {
         <div className="h-1.5 bg-gradient-to-r from-volt-400 via-volt-500 to-ember-500" />
         <div className="p-4">
           <div className="flex items-start gap-3">
-            <img src="/icons/icon-192.png" alt="" className="h-14 w-14 shrink-0 rounded-2xl shadow-panel" />
+            <img src="/icons/icon-192.png" alt="" className="h-14 w-14 shrink-0 shadow-panel" style={{ borderRadius: "28%" }} />
             <div className="min-w-0 flex-1">
               <p className="font-display text-base font-extrabold text-ink-900">📲 {t(lang, "installApp")}</p>
               <p className="mt-1 text-sm leading-snug text-ink-900/60">

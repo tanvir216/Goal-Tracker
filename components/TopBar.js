@@ -5,10 +5,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useLang } from "./Providers";
 import { t } from "@/lib/i18n";
 import InstallButton from "./InstallButton";
+import Avatar from "./Avatar";
 
 export function SummitMark({ size = 44 }) {
   return (
-    <span className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-volt-400 shadow-glow transition duration-300 group-hover:-rotate-3 group-hover:scale-105" style={{ width: size, height: size }} aria-hidden="true">
+    <span className="relative flex shrink-0 items-center justify-center overflow-hidden bg-volt-400 shadow-glow transition duration-300 group-hover:-rotate-3 group-hover:scale-105" style={{ width: size, height: size, borderRadius: "28%" }} aria-hidden="true">
       <span className="absolute h-7 w-7 rounded-full border-2 border-ink-900/70" />
       <span className="absolute h-full w-0.5 bg-ink-900/40" />
       <svg className="relative" width={size * 0.66} height={size * 0.66} viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -45,12 +46,25 @@ const ICONS = {
   logout: ["M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", "M16 17l5-5-5-5", "M21 12H9"],
 };
 
-export default function TopBar({ user }) {
+export default function TopBar({ user: userProp }) {
   const { lang, setLang, theme, setTheme } = useLang();
   const router = useRouter();
   const pathname = usePathname();
   const bn = lang === "bn";
   const [menuOpen, setMenuOpen] = useState(false);
+  const [user, setUser] = useState(userProp || null);
+
+  useEffect(() => { setUser(userProp || null); }, [userProp]);
+
+  // Settings dispatches this after saving a profile photo/name so the
+  // navbar updates immediately without a reload.
+  useEffect(() => {
+    function onUserUpdated(event) {
+      if (event.detail) setUser((prev) => ({ ...(prev || {}), ...event.detail }));
+    }
+    window.addEventListener("goal-tracker-user-updated", onUserUpdated);
+    return () => window.removeEventListener("goal-tracker-user-updated", onUserUpdated);
+  }, []);
   const menuRef = useRef(null);
   const buttonRef = useRef(null);
 
@@ -87,7 +101,6 @@ export default function TopBar({ user }) {
     router.refresh();
   }
 
-  const initial = (user?.name || user?.email || "?").trim().charAt(0).toUpperCase() || "?";
   const isAdmin = user?.role === "admin";
   const menuItems = user
     ? [
@@ -141,9 +154,9 @@ export default function TopBar({ user }) {
                 aria-label={bn ? `${user.name} — মেনু খুলুন` : `${user.name} — open menu`}
                 className={`flex items-center gap-2 rounded-full border py-1 pl-1 pr-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt-400 sm:pr-3 ${menuOpen ? "border-volt-400 bg-volt-400/15" : "border-white/25 hover:border-volt-400/70 hover:bg-white/5"}`}
               >
-                <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-full bg-volt-400 text-sm font-black text-ink-900" aria-hidden="true">
-                  {initial}
-                  <span className="pulse-dot absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-ink-950 bg-volt-400" />
+                <span className="relative shrink-0">
+                  <Avatar user={user} size={32} textClass="text-sm" />
+                  <span className="pulse-dot absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-ink-950 bg-volt-400" aria-hidden="true" />
                 </span>
                 <span className="hidden max-w-36 truncate text-sm font-bold text-white md:block">{user.name}</span>
                 <span className={`hidden rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide lg:block ${isAdmin ? "bg-ember-500 text-white" : "border border-white/30 text-cream-100/80"}`}>
@@ -160,9 +173,7 @@ export default function TopBar({ user }) {
                   style={{ animationDuration: "0.18s" }} className="animate-fade-up absolute right-0 top-full z-50 mt-3 w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-3xl border border-ink-900/10 bg-cream-50 shadow-[0_28px_60px_-24px_rgba(7,19,13,0.70)]"
                 >
                   <div className="flex items-center gap-3 border-b border-ink-900/10 bg-ink-900/5 px-5 py-4">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-volt-400 text-lg font-black text-ink-900" aria-hidden="true">
-                      {initial}
-                    </span>
+                    <Avatar user={user} size={44} textClass="text-lg" />
                     <span className="min-w-0">
                       <span className="flex items-center gap-2">
                         <span className="truncate font-display text-base font-extrabold text-ink-900">{user.name}</span>
