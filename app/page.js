@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import TopBar from "@/components/TopBar";
 import FeatureStrip from "@/components/FeatureStrip";
+import GoalStrip from "@/components/GoalStrip";
 import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
 import { TEMPLATES } from "@/lib/templates";
@@ -159,7 +160,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6">
+      <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-ember-500">{lang === "bn" ? "আজকের Board" : "Today's board"}</p>
@@ -171,42 +172,8 @@ export default function Home() {
             {lang === "bn" ? "সব Goal দেখুন" : "View all goals"} →
           </Link>
         </div>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {TEMPLATES.map((tpl) => (
-            <article key={tpl.key} className="group relative overflow-hidden rounded-[2rem] border border-ink-900/10 bg-cream-50 shadow-[0_24px_50px_-28px_rgba(7,19,13,0.55)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_34px_60px_-28px_rgba(7,19,13,0.65)]">
-              <div className="pitch-art relative h-44 text-white">
-                <span className="absolute -right-3 -top-8 select-none text-[8rem] opacity-20 transition duration-500 group-hover:scale-110" aria-hidden="true">{tpl.icon}</span>
-                <div className="relative flex h-full flex-col p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="sticker bg-volt-400 text-ink-900">{tpl.icon} {tpl.key}</span>
-                    <span className="rounded-full bg-cream-50/95 px-3 py-1 text-xs font-black text-ink-900">★ {bnDigits(tpl.blocks().length, lang)} {lang === "bn" ? "কাজ/দিন" : "blocks/day"}</span>
-                  </div>
-                  <div className="mt-auto flex items-end justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-extrabold uppercase tracking-[0.25em] text-volt-300">{lang === "bn" ? "Day by Day" : "Day by day"}</p>
-                      <h3 className="display mt-1 truncate text-xl text-white">{lang === "bn" ? tpl.titleBn : tpl.titleEn}</h3>
-                    </div>
-                    <p className="shrink-0 rotate-[-2deg] rounded-2xl bg-ember-500 px-3 py-2 text-center leading-none text-white shadow-lg">
-                      <span className="block text-base font-black">{bnDigits(`${Math.round(tpl.blocks().reduce((s, b) => s + b.minutes, 0) / 6) / 10}h`, lang)}</span>
-                      <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-widest">{lang === "bn" ? "প্রতিদিন" : "per day"}</span>
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="p-5">
-                <p className="min-h-10 text-sm leading-relaxed text-ink-900/60">{lang === "bn" ? tpl.descBn : tpl.descEn}</p>
-                <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold text-ink-900/70">
-                  {tpl.blocks().slice(0, 3).map((b) => (
-                    <span key={b.title} className="rounded-full bg-volt-400/25 px-3 py-1 text-ink-800">✓ {b.title}</span>
-                  ))}
-                </div>
-                <Link href={user ? "/dashboard" : "/signup"} className="btn-dark mt-5 w-full px-5 py-3 text-sm">
-                  <span>{lang === "bn" ? "শুরু করুন" : "Start climbing"}</span>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-volt-400 font-black text-ink-900 transition group-hover:translate-x-1">→</span>
-                </Link>
-              </div>
-            </article>
-          ))}
+        <div className="mt-6">
+          <GoalStrip lang={lang} user={user} />
         </div>
       </section>
 

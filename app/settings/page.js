@@ -230,16 +230,6 @@ export default function SettingsPage() {
     }
   }
 
-  async function exportData() {
-    const data = await fetch("/api/backup").then((r) => r.json());
-    const blob = new Blob([JSON.stringify({ ...data, user: { name: user.name, email: user.email } }, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `goal-tracker-my-data-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    flash(lang === "bn" ? "আপনার Data Download হয়েছে।" : "Your data was downloaded.");
-  }
-
   async function deleteAccount(e) {
     e.preventDefault();
     const sure = confirm(lang === "bn"
@@ -402,15 +392,6 @@ export default function SettingsPage() {
                   {busy === "name" ? "..." : lang === "bn" ? "নাম Save করুন" : "Save name"}
                 </button>
               </form>
-              <div className="mt-6 border-t border-ink-900/10 pt-5">
-                <h3 className="font-display text-sm font-black uppercase tracking-widest text-ink-900">💾 {lang === "bn" ? "আমার Data" : "My data"}</h3>
-                <p className="mt-1.5 text-sm text-ink-900/60">
-                  {lang === "bn" ? "আপনার সব Goal আর অগ্রগতি JSON File হিসেবে Download করুন।" : "Download all your goals and progress as a JSON file."}
-                </p>
-                <button onClick={exportData} className="ghost-btn mt-3 w-full rounded-full py-3 font-display text-sm font-black uppercase">
-                  {t(lang, "download")} JSON
-                </button>
-              </div>
             </section>
 
             <section className="panel rounded-[2rem] p-6 sm:p-7">
@@ -561,8 +542,8 @@ export default function SettingsPage() {
             <h2 className="font-display text-lg font-black uppercase text-red-700">⚠️ {lang === "bn" ? "Danger Zone" : "Danger zone"}</h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-red-800/80">
               {lang === "bn"
-                ? "Account মুছলে আপনার সব Goal, অগ্রগতি আর Data চিরদিনের জন্য মুছে যাবে। এটা ফেরানো যাবে না। মুছার আগে উপরে থেকে Data Download করে রাখুন।"
-                : "Deleting your account permanently removes all your goals, progress and data. This cannot be undone. Download your data above first."}
+                ? "Account মুছলে আপনার সব Goal, অগ্রগতি আর Data চিরদিনের জন্য মুছে যাবে। এটা ফেরানো যাবে না।"
+                : "Deleting your account permanently removes all your goals, progress and data. This cannot be undone."}
             </p>
             <form onSubmit={deleteAccount} className="mt-4 grid max-w-xl gap-4">
               {user.hasPassword ? (
