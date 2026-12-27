@@ -9,12 +9,10 @@ import Avatar from "./Avatar";
 
 export function SummitMark({ size = 44 }) {
   return (
-    <span className="relative flex shrink-0 items-center justify-center overflow-hidden bg-volt-400 shadow-glow transition duration-300 group-hover:-rotate-3 group-hover:scale-105" style={{ width: size, height: size, borderRadius: "28%" }} aria-hidden="true">
-      <span className="absolute h-7 w-7 rounded-full border-2 border-ink-900/70" />
-      <span className="absolute h-full w-0.5 bg-ink-900/40" />
-      <svg className="relative" width={size * 0.66} height={size * 0.66} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <span className="relative flex shrink-0 items-center justify-center overflow-hidden bg-volt-400 shadow-glow transition duration-300 group-hover:scale-105" style={{ width: size, height: size, borderRadius: "28%" }} aria-hidden="true">
+            <svg className="relative" width={size * 0.66} height={size * 0.66} viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M3 20 L9.5 8 L13 13.5 L15.5 10 L21 20 Z" fill="#07130d" />
-        <path d="M15.5 10 L15.5 4.5 L20 6.2 L15.5 8 Z" fill="#ff6b00" />
+        <path d="M15.5 10 L15.5 4.5 L20 6.2 L15.5 8 Z" fill="#B45309" />
       </svg>
     </span>
   );
@@ -111,10 +109,10 @@ export default function TopBar({ user: userProp }) {
     : [];
 
   return (
-    <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-6">
-      <div className="pointer-events-auto mx-auto flex w-fit max-w-full flex-nowrap items-center gap-1.5 rounded-full border border-white/15 bg-ink-950/95 py-2 pl-2.5 pr-2 shadow-[0_22px_48px_-20px_rgba(5,15,10,0.80)] backdrop-blur sm:gap-2.5 sm:pl-3.5 sm:pr-2.5">
+    <header className="pointer-events-none sticky top-0 z-40 px-2 pt-2 sm:px-6 sm:pt-3">
+      <div className="pointer-events-auto mx-auto flex w-fit max-w-full flex-nowrap items-center gap-1 rounded-full border border-white/15 bg-ink-950/95 py-1.5 pl-1.5 pr-1.5 sm:gap-1.5 sm:py-2 sm:pl-2.5 sm:pr-2 shadow-[0_22px_48px_-20px_rgba(5,15,10,0.80)] backdrop-blur sm:gap-2.5 sm:pl-3.5 sm:pr-2.5">
         <Link href="/" aria-label="Goal Tracker home" className="group flex shrink-0 items-center gap-3 rounded-2xl outline-none transition focus-visible:ring-2 focus-visible:ring-volt-400">
-          <SummitMark />
+          <SummitMark size={38} />
           <span className="hidden leading-none md:block">
             <span className="display block text-base text-white transition group-hover:text-volt-300 sm:text-lg">
               Goal <span className="text-volt-400">Tracker</span>
@@ -136,10 +134,10 @@ export default function TopBar({ user: userProp }) {
             <span aria-hidden="true">{theme === "dark" ? "☀" : "🌙"}</span>
           </button>
           <div className="flex shrink-0 overflow-hidden rounded-full border border-white/20 p-0.5 text-sm font-bold">
-            <button onClick={() => setLang("bn")} aria-pressed={lang === "bn"} className={`rounded-full px-2 py-1.5 transition sm:px-3.5 ${lang === "bn" ? "bg-volt-400 text-ink-900" : "text-cream-100/80 hover:text-white"}`}>
+            <button onClick={() => setLang("bn")} aria-pressed={lang === "bn"} className={`rounded-full px-1.5 py-1 text-[13px] transition min-[420px]:px-2.5 sm:px-3.5 sm:py-1.5 sm:text-sm ${lang === "bn" ? "bg-volt-400 text-ink-900" : "text-cream-100/80 hover:text-white"}`}>
               বাংলা
             </button>
-            <button onClick={() => setLang("en")} aria-pressed={lang === "en"} className={`rounded-full px-2 py-1.5 transition sm:px-3.5 ${lang === "en" ? "bg-volt-400 text-ink-900" : "text-cream-100/80 hover:text-white"}`}>
+            <button onClick={() => setLang("en")} aria-pressed={lang === "en"} className={`rounded-full px-1.5 py-1 text-[13px] transition min-[420px]:px-2.5 sm:px-3.5 sm:py-1.5 sm:text-sm ${lang === "en" ? "bg-volt-400 text-ink-900" : "text-cream-100/80 hover:text-white"}`}>
               English
             </button>
           </div>

@@ -8,7 +8,7 @@ import { validateAvatarUrl } from "@/lib/avatar";
 import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
 import { fetchAccount } from "@/lib/session";
-import { bnDigits } from "@/lib/stats";
+import { bnDigits, fmtHours } from "@/lib/stats";
 
 function EyeIcon({ open }) {
   if (open) {
@@ -85,6 +85,7 @@ export default function SettingsPage() {
   const [copied, setCopied] = useState(false);
   const [avatarInput, setAvatarInput] = useState("");
   const [avatarStatus, setAvatarStatus] = useState("idle"); // idle|checking|ok|bad
+  const [section, setSection] = useState("productivity");
 
   async function load() {
     const { ok, data } = await fetchAccount();
@@ -262,56 +263,140 @@ export default function SettingsPage() {
       <div className="relative">
         <TopBar user={user} />
         <main className="mx-auto w-full max-w-5xl px-4 pb-14 pt-8 sm:px-6">
-          <span className="kicker">⚙️ {lang === "bn" ? "আপনার Account" : "Your account"}</span>
-          <h1 className="headline mt-3 text-4xl text-ink-900 sm:text-6xl">
-            {lang === "bn" ? <>আমার <span className="text-ember-500">Settings</span></> : <>My <span className="text-ember-500">settings</span></>}
-          </h1>
-
-          {msg && <p className="mt-5 rounded-2xl border border-volt-500/60 bg-volt-400/25 px-4 py-3 font-bold text-ink-900/60">{msg}</p>}
-          {error && <p className="mt-5 rounded-2xl border border-red-300 bg-red-500/15 px-4 py-3 font-bold text-red-700">{error}</p>}
-
-          <section className="pitch-art mt-7 rounded-[2rem] p-6 text-white sm:p-8">
-            <div className="relative flex flex-wrap items-center gap-4">
-              <Avatar user={user} size={72} textClass="font-display text-3xl" ringClass="shadow-glow ring-4 ring-volt-400/50" />
-              <div className="min-w-0">
-                <p className="display truncate text-2xl text-white">{user.name}</p>
-                <p className="truncate text-sm text-cream-100/70">{user.email}</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <span className={`rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wider ${user.role === "admin" ? "bg-volt-400 text-ink-900" : "bg-white/10 text-cream-100/85"}`}>{user.role}</span>
-                  <span className="rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-cream-100/80">
-                    {user.provider === "google" ? "Google" : "Email"}
-                  </span>
-                  {user.createdAt && (
-                    <span className="rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-cream-100/80">
-                      {lang === "bn" ? "যোগ দিয়েছেন" : "Joined"} {bnDigits(new Date(user.createdAt).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB"), lang)}
-                    </span>
-                  )}
-                </div>
-              </div>
-              <Link href="/dashboard" className="grad-btn ml-auto rounded-full px-5 py-2.5 text-sm font-extrabold uppercase tracking-wide">
-                ← {t(lang, "goals")}
-              </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Avatar user={user} size={48} textClass="font-display text-xl" ringClass="ring-2 ring-volt-400/60" />
+            <div className="min-w-0">
+              <h1 className="headline text-2xl text-ink-900 sm:text-3xl">{lang === "bn" ? "আমার Settings" : "My settings"}</h1>
+              <p className="truncate text-sm font-semibold text-ink-900/60">{user.name} · {user.email} · {user.role}</p>
             </div>
-            {stats && (
-              <div className="relative mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                {[
-                  ["🎯", lang === "bn" ? "মোট Goal" : "Goals", stats.goalCount],
-                  ["⏱️", lang === "bn" ? "মোট কাজ" : "Total hours", `${stats.totalHours}h`],
-                  ["🔥", lang === "bn" ? "এই সপ্তাহে" : "This week", `${stats.hoursThisWeek}h`],
-                  ["📅", lang === "bn" ? "সক্রিয় দিন" : "Active days", stats.activeDays],
-                ].map(([icon, label, value], i) => (
-                  <div key={label} className={`rounded-3xl p-4 text-center ${["bg-volt-400 text-ink-900", "bg-cream-50 text-ink-900", "bg-ember-500 text-white", "bg-white/10 text-white"][i % 4]}`}>
-                    <p className="text-xl">{icon}</p>
-                    <p className="display mt-1 text-2xl">{bnDigits(value, lang)}</p>
-                    <p className="text-[10px] font-extrabold uppercase tracking-widest opacity-70">{label}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+            <Link href="/dashboard" className="grad-btn ml-auto rounded-full px-4 py-2 text-sm font-extrabold">← {t(lang, "goals")}</Link>
+          </div>
 
-          <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
-            <section className="panel rounded-[2rem] p-6 sm:p-7">
+          {msg && <p className="mt-4 rounded-2xl border border-volt-500/60 bg-volt-400/25 px-4 py-3 font-bold text-ink-900/60">{msg}</p>}
+          {error && <p className="mt-4 rounded-2xl border border-red-300 bg-red-500/15 px-4 py-3 font-bold text-red-700">{error}</p>}
+
+          <div className="mt-5 grid items-start gap-5 lg:grid-cols-[280px_1fr]">
+            <nav aria-label={lang === "bn" ? "Settings অংশ" : "Settings sections"} className="sticky top-[72px] z-30 flex gap-2 overflow-x-auto rounded-3xl bg-cream-100/90 p-1 pb-1 backdrop-blur lg:top-24 lg:grid lg:overflow-visible lg:bg-transparent lg:p-0">
+              {[
+                ["productivity", "📈", lang === "bn" ? "Productivity" : "Productivity", lang === "bn" ? "মোট কাজ, এই সপ্তাহ, সক্রিয় দিন" : "Total work, this week, active days"],
+                ["charts", "📊", lang === "bn" ? "Graph / Chart" : "Graph / Chart", lang === "bn" ? "Bar graph ও pie chart" : "Bar graph and pie chart"],
+                ["countdown", "⏳", "Countdown", lang === "bn" ? "Exam / Goal deadline কত দিন বাকি" : "Days left to exam / goal deadline"],
+                ["profile", "👤", "Profile", lang === "bn" ? "ছবি (link) ও নাম বদল" : "Photo (link) and name"],
+                ["password", "🔐", "Password", lang === "bn" ? "Password বদলান / বসান" : "Change / set password"],
+                ["prefs", "🔔", lang === "bn" ? "Reminder ও অন্যান্য" : "Reminders & more", lang === "bn" ? "Reminder, dark mode, share" : "Reminder, dark mode, share"],
+                ["danger", "⚠️", lang === "bn" ? "Account Delete" : "Delete account", lang === "bn" ? "Account মুছে ফেলা" : "Delete your account"],
+              ].map(([key, icon, label, desc]) => (
+                <button key={key} type="button" onClick={() => setSection(key)} aria-pressed={section === key}
+                  className={`shrink-0 rounded-2xl border px-4 py-3 text-left transition lg:w-full ${section === key ? "border-volt-500 bg-volt-400 text-white" : "panel text-ink-900 hover:border-volt-500/60"}`}>
+                  <span className="block font-display text-sm font-black">{icon} {label}</span>
+                  <span className={`mt-0.5 hidden text-xs font-semibold lg:block ${section === key ? "text-white/85" : "text-ink-900/55"}`}>{desc}</span>
+                </button>
+              ))}
+            </nav>
+            <div className="min-w-0">
+              {section === "productivity" && (
+                <section className="panel rounded-[2rem] p-5 sm:p-7">
+                  <h2 className="font-display text-lg font-black uppercase text-ink-900">📈 Productivity</h2>
+                  {stats ? (<>
+                    <div className="mt-4 grid grid-cols-2 gap-3">
+                      {[
+                        ["🎯", lang === "bn" ? "মোট Goal" : "Goals", bnDigits(stats.goalCount, lang)],
+                        ["⏱️", lang === "bn" ? "মোট কাজ" : "Total work", fmtHours(Math.round((stats.totalHours || 0) * 60), lang)],
+                        ["🔥", lang === "bn" ? "এই সপ্তাহে" : "This week", fmtHours(Math.round((stats.hoursThisWeek || 0) * 60), lang)],
+                        ["📅", lang === "bn" ? "সক্রিয় দিন" : "Active days", bnDigits(stats.activeDays, lang)],
+                      ].map(([icon, label, value]) => (
+                        <div key={label} className="done-task rounded-3xl p-4 text-center">
+                          <p className="text-xl">{icon}</p>
+                          <p className="display mt-1 text-xl text-ink-900">{value}</p>
+                          <p className="text-[10px] font-extrabold uppercase tracking-widest text-ink-900/60">{label}</p>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-5 grid gap-2">
+                      {(stats.goals || []).filter((g) => !g.archived).map((g) => (
+                        <div key={g.id} className="flex flex-wrap items-center gap-2 rounded-2xl border border-ink-900/10 px-4 py-3">
+                          <span>{g.icon}</span><span className="min-w-0 flex-1 truncate font-bold text-ink-900">{g.title}</span>
+                          <span className="text-sm font-bold text-ink-900/60">{fmtHours(g.totalMinutes, lang)}</span>
+                          <span className="rounded-full bg-volt-400 px-2.5 py-0.5 text-xs font-black text-white">{bnDigits(g.progress, lang)}%</span>
+                        </div>
+                      ))}
+                      {!(stats.goals || []).length && <p className="rounded-2xl bg-ink-900/5 px-4 py-6 text-center font-semibold text-ink-900/60">{lang === "bn" ? "এখনো কোনো Goal নেই — Dashboard থেকে প্রথম Goal বানান।" : "No goals yet — create your first goal from the dashboard."}</p>}
+                    </div>
+                  </>) : <p className="mt-4 font-semibold text-ink-900/60">Loading…</p>}
+                </section>
+              )}
+              {section === "charts" && (
+                <section className="panel rounded-[2rem] p-5 sm:p-7">
+                  <h2 className="font-display text-lg font-black uppercase text-ink-900">📊 Graph / Chart</h2>
+                  {stats && (stats.goals || []).some((g) => g.totalMinutes > 0) ? (<>
+                    <h3 className="mt-5 font-display text-sm font-black uppercase text-ink-900">{lang === "bn" ? "সপ্তাহের দিন অনুযায়ী কাজ" : "Work by weekday"}</h3>
+                    <div className="mt-3 flex h-40 items-end gap-2">
+                      {(stats.weekdayMinutes || []).map((m, i) => {
+                        const max = Math.max(1, ...(stats.weekdayMinutes || []));
+                        return (
+                          <div key={i} className="flex flex-1 flex-col items-center gap-1">
+                            <span className="text-[10px] font-black text-ink-900/60">{fmtHours(m, lang)}</span>
+                            <div className="w-full rounded-t-xl bg-volt-400" style={{ height: `${Math.max(4, (m / max) * 110)}px` }} />
+                            <span className="text-[11px] font-bold text-ink-900/60">{REST_DAY_LABELS[lang][i]}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <h3 className="mt-7 font-display text-sm font-black uppercase text-ink-900">{lang === "bn" ? "Goal অনুযায়ী সময়ের ভাগ" : "Time share by goal"}</h3>
+                    <div className="mt-3 flex flex-wrap items-center gap-5">
+                      {(() => {
+                        const colors = ["#1F6F4A", "#6FCF97", "#B45309", "#F2B766", "#2F855A", "#94A89B"];
+                        const list = (stats.goals || []).filter((g) => g.totalMinutes > 0);
+                        const total = list.reduce((a, g) => a + g.totalMinutes, 0) || 1;
+                        let acc = 0;
+                        const stops = list.map((g, i) => { const from = (acc / total) * 360; acc += g.totalMinutes; const to = (acc / total) * 360; return `${colors[i % colors.length]} ${from}deg ${to}deg`; }).join(", ");
+                        return (<>
+                          <div role="img" aria-label={lang === "bn" ? "Goal অনুযায়ী সময়ের pie chart" : "Pie chart of time by goal"} className="h-40 w-40 shrink-0 rounded-full" style={{ background: `conic-gradient(${stops})` }} />
+                          <ul className="grid min-w-0 flex-1 gap-2">
+                            {list.map((g, i) => (
+                              <li key={g.id} className="flex items-center gap-2 text-sm font-bold text-ink-900">
+                                <span className="h-3 w-3 shrink-0 rounded" style={{ background: colors[i % colors.length] }} />
+                                <span className="min-w-0 flex-1 truncate">{g.icon} {g.title}</span>
+                                <span className="text-ink-900/60">{fmtHours(g.totalMinutes, lang)} · {bnDigits(Math.round((g.totalMinutes / total) * 100), lang)}%</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </>);
+                      })()}
+                    </div>
+                    <h3 className="mt-7 font-display text-sm font-black uppercase text-ink-900">{lang === "bn" ? "Goal অনুযায়ী অগ্রগতি" : "Progress by goal"}</h3>
+                    <div className="mt-3 grid gap-3">
+                      {(stats.goals || []).filter((g) => !g.archived).map((g) => (
+                        <div key={g.id}>
+                          <div className="flex justify-between gap-2 text-sm font-bold text-ink-900"><span className="truncate">{g.icon} {g.title}</span><span>{bnDigits(g.progress, lang)}%</span></div>
+                          <div className="mt-1 h-3 overflow-hidden rounded-full bg-ink-900/10"><div className="h-full rounded-full bg-volt-400" style={{ width: `${g.progress}%` }} /></div>
+                        </div>
+                      ))}
+                    </div>
+                  </>) : <p className="mt-4 rounded-2xl bg-ink-900/5 px-4 py-8 text-center font-semibold text-ink-900/60">{lang === "bn" ? "এখনো Graph বানানোর মতো data নেই। Dashboard-এ কাজ টিক দিলে এখানে Bar Graph আর Pie Chart দেখা যাবে।" : "Not enough data for charts yet. Tick off work on the dashboard and the bar graph and pie chart will appear here."}</p>}
+                </section>
+              )}
+              {section === "countdown" && (
+                <section className="panel rounded-[2rem] p-5 sm:p-7">
+                  <h2 className="font-display text-lg font-black uppercase text-ink-900">⏳ Countdown</h2>
+                  <div className="mt-4 grid gap-3">
+                    {(stats?.goals || []).filter((g) => !g.archived && g.endDate).map((g) => {
+                      const days = Math.ceil((new Date(g.endDate + "T23:59:59") - new Date()) / 86400000);
+                      return (
+                        <div key={g.id} className="done-task flex flex-wrap items-center gap-3 rounded-3xl px-5 py-4">
+                          <span className="text-2xl">{g.icon}</span>
+                          <span className="min-w-0 flex-1"><span className="block truncate font-display font-black text-ink-900">{g.title}</span>
+                          <span className="text-xs font-bold text-ink-900/60">{bnDigits(g.endDate, lang)}</span></span>
+                          <span className="display text-xl text-ember-500">{days >= 0 ? `${bnDigits(days, lang)} ${lang === "bn" ? "দিন বাকি" : "days left"}` : (lang === "bn" ? "সময় শেষ" : "Finished")}</span>
+                        </div>
+                      );
+                    })}
+                    {!(stats?.goals || []).some((g) => !g.archived && g.endDate) && <p className="rounded-2xl bg-ink-900/5 px-4 py-8 text-center font-semibold text-ink-900/60">{lang === "bn" ? "কোনো Goal-এ deadline বসানো নেই। Goal বানানোর সময় শেষের তারিখ দিলে এখানে Countdown দেখা যাবে।" : "No goal has a deadline yet. Set an end date when creating a goal and its countdown will show here."}</p>}
+                  </div>
+                </section>
+              )}
+          {section === "profile" && (
+            <section className="panel rounded-[2rem] p-5 sm:p-7">
               <h2 className="font-display text-lg font-black uppercase text-ink-900">👤 {lang === "bn" ? "Profile" : "Profile"}</h2>
               <form onSubmit={saveAvatar} className="mt-4 grid gap-4 rounded-3xl bg-ink-900/5 p-4 sm:p-5">
                 <div className="flex flex-wrap items-center gap-4">
@@ -394,7 +479,9 @@ export default function SettingsPage() {
               </form>
             </section>
 
-            <section className="panel rounded-[2rem] p-6 sm:p-7">
+            )}
+            {section === "password" && (
+            <section className="panel rounded-[2rem] p-5 sm:p-7">
               <h2 className="font-display text-lg font-black uppercase text-ink-900">
                 🔐 {user.hasPassword ? (lang === "bn" ? "Password বদলান" : "Change password") : (lang === "bn" ? "Password বসান" : "Set a password")}
               </h2>
@@ -432,10 +519,8 @@ export default function SettingsPage() {
                 </button>
               </form>
             </section>
-          </div>
-
-
-          <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
+            )}
+            {section === "prefs" && (<div className="grid gap-5">
             <section className="panel rounded-[2rem] p-6 sm:p-7">
               <h2 className="font-display text-lg font-black uppercase text-ink-900">🔔 {bn ? "Reminder ও Preferences" : "Reminders & preferences"}</h2>
               <form onSubmit={savePreferences} className="mt-4 grid gap-5">
@@ -443,10 +528,9 @@ export default function SettingsPage() {
                   <span className="text-sm font-bold text-ink-900">{bn ? "প্রতিদিন Reminder" : "Daily reminder"}</span>
                   <input type="checkbox" checked={prefs.reminderEnabled} onChange={(e) => setPrefs({ ...prefs, reminderEnabled: e.target.checked })} className="h-5 w-5 shrink-0" />
                 </label>
-                <div className="w-full">
-                  <label htmlFor="settings-reminder-time" className="field-label">{bn ? "Reminder-এর সময়" : "Reminder time"}</label>
-                  <input id="settings-reminder-time" type="time" value={prefs.reminderTime || "20:00"} disabled={!prefs.reminderEnabled} onChange={(e) => setPrefs({ ...prefs, reminderTime: e.target.value })} className="field w-full disabled:opacity-50" />
-                </div>
+                <p className="rounded-2xl bg-ink-900/5 px-4 py-3 text-sm font-bold text-ink-900">
+                  🕗 {bn ? "প্রতিদিন রাত ৮টায় (ঢাকা) reminder যাবে। সাপ্তাহিক report-ও রবিবার রাত ৮টায় একই সঙ্গে যাবে।" : "Reminders are sent daily at 8:00 PM (Dhaka). The weekly report goes at the same time on Sunday."}
+                </p>
                 <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-ink-900/5 px-4 py-3">
                   <span className="text-sm font-bold text-ink-900">{bn ? "সাপ্তাহিক Report Email" : "Weekly report email"}</span>
                   <input type="checkbox" checked={prefs.weeklyReportEnabled} onChange={(e) => setPrefs({ ...prefs, weeklyReportEnabled: e.target.checked })} className="h-5 w-5 shrink-0" />
@@ -536,9 +620,9 @@ export default function SettingsPage() {
                 )}
               </section>
             </div>
-          </div>
-
-          <section className="mt-5 rounded-[2rem] border border-red-200 bg-red-50 p-6 sm:p-7">
+            </div>)}
+          {section === "danger" && (
+          <section className="rounded-[2rem] border border-red-200 bg-red-50 p-5 sm:p-7">
             <h2 className="font-display text-lg font-black uppercase text-red-700">⚠️ {lang === "bn" ? "Danger Zone" : "Danger zone"}</h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-red-800/80">
               {lang === "bn"
@@ -578,6 +662,9 @@ export default function SettingsPage() {
               </button>
             </form>
           </section>
+            )}
+            </div>
+          </div>
         </main>
       </div>
     </div>

@@ -54,7 +54,7 @@ export default function InstallButton({ variant = "nav" }) {
         aria-expanded={showHelp}
         className={variant === "footer"
           ? "inline-flex items-center gap-2 rounded-full border border-volt-400/60 bg-volt-400/10 px-5 py-2.5 text-sm font-extrabold text-volt-300 transition hover:-translate-y-0.5 hover:bg-volt-400 hover:text-ink-900"
-          : "inline-flex items-center gap-1.5 rounded-full border border-ember-400/70 bg-ember-500/15 px-3.5 py-2 text-sm font-extrabold text-ember-400 transition hover:-translate-y-0.5 hover:bg-ember-500 hover:text-white"}
+          : "inline-flex items-center gap-1.5 rounded-full border border-ember-400/70 bg-ember-500/15 px-2 py-1.5 text-sm min-[420px]:px-3 sm:px-3.5 sm:py-2 font-extrabold text-ember-400 transition hover:-translate-y-0.5 hover:bg-ember-500 hover:text-white"}
       >
         <span aria-hidden="true">📲</span>
         <span className={variant === "footer" ? "" : "hidden lg:inline"}>{bn ? "App Install" : "Install App"}</span>

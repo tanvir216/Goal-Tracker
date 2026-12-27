@@ -10,8 +10,8 @@ import { TEMPLATES } from "@/lib/templates";
 import { bnDigits } from "@/lib/stats";
 
 function PreviewCard({ lang }) {
-  const bars = [38, 55, 42, 70, 62, 88, 76];
-  const days = lang === "bn" ? ["শনি", "রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র"] : ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
+  const bars = [55, 42, 70, 62, 88, 76, 38];
+  const days = lang === "bn" ? ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const ring = 2 * Math.PI * 34;
   return (
     <article className="group relative w-full min-w-0 overflow-hidden rounded-[1.75rem] border border-ink-900/10 bg-cream-50 shadow-[0_20px_44px_-26px_rgba(7,19,13,0.55)] transition duration-300 hover:-translate-y-1.5">
@@ -28,8 +28,8 @@ function PreviewCard({ lang }) {
               </p>
               <p className="display mt-1 text-xl text-white">🔥 {bnDigits(12, lang)} {t(lang, "streak")}</p>
             </div>
-            <p className="shrink-0 rotate-[-2deg] rounded-2xl bg-ember-500 px-3 py-2 text-center leading-none text-white shadow-lg">
-              <span className="block text-base font-black">{bnDigits("18.5h", lang)}</span>
+            <p className="shrink-0 rounded-2xl bg-ember-500 px-3 py-2 text-center leading-none text-white shadow-lg">
+              <span className="block text-base font-black">{lang === "bn" ? `${bnDigits("18.5", lang)} ঘণ্টা` : "18.5 hours"}</span>
               <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-widest">{t(lang, "thisWeek")}</span>
             </p>
           </div>
@@ -40,7 +40,7 @@ function PreviewCard({ lang }) {
           <div className="relative h-20 w-20 shrink-0">
             <svg viewBox="0 0 84 84" className="h-20 w-20 -rotate-90">
               <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(7,19,13,0.10)" strokeWidth="9" />
-              <circle cx="42" cy="42" r="34" fill="none" stroke="#a8e61e" strokeWidth="9" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * 0.28} />
+              <circle cx="42" cy="42" r="34" fill="none" stroke="#6FCF97" strokeWidth="9" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * 0.28} />
             </svg>
             <div className="absolute inset-0 grid place-items-center text-center">
               <div>
@@ -59,7 +59,7 @@ function PreviewCard({ lang }) {
               ))}
             </div>
             <div className="mt-2.5 flex flex-wrap gap-2 text-[11px] font-bold text-ink-900/70">
-              <span className="rounded-full bg-ink-900/5 px-3 py-1">{bnDigits("4h", lang)} / {lang === "bn" ? "দিন" : "day"}</span>
+              <span className="rounded-full bg-ink-900/5 px-3 py-1">{lang === "bn" ? `${bnDigits(4, lang)} ঘণ্টা / দিন` : "4 hours / day"}</span>
               <span className="rounded-full bg-volt-400/25 px-3 py-1 text-ink-800">✓ {t(lang, "weekly")}</span>
             </div>
           </div>
@@ -72,7 +72,7 @@ function PreviewCard({ lang }) {
           <div className="mt-2.5 flex h-16 items-end gap-2">
             {bars.map((h, i) => (
               <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-                <div className={`bar-grow w-full rounded-t-lg ${i === 5 ? "bg-ember-500" : "bg-gradient-to-t from-ink-800 to-volt-400"}`} style={{ height: `${h}%`, animationDelay: `${i * 0.08}s` }} />
+                <div className={`bar-grow w-full rounded-t-lg ${i === 4 ? "bg-ember-500" : "bg-gradient-to-t from-ink-800 to-volt-400"}`} style={{ height: `${h}%`, animationDelay: `${i * 0.08}s` }} />
                 <span className="text-[10px] font-bold text-ink-900/50">{days[i]}</span>
               </div>
             ))}
@@ -97,13 +97,13 @@ export default function Home() {
     <div className="min-h-screen bg-cream-100">
       <TopBar user={user} />
       <section className="pitch-art text-white">
-        <div className="pitch-halfway hidden lg:block" />
+        
         <div className="relative mx-auto grid w-full max-w-7xl items-center gap-8 px-4 pb-10 pt-8 sm:px-6 md:pb-12 md:pt-10 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
           <div className="min-w-0">
             <p className="sticker animate-fade-up bg-ember-500 text-white">● {lang === "bn" ? "Floodlights on · প্রতিদিন" : "Floodlights on · Every day"}</p>
             <h1 className={`headline animate-fade-up mt-4 max-w-3xl leading-[1.04] text-white ${lang === "bn" ? "text-[2.3rem] sm:text-5xl lg:text-[3.15rem]" : "text-[2.55rem] sm:text-6xl lg:text-[3.7rem] xl:text-[4rem]"}`}>
               {lang === "bn" ? (
-                <>লক্ষ্য <span className="volt">Fixed.</span> <span className="outline-text">প্রতিদিন</span> টিক।<br />চূড়া <span className="volt">আপনার।</span></>
+                <>লক্ষ্য <span className="volt">Fixed.</span> <span className="volt">প্রতিদিন</span> টিক।<br />চূড়া <span className="volt">আপনার।</span></>
               ) : (
                 <>Fix it. <span className="volt">Tick it.</span><br /><span className="outline-text">Climb daily.</span></>
               )}
@@ -137,7 +137,7 @@ export default function Home() {
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-5 text-xs font-bold text-cream-100/70">
               <span><span className="display text-xl text-white">{bnDigits(7, lang)}</span> {lang === "bn" ? "Template" : "templates"}</span>
-              <span><span className="display text-xl text-white">{bnDigits("24h", lang)}</span> {lang === "bn" ? "সপ্তাহে" : "per week"}</span>
+              <span><span className="display text-xl text-white">{lang === "bn" ? `${bnDigits(24, lang)} ঘণ্টা` : "24 hours"}</span> {lang === "bn" ? "সপ্তাহে" : "per week"}</span>
               <span><span className="display text-xl text-volt-400">{bnDigits(0, lang)}</span> {lang === "bn" ? "দিন বাদ" : "days skipped"}</span>
             </div>
           </div>

@@ -14,7 +14,7 @@ function fmtDate(v, lang) {
   const diffMin = Math.round((Date.now() - d.getTime()) / 60000);
   if (diffMin < 2) return lang === "bn" ? "এখনই সক্রিয়" : "Active now";
   if (diffMin < 60) return lang === "bn" ? `${bnDigits(diffMin, lang)} মিনিট আগে` : `${diffMin} min ago`;
-  if (diffMin < 1440) return lang === "bn" ? `${bnDigits(Math.round(diffMin / 60), lang)} ঘণ্টা আগে` : `${Math.round(diffMin / 60)}h ago`;
+  if (diffMin < 1440) return lang === "bn" ? `${bnDigits(Math.round(diffMin / 60), lang)} ঘণ্টা আগে` : `${Math.round(diffMin / 60)} hours ago`;
   return bnDigits(d.toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric" }), lang);
 }
 
@@ -83,7 +83,7 @@ export default function AdminPage() {
     ["🟣", lang === "bn" ? "আজ সক্রিয়" : "Active today", stats.activeToday],
     ["🔥", lang === "bn" ? "এই সপ্তাহে সক্রিয়" : "Active this week", stats.activeThisWeek],
     ["🎯", lang === "bn" ? "মোট Goal" : "Total goals", stats.totalGoals],
-    ["⏱️", lang === "bn" ? "এই সপ্তাহে মোট কাজ" : "Hours this week", `${stats.hoursThisWeek}h`],
+    ["⏱️", lang === "bn" ? "এই সপ্তাহে মোট কাজ" : "Hours this week", lang === "bn" ? `${bnDigits(stats.hoursThisWeek, lang)} ঘণ্টা` : `${stats.hoursThisWeek} hours`],
     ["✨", lang === "bn" ? "এই সপ্তাহে নতুন User" : "New users this week", stats.newUsersThisWeek],
   ] : [];
 
@@ -158,7 +158,7 @@ export default function AdminPage() {
                       [lang === "bn" ? "শেষ সক্রিয়" : "Last active", fmtDate(u.lastActiveAt || u.lastLoginAt, lang)],
                       [lang === "bn" ? "শেষ Login" : "Last login", fmtDate(u.lastLoginAt, lang)],
                       ["Goals", u.goalCount],
-                      [lang === "bn" ? "এই সপ্তাহে কাজ" : "Hours this week", `${u.hoursThisWeek}h`],
+                      [lang === "bn" ? "এই সপ্তাহে কাজ" : "Hours this week", lang === "bn" ? `${bnDigits(u.hoursThisWeek, lang)} ঘণ্টা` : `${u.hoursThisWeek} hours`],
                     ].map(([label, value]) => (
                       <div key={label} className="rounded-2xl bg-ink-900/5 px-2 py-2.5">
                         <p className="truncate text-sm font-black text-ink-900">{bnDigits(value, lang)}</p>
@@ -222,8 +222,8 @@ export default function AdminPage() {
                     <p className="mt-1 text-xs font-bold uppercase tracking-wider text-ember-500">{g.category} · {g.startDate ? bnDigits(g.startDate, lang) : "—"} → {g.endDate ? bnDigits(g.endDate, lang) : "—"}</p>
                     <div className="mt-3 grid grid-cols-2 gap-2 text-center">
                       {[
-                        [lang === "bn" ? "মোট কাজ" : "Total", `${Math.round((g.totalMinutes / 60) * 10) / 10}h`],
-                        [lang === "bn" ? "এই সপ্তাহে" : "This week", `${Math.round((g.minutesThisWeek / 60) * 10) / 10}h`],
+                        [lang === "bn" ? "মোট কাজ" : "Total", lang === "bn" ? `${bnDigits(Math.round((g.totalMinutes / 60) * 10) / 10, lang)} ঘণ্টা` : `${Math.round((g.totalMinutes / 60) * 10) / 10} hours`],
+                        [lang === "bn" ? "এই সপ্তাহে" : "This week", lang === "bn" ? `${bnDigits(Math.round((g.minutesThisWeek / 60) * 10) / 10, lang)} ঘণ্টা` : `${Math.round((g.minutesThisWeek / 60) * 10) / 10} hours`],
                         [lang === "bn" ? "সক্রিয় দিন" : "Active days", g.activeDays],
                         ["Milestone", `${g.milestonesDone}/${g.milestonesTotal}`],
                       ].map(([label, value]) => (

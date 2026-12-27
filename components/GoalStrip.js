@@ -32,8 +32,8 @@ export default function GoalStrip({ lang, user }) {
                   <p className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-volt-300">{bn ? "Day by Day" : "Day by day"}</p>
                   <h3 className="display mt-0.5 line-clamp-2 text-lg leading-tight text-white">{bn ? tpl.titleBn : tpl.titleEn}</h3>
                 </div>
-                <p className="shrink-0 rotate-[-2deg] rounded-2xl bg-ember-500 px-2.5 py-1.5 text-center leading-none text-white shadow-lg">
-                  <span className="block text-sm font-black">{bnDigits(`${hours}h`, lang)}</span>
+                <p className="shrink-0 rounded-2xl bg-ember-500 px-2.5 py-1.5 text-center leading-none text-white shadow-lg">
+                  <span className="block text-sm font-black">{bn ? `${bnDigits(hours, lang)} ঘণ্টা` : `${hours} hours`}</span>
                   <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-widest">{bn ? "প্রতিদিন" : "per day"}</span>
                 </p>
               </div>

@@ -74,6 +74,10 @@ export default function Dashboard() {
   const [timerTaskId, setTimerTaskId] = useState("");
   const [customMinutes, setCustomMinutes] = useState("");
   const [timerDoneMsg, setTimerDoneMsg] = useState("");
+  const [tab, setTab] = useState("today");
+  const [openSections, setOpenSections] = useState({});
+  const [goalMenuOpen, setGoalMenuOpen] = useState(false);
+  const toggleSection = (key) => setOpenSections((v) => ({ ...v, [key]: !v[key] }));
 
   const goalsRef = useRef([]);
   const userRef = useRef(null);
@@ -640,11 +644,11 @@ export default function Dashboard() {
     <div className="summit-bg relative min-h-screen overflow-x-clip">
       <div className="relative">
         <TopBar user={user} />
-        <main className="mx-auto w-full max-w-7xl px-4 pb-14 pt-7 sm:px-6">
-          <section className="pitch-art rounded-[2.2rem] p-6 text-white sm:p-9">
+        <main className="mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-6 lg:pb-14">
+          <section className="pitch-art rounded-[1.6rem] p-4 text-white sm:p-6">
             <svg className="pointer-events-none absolute -right-8 top-0 hidden h-full w-2/3 opacity-70 md:block" viewBox="0 0 600 260" fill="none" preserveAspectRatio="none" aria-hidden="true">
-              <path className="route-line" d="M10 235 C140 150 220 235 330 140 C440 45 520 110 590 30" stroke="#c8ff3d" strokeWidth="2.5" strokeLinecap="round" />
-              <circle cx="590" cy="30" r="7" fill="#c8ff3d" />
+              <path className="route-line" d="M10 235 C140 150 220 235 330 140 C440 45 520 110 590 30" stroke="#6FCF97" strokeWidth="2.5" strokeLinecap="round" />
+              <circle cx="590" cy="30" r="7" fill="#6FCF97" />
               <circle cx="330" cy="140" r="5" fill="#ff8a2a" />
               <circle cx="10" cy="235" r="5" fill="#ff8a2a" />
             </svg>
@@ -653,7 +657,7 @@ export default function Dashboard() {
                 <span className="sticker bg-ember-500 text-white">
                   ● {lang === "bn" ? "আপনার Board" : "Your board"} · {t(lang, "welcome")}, {user?.name} 👋
                 </span>
-                <h1 className="headline mt-5 max-w-2xl text-4xl text-white sm:text-6xl">
+                <h1 className="headline mt-2 max-w-2xl text-2xl text-white sm:text-4xl">
                   {lang === "bn" ? <>আজকের ধাপ, <span className="volt">চূড়ার দিকে</span></> : <>Today&apos;s step <span className="volt">to the summit</span></>}
                 </h1>
                 <p className="mt-3 text-sm font-semibold text-cream-100/75">{saveText}</p>
@@ -662,10 +666,10 @@ export default function Dashboard() {
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <div className="relative h-24 w-24 shrink-0">
-                  <svg viewBox="0 0 84 84" className="h-24 w-24 -rotate-90">
+                <div className="relative h-16 w-16 shrink-0 sm:h-20 sm:w-20">
+                  <svg viewBox="0 0 84 84" className="h-16 w-16 -rotate-90 sm:h-20 sm:w-20">
                     <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(251,250,243,0.18)" strokeWidth="9" />
-                    <circle cx="42" cy="42" r="34" fill="none" stroke="#a8e61e" strokeWidth="9" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * (1 - selectedPct / 100)} />
+                    <circle cx="42" cy="42" r="34" fill="none" stroke="#6FCF97" strokeWidth="9" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * (1 - selectedPct / 100)} />
                   </svg>
                   <div className="absolute inset-0 grid place-items-center text-center">
                     <div>
@@ -674,15 +678,24 @@ export default function Dashboard() {
                     </div>
                   </div>
                 </div>
-                {[[`🔥 ${bnDigits(streak(goals, restDays), lang)}`, t(lang, "streak"), "bg-volt-400 text-ink-900"], [fmtHours(todayMin, lang), t(lang, "todayTotal"), "bg-cream-50 text-ink-900"], [fmtHours(weekMin, lang), t(lang, "thisWeek"), "bg-ember-500 text-white"]].map(([v, l, cls]) => (
-                  <div key={l} className={`relative min-w-28 overflow-hidden rounded-3xl px-5 py-4 text-center ${cls}`}>
-                    <p className="display relative text-2xl">{v}</p>
+                {[[`🔥 ${bnDigits(streak(goals, restDays), lang)}`, t(lang, "streak"), "celebrate"], [fmtHours(todayMin, lang), t(lang, "todayTotal"), "bg-cream-50 text-ink-900"], [fmtHours(weekMin, lang), t(lang, "thisWeek"), "bg-ember-500 text-white"]].map(([v, l, cls]) => (
+                  <div key={l} className={`relative min-w-24 overflow-hidden rounded-2xl px-3 py-2.5 text-center sm:min-w-28 sm:px-4 ${cls}`}>
+                    <p className="display relative text-lg sm:text-xl">{v}</p>
                     <p className="relative mt-0.5 text-[11px] font-extrabold uppercase tracking-widest opacity-70">{l}</p>
                   </div>
                 ))}
               </div>
             </div>
           </section>
+
+          <nav aria-label={lang === "bn" ? "Dashboard ভাগ" : "Dashboard sections"} className="sticky bottom-3 z-30 mt-4 grid grid-cols-4 gap-1 rounded-full border border-ink-900/10 bg-cream-50/95 p-1 shadow-lg backdrop-blur lg:bottom-auto lg:top-24">
+            {[["today", lang === "bn" ? "আজ" : "Today", "✅"], ["goals", lang === "bn" ? "লক্ষ্য" : "Goals", "🎯"], ["report", lang === "bn" ? "রিপোর্ট" : "Report", "📊"], ["more", lang === "bn" ? "আরও" : "More", "⋯"]].map(([key, label, icon]) => (
+              <button key={key} type="button" onClick={() => setTab(key)} aria-pressed={tab === key}
+                className={`rounded-full px-2 py-2.5 text-sm font-black transition ${tab === key ? "bg-volt-400 text-white" : "text-ink-900/65 hover:bg-ink-900/5"}`}>
+                <span aria-hidden="true">{icon}</span> {label}
+              </button>
+            ))}
+          </nav>
 
           {loadError && (
             <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[1.8rem] border border-red-300 bg-red-500/10 px-5 py-4">
@@ -708,7 +721,8 @@ export default function Dashboard() {
             </div>
           )}
 
-          <div className="mt-9 flex flex-wrap items-center gap-3">
+          <div className={tab === "goals" ? "" : "hidden"}>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <div><p className="text-xs font-extrabold uppercase tracking-[0.3em] text-ember-500">{lang === "bn" ? "আজকের Board" : "Today's board"}</p><h2 className="headline mt-1 text-3xl text-ink-900 sm:text-4xl">{t(lang, "goals")}</h2></div>
             <span className="rounded-full border border-ink-900/10 bg-volt-400/25 px-3 py-1 text-xs font-black text-ink-900/60">{bnDigits(liveGoals.length, lang)}</span>
             <button onClick={() => openCreate()} className="grad-btn ml-auto rounded-full px-6 py-3 font-display text-sm font-black uppercase tracking-wide">
@@ -738,7 +752,7 @@ export default function Dashboard() {
                           <span className="display mt-1 block truncate text-xl text-white">{g.title}</span>
                         </span>
                         {daysLeft(g) !== null && (
-                          <span className="shrink-0 rotate-[-2deg] rounded-2xl bg-ember-500 px-3 py-2 text-center leading-none text-white shadow-lg">
+                          <span className="shrink-0 rounded-2xl bg-ember-500 px-3 py-2 text-center leading-none text-white shadow-lg">
                             <span className="block text-base font-black">{bnDigits(daysLeft(g), lang)}</span>
                             <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-widest">{t(lang, "daysLeft")}</span>
                           </span>
@@ -792,9 +806,11 @@ export default function Dashboard() {
             </section>
           )}
 
+          </div>
+
           {active && entry && (
-            <div className="mt-3 grid items-start gap-4 lg:grid-cols-[1.55fr_1fr]">
-              <section className="panel min-w-0 rounded-[2rem] p-6">
+            <div className={`mt-3 grid items-start gap-4 ${tab === "today" || tab === "more" ? "" : "hidden"} lg:grid-cols-[1.55fr_1fr]`}>
+              <section className={`panel min-w-0 rounded-[2rem] p-5 sm:p-6 ${tab === "today" ? "" : "hidden"}`}>
                 <div className="flex flex-wrap items-center gap-3">
                   <h3 className="font-display min-w-0 text-xl font-black uppercase text-ink-900">{active.icon} {active.title}</h3>
                   <span className="rounded-full bg-volt-400 px-3 py-1 text-xs font-black text-ink-900">
@@ -812,14 +828,23 @@ export default function Dashboard() {
                         ✏️ {t(lang, "editTasks")}
                       </button>
                     )}
-                    <button onClick={() => updateGoal({ ...active, archived: !active.archived })}
-                      className="rounded-full border border-ink-900/20 bg-cream-50 px-4 py-1.5 text-sm font-bold text-ink-900 transition hover:border-ink-900 hover:bg-volt-400">
-                      🗄️ {active.archived ? t(lang, "unarchive") : t(lang, "archive")}
-                    </button>
-                    <button onClick={() => deleteGoal(active)}
-                      className="rounded-full border border-red-300 bg-red-500/10 px-4 py-1.5 text-sm font-bold text-red-700 transition hover:bg-red-500/20">
-                      {t(lang, "delete")}
-                    </button>
+                    <div className="relative">
+                      <button type="button" onClick={() => setGoalMenuOpen((v) => !v)} aria-haspopup="menu" aria-expanded={goalMenuOpen}
+                        aria-label={lang === "bn" ? "আরও কাজ" : "More actions"}
+                        className="grid h-9 w-9 place-items-center rounded-full border border-ink-900/20 bg-cream-50 text-lg font-black text-ink-900 transition hover:border-ink-900">⋯</button>
+                      {goalMenuOpen && (
+                        <div role="menu" className="absolute right-0 top-full z-40 mt-2 w-52 overflow-hidden rounded-2xl border border-ink-900/10 bg-cream-50 p-1.5 shadow-xl">
+                          <button role="menuitem" onClick={() => { setGoalMenuOpen(false); updateGoal({ ...active, archived: !active.archived }); }}
+                            className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-ink-900 transition hover:bg-ink-900/5">
+                            🗄️ {active.archived ? t(lang, "unarchive") : t(lang, "archive")}
+                          </button>
+                          <button role="menuitem" onClick={() => { setGoalMenuOpen(false); deleteGoal(active); }}
+                            className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-red-700 transition hover:bg-red-50">
+                            🗑️ {t(lang, "delete")}
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
                 {active.description && <p className="mt-2 text-sm font-semibold text-ink-900/60">{active.description}</p>}
@@ -865,7 +890,7 @@ export default function Dashboard() {
                   {(active.blocks || []).map((block) => {
                     const done = entry.done.includes(block.id);
                     return (
-                      <div key={block.id} className={`flex flex-wrap items-center gap-3 rounded-3xl border px-4 py-3.5 transition ${done ? "border-volt-500/60 bg-volt-400/25" : "border-ink-900/10 bg-ink-900/5"}`}>
+                      <div key={block.id} className={`flex flex-wrap items-center gap-3 rounded-3xl border px-4 py-3.5 transition ${done ? "done-task border-volt-500/40" : "border-ink-900/10 bg-ink-900/5"}`}>
                         <SummitCheck checked={done} onChange={(c) => toggleBlock(active, block, c)}>
                           <span className={`font-bold ${done ? "line-through opacity-60" : ""}`}>{block.title}</span>
                         </SummitCheck>
@@ -895,7 +920,13 @@ export default function Dashboard() {
                   />
                 </div>
 
-                <div className="mt-5 grid gap-4 sm:grid-cols-[auto_1fr] sm:items-start">
+                <div className="mt-5 rounded-3xl border border-ink-900/10">
+                  <button type="button" onClick={() => toggleSection("mood")} aria-expanded={!!openSections.mood}
+                    className="flex w-full items-center justify-between px-4 py-3 text-left font-display text-sm font-black uppercase text-ink-900">
+                    <span>💭 {t(lang, "mood")} · 📔 {t(lang, "diary")}</span><span aria-hidden="true">{openSections.mood ? "▾" : "▸"}</span>
+                  </button>
+                  {openSections.mood && (
+                <div className="grid gap-4 px-4 pb-4 sm:grid-cols-[auto_1fr] sm:items-start">
                   <div>
                     <p className="field-label">{t(lang, "mood")}</p>
                     <div className="flex gap-1.5">
@@ -916,12 +947,14 @@ export default function Dashboard() {
                       className="field w-full" placeholder={t(lang, "diaryHint")} />
                   </div>
                 </div>
+                  )}
+                </div>
 
                 <div className="mt-6 border-t border-ink-900/10 pt-5">
                   <h4 className="font-display text-base font-black uppercase text-ink-900">🏁 {t(lang, "milestones")}</h4>
                   <div className="mt-3 grid gap-2">
                     {(active.milestones || []).map((m) => (
-                      <div key={m.id} className={`rounded-2xl border px-4 py-2.5 ${m.done ? "border-volt-500/60 bg-volt-400/25" : "border-ink-900/10 bg-ink-900/5"}`}>
+                      <div key={m.id} className={`rounded-2xl border px-4 py-2.5 ${m.done ? "done-task border-volt-500/40" : "border-ink-900/10 bg-ink-900/5"}`}>
                         {editingMilestoneId === m.id ? (
                           <div className="flex flex-wrap items-center gap-2">
                             <input type="text" aria-label={t(lang, "milestoneTitle")} value={milestoneDraft.title}
@@ -971,7 +1004,8 @@ export default function Dashboard() {
                 <div className="mt-6 border-t border-ink-900/10 pt-5">
                   <div className="flex flex-wrap items-center gap-3">
                     <h4 className="font-display text-base font-black uppercase text-ink-900">📚 {t(lang, "topics")}</h4>
-                    <span className="rounded-full bg-volt-400 px-3 py-1 text-xs font-black text-ink-900">
+                    <button type="button" onClick={() => toggleSection("topics")} aria-expanded={!!openSections.topics} className="rounded-full border border-ink-900/15 px-3 py-1 text-xs font-black text-ink-900">{openSections.topics ? "▾" : "▸"} {lang === "bn" ? "খুলুন" : "Open"}</button>
+                    <span className="rounded-full bg-volt-400 px-3 py-1 text-xs font-black text-white">
                       {t(lang, "topicsProgress")}: {bnDigits(topicsDone, lang)}/{bnDigits(topics.length, lang)} · {bnDigits(topicsPct, lang)}%
                     </span>
                     {!topics.length && seedTopics(active.category).length > 0 && (
@@ -979,13 +1013,14 @@ export default function Dashboard() {
                         className="ghost-btn ml-auto rounded-full px-4 py-2 text-sm font-black">{t(lang, "seedTopics")}</button>
                     )}
                   </div>
+                  {openSections.topics && (<>
                   <div className="mt-3 h-3 overflow-hidden rounded-full bg-ink-900/10">
                     <div className="h-full rounded-full bg-gradient-to-r from-ink-800 via-volt-500 to-volt-400 transition-all" style={{ width: `${topicsPct}%` }} />
                   </div>
                   {!topics.length && <p className="mt-3 text-sm font-semibold text-ink-900/60">{t(lang, "noTopics")} — {t(lang, "topicsEmptyHint")}</p>}
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {topics.map((topic) => (
-                      <div key={topic.id} className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 ${topic.done ? "border-volt-500/60 bg-volt-400/25" : "border-ink-900/10 bg-ink-900/5"}`}>
+                      <div key={topic.id} className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 ${topic.done ? "done-task border-volt-500/40" : "border-ink-900/10 bg-ink-900/5"}`}>
                         <SummitCheck checked={topic.done}
                           onChange={(c) => updateGoal({ ...active, topics: topics.map((x) => x.id === topic.id ? { ...x, done: c } : x) })}>
                           <span className={topic.done ? "line-through opacity-60" : ""}>{topic.title}</span>
@@ -1007,10 +1042,11 @@ export default function Dashboard() {
                       + {t(lang, "addTopic")}
                     </button>
                   </div>
+                  </>)}
                 </div>
               </section>
 
-              <div className="grid min-w-0 content-start gap-4">
+              <div className={`grid min-w-0 content-start gap-4 ${tab === "more" ? "lg:col-span-2 lg:grid-cols-2" : "hidden"}`}>
                 {active.endDate && countdown !== null && (
                   <section className={`rounded-[2rem] p-6 text-center text-white ${countdown <= 7 ? "bg-gradient-to-br from-red-600 to-ember-500" : "pitch-art"}`}>
                     <h3 className="relative font-display text-base font-black uppercase tracking-wide text-white">⏳ {t(lang, "examCountdown")}</h3>
@@ -1093,7 +1129,7 @@ export default function Dashboard() {
                       if (m >= 180) cls = "bg-ember-500 text-white";
                       else if (m >= 60) cls = "bg-volt-500 text-ink-900";
                       else if (m > 0) cls = "bg-volt-300 text-ink-900";
-                      else if (d < today && !rest && !beforeStart) cls = "bg-[#fecaca] text-[#7f1d1d]";
+                      else if (d < today && !rest && !beforeStart) cls = "bg-[#E5E7EB] text-[#6B7280]";
                       else if (rest && d <= today && !beforeStart) cls = "bg-[#dbeafe] text-ink-900/70";
                       return (
                         <button key={d} type="button" onClick={() => { setSelectedDate(d); if (!inMonth) setCalMonth(d.slice(0, 7)); }}
@@ -1106,7 +1142,7 @@ export default function Dashboard() {
                     })}
                   </div>
                   <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
-                    {[["bg-volt-300", "legendUnderHour"], ["bg-volt-500", "legendOneToThree"], ["bg-ember-500", "legendThreePlus"], ["bg-[#fecaca]", "legendMissed"], ["bg-[#dbeafe]", "legendRest"], ["bg-ink-900/5 ring-2 ring-ink-900", "legendTodayRing"]].map(([bg, key]) => (
+                    {[["bg-volt-300", "legendUnderHour"], ["bg-volt-500", "legendOneToThree"], ["bg-ember-500", "legendThreePlus"], ["bg-[#E5E7EB]", "legendMissed"], ["bg-[#dbeafe]", "legendRest"], ["bg-ink-900/5 ring-2 ring-ink-900", "legendTodayRing"]].map(([bg, key]) => (
                       <span key={key} className="flex items-center gap-1.5 text-xs font-bold text-ink-900/70">
                         <span className={`h-3.5 w-3.5 shrink-0 rounded ${bg}`} />
                         {t(lang, key)}
@@ -1140,6 +1176,7 @@ export default function Dashboard() {
             </div>
           )}
 
+          <div className={tab === "report" ? "" : "hidden"}>
           <section className="panel mt-5 rounded-[2rem] p-6 sm:p-7">
             <div className="flex flex-wrap items-center gap-3">
               <h3 className="font-display text-xl font-black uppercase text-ink-900">📊 {t(lang, "report")}</h3>
@@ -1189,7 +1226,10 @@ export default function Dashboard() {
             </div>
           </section>
 
+          </div>
+          <div className={tab === "more" ? "" : "hidden"}>
           {active?.ielts && <div className="mt-5"><IeltsPanel goal={active} lang={lang} onChange={updateGoal} /></div>}
+          </div>
         </main>
       </div>
 

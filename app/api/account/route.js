@@ -5,24 +5,37 @@ import Goal from "@/models/Goal";
 import { getCurrentUser, jsonError, publicUser, publicPreferences, clearAuthCookie, serverError } from "@/lib/auth";
 import { validateAvatarUrl } from "@/lib/avatar";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
+import { goalProgress, weekRange, dateStr } from "@/lib/stats";
 
 export async function GET() {
   try {
     const me = await getCurrentUser();
     if (!me) return jsonError("Please log in first.", 401);
     await connectDB();
-    const goals = await Goal.find({ user: me._id }).select("days").lean();
-    const weekFrom = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const goals = await Goal.find({ user: me._id }).lean();
+    const restDays = publicPreferences(me).restDays;
+    const week = weekRange(0, dateStr());
     let totalMinutes = 0;
     let weekMinutes = 0;
     let activeDays = 0;
-    for (const g of goals) {
+    const weekdayMinutes = [0, 0, 0, 0, 0, 0, 0]; // Sunday first
+    const goalStats = goals.map((g) => {
+      let gTotal = 0, gWeek = 0;
       for (const d of g.days || []) {
-        totalMinutes += d.totalMinutes || 0;
-        if (d.date >= weekFrom) weekMinutes += d.totalMinutes || 0;
-        if ((d.totalMinutes || 0) > 0) activeDays += 1;
+        const m = d.totalMinutes || 0;
+        gTotal += m; totalMinutes += m;
+        if (d.date >= week.from && d.date <= week.to) { gWeek += m; weekMinutes += m; }
+        if (m > 0) activeDays += 1;
+        const wd = new Date(d.date + "T12:00:00").getDay();
+        if (wd >= 0 && wd <= 6) weekdayMinutes[wd] += m;
       }
-    }
+      return {
+        id: String(g._id), title: g.title, icon: g.icon || "🎯",
+        endDate: g.endDate || "", archived: Boolean(g.archived),
+        totalMinutes: gTotal, weekMinutes: gWeek,
+        progress: goalProgress(g, restDays),
+      };
+    });
     return Response.json({
       user: publicUser(me),
       stats: {
@@ -30,6 +43,8 @@ export async function GET() {
         totalHours: Math.round((totalMinutes / 60) * 10) / 10,
         hoursThisWeek: Math.round((weekMinutes / 60) * 10) / 10,
         activeDays,
+        weekdayMinutes,
+        goals: goalStats,
       },
     });
   } catch (e) { return serverError(e, "Could not load your account. Please try again."); }
@@ -72,7 +87,7 @@ export async function PATCH(req) {
         if (typeof prefs.reminderTime !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(prefs.reminderTime)) {
           return jsonError("Reminder time must be in HH:MM format.");
         }
-        next.reminderTime = prefs.reminderTime;
+        next.reminderTime = "20:00";
       }
       if (prefs.timezone !== undefined) {
         const timezone = typeof prefs.timezone === "string" ? prefs.timezone.trim() : "";

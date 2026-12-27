@@ -77,14 +77,14 @@ export async function GET(req) {
         } catch {
           local = localParts("Asia/Dhaka", now);
         }
-        const reminderHour = Number(prefs.reminderTime.slice(0, 2));
+        const reminderHour = 20; // দিনে একবার cron: 14:00 UTC = রাত ৮টা ঢাকা
         const wantReminder = prefs.reminderEnabled
           && local.hour === reminderHour
           && user.lastReminderDate !== local.date
           && !prefs.restDays.includes(local.weekday);
         const weekKey = isoWeekKey(local.date);
         const wantWeekly = prefs.weeklyReportEnabled
-          && local.weekday === 1
+          && local.weekday === 0
           && local.hour === reminderHour
           && user.lastWeeklyReportWeek !== weekKey;
         if (!wantReminder && !wantWeekly) {

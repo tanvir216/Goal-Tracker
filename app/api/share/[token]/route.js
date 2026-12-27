@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import Goal from "@/models/Goal";
 import { jsonError, publicPreferences, serverError } from "@/lib/auth";
+import { goalProgress, streak as statsStreak, weekRange } from "@/lib/stats";
 
 function dateInTimezone(timezone, date = new Date()) {
   try {
@@ -34,7 +35,7 @@ function dayMinutes(day, blockIds) {
   return total;
 }
 
-function summarizeGoal(goal, today, weekFrom) {
+function summarizeGoal(goal, today, weekFrom, restDays = []) {
   const blockIds = (goal.blocks || []).map((b) => String(b.id));
   const blockSet = new Set(blockIds);
   const days = [...(goal.days || [])]
@@ -55,19 +56,8 @@ function summarizeGoal(goal, today, weekFrom) {
     byDate.set(day.date, minutes > 0 || doneCount > 0);
     return { date: day.date, doneCount, totalBlocks: blockIds.length, minutes };
   });
-  let streak = 0;
-  let cursor = byDate.get(today) ? today : addDays(today, -1);
-  while (byDate.get(cursor)) {
-    streak += 1;
-    cursor = addDays(cursor, -1);
-  }
-  let progress = 0;
-  if (goal.startDate && goal.endDate && blockIds.length) {
-    const totalDays = Math.max(1, Math.round((new Date(goal.endDate) - new Date(goal.startDate)) / 86400000) + 1);
-    progress = Math.min(100, Math.round((doneTicks / (totalDays * blockIds.length)) * 100));
-  } else {
-    progress = Math.min(100, activeDays * 2);
-  }
+  const streak = statsStreak([goal], restDays);
+  const progress = goalProgress(goal, restDays);
   const recentDays = daysSummary.slice(-60);
   return {
     title: goal.title,
@@ -107,21 +97,17 @@ export async function GET(req, { params }) {
     if (!user) return jsonError("This share link is not available.", 404);
     const timezone = publicPreferences(user).timezone;
     const today = dateInTimezone(timezone);
-    const weekFrom = addDays(today, -6);
+    const restDays = publicPreferences(user).restDays || [];
+    const weekFrom = weekRange(0, today).from;
     const goals = await Goal.find({ user: user._id }).sort({ createdAt: 1 }).lean();
-    const summaries = goals.map((goal) => summarizeGoal(goal, today, weekFrom));
+    const summaries = goals.map((goal) => summarizeGoal(goal, today, weekFrom, restDays));
     const activeDates = new Set();
     for (const goal of summaries) {
       for (const day of goal.daysSummary) {
         if (day.minutes > 0 || day.doneCount > 0) activeDates.add(day.date);
       }
     }
-    let streak = 0;
-    let cursor = activeDates.has(today) ? today : addDays(today, -1);
-    while (activeDates.has(cursor)) {
-      streak += 1;
-      cursor = addDays(cursor, -1);
-    }
+    const streak = statsStreak(goals, restDays);
     return Response.json({
       name: String(user.name || "").trim().split(/\s+/)[0] || "Goal Tracker user",
       shareEnabled: true,
