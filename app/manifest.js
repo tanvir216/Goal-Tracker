@@ -10,8 +10,8 @@ export default function manifest() {
     orientation: "portrait",
     lang: "bn",
     dir: "ltr",
-    background_color: "#f6f3e7",
-    theme_color: "#07130d",
+    background_color: "#F7F6F1",
+    theme_color: "#0F1712",
     categories: ["productivity", "education"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

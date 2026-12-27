@@ -434,18 +434,21 @@ export default function SettingsPage() {
                     onChange={(e) => onAvatarInputChange(e.target.value)}
                     className="field w-full"
                   />
-                  <p className="mt-2 text-xs font-semibold leading-relaxed text-ink-900/65">{t(lang, "photoHelp")}</p>
-                  <p className="mt-1.5 text-xs font-semibold leading-relaxed text-ink-900/65">{t(lang, "photoHow")}</p>
-                  <p className="mt-1.5 text-xs font-semibold leading-relaxed text-ink-900/65">{t(lang, "photoGoogleNote")}</p>
                   {avatarStatus === "checking" && <p className="mt-2 text-sm font-bold text-ink-900/70">{t(lang, "photoChecking")}</p>}
-                  {avatarStatus === "ok" && avatarInput.trim() && <p className="mt-2 text-sm font-bold text-emerald-700">{t(lang, "photoOk")}</p>}
+                  {avatarStatus === "ok" && avatarInput.trim() && (
+                    <p className="mt-2 text-sm font-bold text-emerald-700">
+                      {avatarInput.trim() === (user.avatarUrl || user.avatar || "")
+                        ? (bn ? "এই ছবিটাই এখন saved আছে ✓" : "This photo is already saved ✓")
+                        : (bn ? "নতুন ছবি ঠিক আছে ✓ এখন Save করুন।" : "New photo looks good ✓ Now save it.")}
+                    </p>
+                  )}
                   {avatarStatus === "bad" && <p className="mt-2 text-sm font-bold text-red-700">{t(lang, "photoBad")}</p>}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="submit"
                     disabled={busy === "avatar" || avatarStatus === "checking" || avatarStatus === "bad" || avatarInput.trim() === (user.avatarUrl || user.avatar || "")}
-                    className="grad-btn h-12 flex-1 rounded-full font-display text-sm font-black uppercase disabled:cursor-not-allowed disabled:opacity-50"
+                    className="grad-btn h-12 flex-1 rounded-full font-display text-sm font-black uppercase shadow-lg disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
                   >
                     {busy === "avatar" ? "..." : t(lang, "photoSave")}
                   </button>

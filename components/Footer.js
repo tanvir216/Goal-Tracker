@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useLang } from "./Providers";
 import { t } from "@/lib/i18n";
-import { SummitMark } from "./TopBar";
+import Logo from "./Logo";
 
 export default function Footer() {
   const { lang } = useLang();
@@ -20,7 +20,7 @@ export default function Footer() {
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
           <div>
             <Link href="/" aria-label="Goal Tracker home" className="group inline-flex items-center gap-2.5 rounded-2xl outline-none transition focus-visible:ring-2 focus-visible:ring-volt-400">
-              <SummitMark size={34} />
+              <Logo size={34} className="transition duration-300 group-hover:scale-105" />
               <span className="display text-base text-white transition group-hover:text-volt-300">
                 Goal <span className="text-volt-400">Tracker</span>
               </span>

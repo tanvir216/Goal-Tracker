@@ -3,6 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import TopBar from "./TopBar";
+import Logo from "./Logo";
 import GoogleButton from "./GoogleButton";
 import OtpForm from "./OtpForm";
 import { useLang } from "./Providers";
@@ -77,7 +78,7 @@ export default function AuthForm({ mode }) {
         <section className="animate-fade-up grid overflow-hidden rounded-[2.5rem] border border-ink-900/10 bg-cream-50 shadow-[0_34px_70px_-30px_rgba(7,19,13,0.60)] lg:grid-cols-2">
           <div className="pitch-art relative p-8 text-white sm:p-12">
             <div className="relative flex h-full flex-col">
-              <p className="sticker self-start bg-ember-500 text-white">● {lang === "bn" ? "Floodlights on" : "Floodlights on"}</p>
+              <div className="flex items-center gap-3"><Logo size={52} /><span className="leading-tight"><span className="display block text-xl text-white">Goal <span className="text-volt-400">Tracker</span></span><span className="text-[11px] font-extrabold uppercase tracking-[0.28em] text-cream-100/50">{lang === "bn" ? "প্রতিদিন এক ধাপ" : "Every day · One step"}</span></span></div>
               <h1 className="headline mt-8 text-5xl text-white sm:text-6xl">
                 {isSignup
                   ? (lang === "bn" ? <>নতুন<br /><span className="volt">অভিযান</span><br />শুরু।</> : <>Start the<br /><span className="volt">climb.</span></>)

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import TopBar from "@/components/TopBar";
+import Logo from "@/components/Logo";
 import IeltsPanel from "@/components/IeltsPanel";
 import TaskEditor from "@/components/TaskEditor";
 import { validateBlocks } from "@/lib/blocks";
@@ -606,7 +607,7 @@ export default function Dashboard() {
     return (
       <div className="summit-bg grid min-h-screen place-items-center">
         <div className="text-center">
-          <p className="text-5xl">🏔️</p>
+          <Logo size={72} className="mx-auto" />
           <p className="font-display mt-3 text-lg font-black uppercase tracking-widest text-ember-500">{t(lang, "loading")}</p>
         </div>
       </div>
@@ -777,7 +778,7 @@ export default function Dashboard() {
             })}
             {!goals.length && !loadError && (
               <div className="glass-panel w-full rounded-[1.8rem] p-8 text-center">
-                <p className="text-5xl">🏔️</p>
+                <Logo size={72} className="mx-auto" />
                 <p className="font-display mt-3 text-2xl font-black uppercase text-ink-900">{t(lang, "noGoals")}</p>
                 <p className="mx-auto mt-1 max-w-md text-sm text-ink-900/60">{t(lang, "noGoalsHint")}</p>
                 <div className="mt-6 flex flex-wrap justify-center gap-2.5">

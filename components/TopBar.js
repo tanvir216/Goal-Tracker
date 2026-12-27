@@ -6,17 +6,7 @@ import { useLang } from "./Providers";
 import { t } from "@/lib/i18n";
 import InstallButton from "./InstallButton";
 import Avatar from "./Avatar";
-
-export function SummitMark({ size = 44 }) {
-  return (
-    <span className="relative flex shrink-0 items-center justify-center overflow-hidden bg-volt-400 shadow-glow transition duration-300 group-hover:scale-105" style={{ width: size, height: size, borderRadius: "28%" }} aria-hidden="true">
-            <svg className="relative" width={size * 0.66} height={size * 0.66} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M3 20 L9.5 8 L13 13.5 L15.5 10 L21 20 Z" fill="#07130d" />
-        <path d="M15.5 10 L15.5 4.5 L20 6.2 L15.5 8 Z" fill="#B45309" />
-      </svg>
-    </span>
-  );
-}
+import Logo from "./Logo";
 
 export function clearBrowserData() {
   try {
@@ -112,7 +102,7 @@ export default function TopBar({ user: userProp }) {
     <header className="pointer-events-none sticky top-0 z-40 px-2 pt-2 sm:px-6 sm:pt-3">
       <div className="pointer-events-auto mx-auto flex w-fit max-w-full flex-nowrap items-center gap-1 rounded-full border border-white/15 bg-ink-950/95 py-1.5 pl-1.5 pr-1.5 sm:gap-1.5 sm:py-2 sm:pl-2.5 sm:pr-2 shadow-[0_22px_48px_-20px_rgba(5,15,10,0.80)] backdrop-blur sm:gap-2.5 sm:pl-3.5 sm:pr-2.5">
         <Link href="/" aria-label="Goal Tracker home" className="group flex shrink-0 items-center gap-3 rounded-2xl outline-none transition focus-visible:ring-2 focus-visible:ring-volt-400">
-          <SummitMark size={38} />
+          <Logo size={38} className="shadow-glow transition duration-300 group-hover:scale-105" />
           <span className="hidden leading-none md:block">
             <span className="display block text-base text-white transition group-hover:text-volt-300 sm:text-lg">
               Goal <span className="text-volt-400">Tracker</span>

@@ -33,7 +33,7 @@ export const metadata = {
   twitter: { card: "summary_large_image", title, description, images: ["/og-image.png"] },
 };
 
-export const viewport = { themeColor: "#07130d", width: "device-width", initialScale: 1 };
+export const viewport = { themeColor: "#0F1712", width: "device-width", initialScale: 1 };
 
 const themeScript = `(function(){try{var t=localStorage.getItem("goal-tracker-theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark");document.documentElement.style.colorScheme=t;}var l=localStorage.getItem("goal-tracker-lang");if(l==="bn"||l==="en")document.documentElement.lang=l;}catch(e){}})();`;
 
