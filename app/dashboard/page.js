@@ -835,7 +835,7 @@ export default function Dashboard() {
                         className="grid h-9 w-9 place-items-center rounded-full border border-ink-900/20 bg-cream-50 text-lg font-bold text-ink-900 transition hover:border-ink-900">⋯</button>
                       {goalMenuOpen && (
                         <div role="menu" className="absolute right-0 top-full z-40 mt-2 w-52 overflow-hidden rounded-2xl border border-ink-900/10 bg-cream-50 p-1.5 shadow-xl">
-                          <button role="menuitem" onClick={() => { setGoalMenuOpen(false); updateGoal({ ...active, archived: !active.archived }); }}
+                          <button role="menuitem" onClick={() => { setGoalMenuOpen(false); if (active.archived || window.confirm(lang === "bn" ? "এই Goal-টা Archive করবেন? পরে ফেরত আনা যাবে।" : "Archive this goal? You can bring it back later.")) updateGoal({ ...active, archived: !active.archived }); }}
                             className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-ink-900 transition hover:bg-ink-900/5">
                             🗄️ {active.archived ? t(lang, "unarchive") : t(lang, "archive")}
                           </button>
@@ -1005,7 +1005,7 @@ export default function Dashboard() {
                 <div className="mt-6 border-t border-ink-900/10 pt-5">
                   <div className="flex flex-wrap items-center gap-3">
                     <h4 className="font-display text-base font-bold text-ink-900">📚 {t(lang, "topics")}</h4>
-                    <button type="button" onClick={() => toggleSection("topics")} aria-expanded={!!openSections.topics} className="rounded-full border border-ink-900/15 px-3 py-1 text-xs font-bold text-ink-900">{openSections.topics ? "▾" : "▸"} {lang === "bn" ? "খুলুন" : "Open"}</button>
+                    <button type="button" onClick={() => toggleSection("topics")} aria-expanded={!!openSections.topics} className="rounded-full border border-ink-900/15 px-3 py-1 text-xs font-bold text-ink-900">{openSections.topics ? "▾" : "▸"} {openSections.topics ? (lang === "bn" ? "বন্ধ করুন" : "Close") : (lang === "bn" ? "খুলুন" : "Open")}</button>
                     <span className="rounded-full bg-volt-400 px-3 py-1 text-xs font-bold text-white">
                       {t(lang, "topicsProgress")}: {bnDigits(topicsDone, lang)}/{bnDigits(topics.length, lang)} · {bnDigits(topicsPct, lang)}%
                     </span>

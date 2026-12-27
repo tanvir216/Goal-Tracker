@@ -149,7 +149,7 @@ export default function AuthForm({ mode }) {
               <div className="w-full">
                 <label htmlFor="auth-password" className="field-label">{t(lang, "password")}</label>
                 <div className="relative w-full">
-                  <input id="auth-password" type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} required placeholder={lang === "bn" ? "আপনার Password" : "Your password"} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="field pr-12" />
+                  <input id="auth-password" type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} required placeholder={isSignup ? (lang === "bn" ? "কমপক্ষে ৮ অক্ষরের Password" : "Password (at least 8 characters)") : (lang === "bn" ? "আপনার Password" : "Your password")} minLength={isSignup ? 8 : undefined} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="field pr-12" />
                   <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? "Hide password" : "Show password"} title={showPassword ? "Hide password" : "Show password"} className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-ink-900/55 transition hover:bg-volt-400/25 hover:text-ink-900 focus:outline-none focus:ring-2 focus:ring-volt-400">
                     <EyeIcon open={showPassword} />
                   </button>

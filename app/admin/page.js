@@ -101,7 +101,12 @@ export default function AdminPage() {
               ? "কতজন User আছে, কারা আজ ও এই সপ্তাহে কাজ করেছে, কে কত ঘণ্টা কাজ করেছে — সব এখানে। Role বদল, Disable/Enable, Goal দেখা আর User মোছাও এখান থেকে।"
               : "How many users there are, who worked today and this week, and how many hours each person tracked. Change roles, disable or enable, view goals and delete users from here."}
           </p>
-          {error && <p role="alert" className="mt-5 rounded-2xl border border-red-300 bg-red-500/15 p-4 font-bold text-red-700">{error}</p>}
+          {error && (
+            <div role="alert" className="mt-5 rounded-3xl border border-red-300 bg-red-500/10 p-5">
+              <p className="font-bold text-red-700">{lang === "bn" ? "এই পাতা শুধু Admin-এর জন্য।" : "This page is for admins only."}</p>
+              <a href="/dashboard" className="mt-3 inline-block rounded-full bg-ink-900 px-5 py-2 text-sm font-bold text-white">{lang === "bn" ? "← আমার Dashboard-এ যান" : "← Go to my dashboard"}</a>
+            </div>
+          )}
 
           {stats && (
             <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">

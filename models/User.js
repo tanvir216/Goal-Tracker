@@ -30,6 +30,7 @@ const UserSchema = new mongoose.Schema({
   resetOtpSentAt: { type: Date, default: null },
   preferences: { type: PreferencesSchema, default: () => ({}) },
   shareTokenHash: { type: String, default: "", index: true },
+  shareExpiresAt: { type: Date, default: null },
   shareEnabled: { type: Boolean, default: false },
   lastReminderDate: { type: String, default: "" },
   lastWeeklyReportWeek: { type: String, default: "" },

@@ -11,6 +11,8 @@ export async function GET() {
   try {
     const me = await getCurrentUser();
     if (!me) return jsonError("Please log in first.", 401);
+    const limited = await checkRateLimit(req, "account-delete", String(me._id), 5, 3600);
+    if (!limited.ok) return rateLimitResponse(limited.retryAfter);
     await connectDB();
     const goals = await Goal.find({ user: me._id }).lean();
     const restDays = publicPreferences(me).restDays;

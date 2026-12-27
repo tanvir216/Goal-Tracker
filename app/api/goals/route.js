@@ -3,6 +3,7 @@ import Goal from "@/models/Goal";
 import { getCurrentUser, jsonError, serverError } from "@/lib/auth";
 import { validateBlocks } from "@/lib/blocks";
 import { sanitizeMilestones, sanitizeTopics, sanitizeIelts } from "@/lib/merge";
+import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 const cap = (v, max, fallback = "") => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : fallback);
 const dateOrEmpty = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "");
@@ -23,6 +24,8 @@ export async function POST(req) {
     if (!user) return jsonError("Please log in first.", 401);
     const body = await req.json().catch(() => ({}));
     if (!body.title?.trim()) return jsonError("Goal title is required.");
+    const limited = await checkRateLimit(req, "goal-create", String(user?._id || me?._id || ""), 30, 3600);
+    if (!limited.ok) return rateLimitResponse(limited.retryAfter);
     const checked = validateBlocks(body.blocks || []);
     if (!checked.ok) return jsonError(checked.error);
     const milestones = sanitizeMilestones(body.milestones || []);

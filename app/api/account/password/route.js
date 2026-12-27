@@ -7,7 +7,7 @@ export async function POST(req) {
     if (!me) return jsonError("Please log in first.", 401);
     const body = await req.json().catch(() => ({}));
     const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
-    if (newPassword.length < 6) return jsonError("New password must be at least 6 characters.");
+    if (newPassword.length < 8) return jsonError("New password must be at least 8 characters.");
     const hadPassword = !!me.passwordHash;
     if (hadPassword) {
       if (!body.currentPassword) return jsonError("Enter your current password.");

@@ -10,6 +10,7 @@ export default function OtpForm({ email, initialWait = 60, mailSent = true, onVe
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
   const [wait, setWait] = useState(initialWait);
   const inputs = useRef([]);
 
@@ -63,7 +64,7 @@ export default function OtpForm({ email, initialWait = 60, mailSent = true, onVe
     const response = await fetch("/api/auth/verify-otp", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, code }),
+      body: JSON.stringify(newPassword ? { email, code, newPassword } : { email, code }),
     }).catch(() => null);
     const data = response ? await response.json().catch(() => ({})) : {};
     setBusy(false);
@@ -134,6 +135,10 @@ export default function OtpForm({ email, initialWait = 60, mailSent = true, onVe
               className={`h-14 w-full min-w-0 rounded-2xl border-2 bg-white text-center text-2xl font-bold text-ink-900 shadow-sm outline-none transition focus:-translate-y-0.5 focus:border-ink-900 focus:shadow-[0_10px_24px_-12px_rgba(7,19,13,0.55)] focus:ring-4 focus:ring-volt-400/40 sm:h-16 ${digit ? "border-volt-500 bg-volt-400/10" : "border-ink-900/15"}`}
             />
           ))}
+        </div>
+        <div>
+          <label htmlFor="otp-new-password" className="field-label">{bn ? "নতুন Password বসাতে চাইলে (ঐচ্ছিক, কমপক্ষে ৮ অক্ষর)" : "Set a new password (optional, at least 8 characters)"}</label>
+          <input id="otp-new-password" type="password" autoComplete="new-password" minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder={bn ? "খালি রাখলে আগের Password-ই থাকবে" : "Leave empty to keep your current password"} className="field w-full" />
         </div>
         {error && (
           <p role="alert" className="w-full rounded-2xl border border-red-300 bg-red-500/10 px-4 py-3 text-sm font-bold text-red-700">{error}</p>

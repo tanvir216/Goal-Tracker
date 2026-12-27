@@ -14,8 +14,8 @@ function PreviewCard({ lang }) {
   const days = lang === "bn" ? ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const ring = 2 * Math.PI * 34;
   return (
-    <article className="group relative w-full min-w-0 overflow-hidden rounded-[1.75rem] border border-ink-900/10 bg-cream-50 shadow-[0_20px_44px_-26px_rgba(7,19,13,0.55)] transition duration-300 hover:-translate-y-1.5">
-      <div className="pitch-art relative h-36 text-white sm:h-40">
+    <article className="group relative mx-auto w-full max-w-[27.5rem] min-w-0 overflow-hidden rounded-[1.5rem] border border-ink-900/10 bg-cream-50 shadow-[0_20px_44px_-26px_rgba(7,19,13,0.55)] transition duration-300 hover:-translate-y-1.5">
+      <div className="pitch-art relative h-28 text-white sm:h-32">
         <div className="relative flex h-full flex-col p-4">
           <div className="flex items-start justify-between gap-3">
             <span className="sticker bg-volt-400 text-ink-900">🎓 IELTS Band {bnDigits("8.0", lang)}</span>
@@ -35,10 +35,10 @@ function PreviewCard({ lang }) {
           </div>
         </div>
       </div>
-      <div className="p-4">
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="relative h-20 w-20 shrink-0">
-            <svg viewBox="0 0 84 84" className="h-20 w-20 -rotate-90">
+      <div className="p-3.5">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative h-16 w-16 shrink-0">
+            <svg viewBox="0 0 84 84" className="h-16 w-16 -rotate-90">
               <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(7,19,13,0.10)" strokeWidth="9" />
               <circle cx="42" cy="42" r="34" fill="none" stroke="#6FCF97" strokeWidth="9" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * 0.28} />
             </svg>
@@ -64,12 +64,12 @@ function PreviewCard({ lang }) {
             </div>
           </div>
         </div>
-        <div className="mt-4 rounded-3xl bg-ink-900/5 p-3.5">
+        <div className="mt-3 rounded-3xl bg-ink-900/5 p-3">
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-900/50">📊 {t(lang, "report")}</p>
             <p className="display text-lg text-ink-900">{bnDigits("18.5", lang)} {t(lang, "hours")}</p>
           </div>
-          <div className="mt-2.5 flex h-16 items-end gap-2">
+          <div className="mt-2 flex h-10 items-end gap-2">
             {bars.map((h, i) => (
               <div key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
                 <div className={`bar-grow w-full rounded-t-lg ${i === 4 ? "bg-ember-500" : "bg-gradient-to-t from-ink-800 to-volt-400"}`} style={{ height: `${h}%`, animationDelay: `${i * 0.08}s` }} />
@@ -98,7 +98,7 @@ export default function Home() {
       <TopBar user={user} />
       <section className="pitch-art text-white">
         
-        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-8 px-4 pb-10 pt-8 sm:px-6 md:pb-12 md:pt-10 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
+        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-8 px-4 pb-10 pt-8 sm:px-6 md:pb-12 md:pt-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
           <div className="min-w-0">
             <p className="sticker animate-fade-up bg-ember-500 text-white">● {lang === "bn" ? "Floodlights on · প্রতিদিন" : "Floodlights on · Every day"}</p>
             <h1 className={`headline animate-fade-up mt-4 max-w-3xl leading-[1.04] text-white ${lang === "bn" ? "text-[2.3rem] sm:text-5xl lg:text-[3.15rem]" : "text-[2.55rem] sm:text-6xl lg:text-[3.7rem] xl:text-[4rem]"}`}>

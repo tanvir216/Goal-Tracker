@@ -14,7 +14,7 @@ export async function POST(req) {
     const password = typeof body.password === "string" ? body.password : "";
     if (!name || !email || !password) return jsonError("Name, email and password are required.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError("Please enter a valid email address.");
-    if (password.length < 6) return jsonError("Password must be at least 6 characters.");
+    if (password.length < 8) return jsonError("Password must be at least 8 characters.");
     const byEmail = await checkRateLimit(req, "signup", email, 5, 60 * 60);
     if (!byEmail.ok) return rateLimitResponse(byEmail.retryAfter);
     const byIp = await checkRateLimit(req, "signup-ip", "", 20, 60 * 60);
@@ -28,13 +28,9 @@ export async function POST(req) {
       if (existing.disabled) {
         return jsonError("Your account has been disabled by the admin. Please contact the admin.", 403);
       }
-      existing.name = name.slice(0, 100);
-      existing.passwordHash = await bcrypt.hash(password, 10);
-      if (!existing.googleId) existing.provider = "email";
-      existing.role = roleForEmail(email, existing.role, false);
-      existing.tokenVersion = (existing.tokenVersion || 0) + 1;
-      clearResetFields(existing);
-      await existing.save();
+      // Never let a stranger overwrite an unverified account's name or
+      // password. Only resend the code; the real owner can set a new
+      // password while verifying (verify-otp accepts newPassword).
       const result = await issueOtp(existing);
       return Response.json({
         needsVerification: true, email, mailSent: result.sent, resendWait: result.wait,

@@ -11,7 +11,7 @@ export async function POST(req) {
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
     if (!email || !body.code) return jsonError("Email and code are required.");
-    if (newPassword.length < 6) return jsonError("New password must be at least 6 characters.");
+    if (newPassword.length < 8) return jsonError("New password must be at least 8 characters.");
     const limited = await checkRateLimit(req, "reset-password", email, 10, 15 * 60);
     if (!limited.ok) return rateLimitResponse(limited.retryAfter);
     await connectDB();

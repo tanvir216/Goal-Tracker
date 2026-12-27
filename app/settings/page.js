@@ -8,7 +8,7 @@ import { validateAvatarUrl } from "@/lib/avatar";
 import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
 import { fetchAccount } from "@/lib/session";
-import { bnDigits, fmtHours } from "@/lib/stats";
+import { bnDigits, fmtHours, daysLeft } from "@/lib/stats";
 
 function EyeIcon({ open }) {
   if (open) {
@@ -381,7 +381,7 @@ export default function SettingsPage() {
                   <h2 className="font-display text-lg font-bold text-ink-900">⏳ Countdown</h2>
                   <div className="mt-4 grid gap-3">
                     {(stats?.goals || []).filter((g) => !g.archived && g.endDate).map((g) => {
-                      const days = Math.ceil((new Date(g.endDate + "T23:59:59") - new Date()) / 86400000);
+                      const days = daysLeft(g);
                       return (
                         <div key={g.id} className="done-task flex flex-wrap items-center gap-3 rounded-3xl px-5 py-4">
                           <span className="text-2xl">{g.icon}</span>
@@ -512,12 +512,12 @@ export default function SettingsPage() {
                 )}
                 <PasswordField
                   id="settings-new-password"
-                  label={lang === "bn" ? "নতুন Password (কমপক্ষে ৬ অক্ষর)" : "New password (at least 6 characters)"}
+                  label={lang === "bn" ? "নতুন Password (কমপক্ষে ৮ অক্ষর)" : "New password (at least 8 characters)"}
                   value={newPassword}
                   onChange={setNewPassword}
                   autoComplete="new-password"
                 />
-                <button type="submit" disabled={busy === "password" || newPassword.length < 6} className="grad-btn h-12 w-full rounded-full font-display text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="submit" disabled={busy === "password" || newPassword.length < 8} className="grad-btn h-12 w-full rounded-full font-display text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50">
                   {busy === "password" ? "..." : user.hasPassword ? (lang === "bn" ? "Password বদলান" : "Change password") : (lang === "bn" ? "Password বসান" : "Set password")}
                 </button>
               </form>

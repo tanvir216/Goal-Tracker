@@ -92,9 +92,9 @@ export async function GET(req, { params }) {
     await connectDB();
     const shareTokenHash = crypto.createHash("sha256").update(token).digest("hex");
     const user = await User.findOne({ shareTokenHash, shareEnabled: true, disabled: { $ne: true } })
-      .select("name preferences shareEnabled")
+      .select("name preferences shareEnabled shareExpiresAt")
       .lean();
-    if (!user) return jsonError("This share link is not available.", 404);
+    if (!user || (user.shareExpiresAt && new Date(user.shareExpiresAt) < new Date())) return jsonError("This share link is not available.", 404);
     const timezone = publicPreferences(user).timezone;
     const today = dateInTimezone(timezone);
     const restDays = publicPreferences(user).restDays || [];

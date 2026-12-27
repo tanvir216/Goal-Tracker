@@ -5,6 +5,7 @@ import {
   mergeDays, mergeMilestones, mergeTopics, mergeIelts,
   sanitizeDays, sanitizeMilestones, sanitizeTopics, sanitizeIelts,
 } from "@/lib/merge";
+import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 const MAX_GOALS = 50;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -65,6 +66,8 @@ export async function POST(req) {
     const user = await getCurrentUser();
     if (!user) return jsonError("Please log in first.", 401);
     const body = await req.json().catch(() => null);
+    const limited = await checkRateLimit(req, "backup-restore", String(user?._id || me?._id || ""), 10, 3600);
+    if (!limited.ok) return rateLimitResponse(limited.retryAfter);
     const incoming = Array.isArray(body?.goals) ? body.goals : null;
     if (!incoming) return jsonError("Backup file is not valid.");
     if (incoming.length > MAX_GOALS) return jsonError(`Backup file has too many goals (max ${MAX_GOALS}).`);

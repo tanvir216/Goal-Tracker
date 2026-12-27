@@ -48,8 +48,8 @@ export default function ForgotPasswordPage() {
       setError(bn ? "Email-এ পাঠানো ৬ ডিজিটের Code-টা পুরোটা বসান।" : "Enter the full 6-digit code from your email.");
       return;
     }
-    if (newPassword.length < 6) {
-      setError(bn ? "নতুন Password কমপক্ষে ৬ অক্ষরের হতে হবে।" : "New password must be at least 6 characters.");
+    if (newPassword.length < 8) {
+      setError(bn ? "নতুন Password কমপক্ষে ৮ অক্ষরের হতে হবে।" : "New password must be at least 8 characters.");
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -153,7 +153,7 @@ export default function ForgotPasswordPage() {
                       />
                     </div>
                     <div className="w-full">
-                      <label htmlFor="forgot-new-password" className="field-label">{bn ? "নতুন Password (কমপক্ষে ৬ অক্ষর)" : "New password (at least 6 characters)"}</label>
+                      <label htmlFor="forgot-new-password" className="field-label">{bn ? "নতুন Password (কমপক্ষে ৮ অক্ষর)" : "New password (at least 8 characters)"}</label>
                       <div className="relative w-full">
                         <input id="forgot-new-password" type={showPassword ? "text" : "password"} autoComplete="new-password" required value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="field pr-12" />
                         <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-sm font-bold text-ink-900/55 transition hover:bg-volt-400/25 hover:text-ink-900">
