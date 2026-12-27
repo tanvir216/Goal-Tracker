@@ -1,6 +1,7 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useLang } from "./Providers";
 import { t } from "@/lib/i18n";
 import InstallButton from "./InstallButton";
@@ -27,76 +28,190 @@ export function clearBrowserData() {
   } catch {}
 }
 
+function MenuIcon({ d }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+      {d.map((path) => (
+        <path key={path} d={path} />
+      ))}
+    </svg>
+  );
+}
+
+const ICONS = {
+  dashboard: ["M4 4h7v7H4z", "M13 4h7v4h-7z", "M13 10h7v10h-7z", "M4 13h7v7H4z"],
+  settings: ["M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"],
+  admin: ["M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z", "M9.5 12l2 2 3.5-4"],
+  logout: ["M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", "M16 17l5-5-5-5", "M21 12H9"],
+};
+
 export default function TopBar({ user }) {
   const { lang, setLang, theme, setTheme } = useLang();
   const router = useRouter();
+  const pathname = usePathname();
   const bn = lang === "bn";
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+  const buttonRef = useRef(null);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onPointerDown(event) {
+      if (menuRef.current && !menuRef.current.contains(event.target)) setMenuOpen(false);
+    }
+    function onKey(event) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        buttonRef.current?.focus();
+      }
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("touchstart", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("touchstart", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
   async function logout() {
+    setMenuOpen(false);
     clearBrowserData();
     try { await fetch("/api/auth/logout", { method: "POST" }); } catch {}
     router.push("/login");
     router.refresh();
   }
+
+  const initial = (user?.name || user?.email || "?").trim().charAt(0).toUpperCase() || "?";
+  const isAdmin = user?.role === "admin";
+  const menuItems = user
+    ? [
+        { href: "/dashboard", label: t(lang, "dashboard"), icon: ICONS.dashboard },
+        { href: "/settings", label: t(lang, "settings"), icon: ICONS.settings },
+        ...(isAdmin ? [{ href: "/admin", label: t(lang, "admin"), icon: ICONS.admin }] : []),
+      ]
+    : [];
+
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-ink-950/95 shadow-[0_14px_36px_-24px_rgba(5,15,10,0.9)] backdrop-blur">
-      <div className="mx-auto flex min-h-16 w-full max-w-7xl flex-wrap items-center gap-2 px-4 py-2 sm:gap-3 sm:px-6">
-        <Link href="/" aria-label="Goal Tracker home" className="group flex items-center gap-3 rounded-2xl outline-none transition focus-visible:ring-2 focus-visible:ring-volt-400">
+      <div className="mx-auto flex min-h-16 w-full max-w-7xl flex-nowrap items-center gap-2 px-3 py-2 sm:gap-3 sm:px-6">
+        <Link href="/" aria-label="Goal Tracker home" className="group flex shrink-0 items-center gap-3 rounded-2xl outline-none transition focus-visible:ring-2 focus-visible:ring-volt-400">
           <SummitMark />
-          <span className="leading-none">
-            <span className="display block text-lg text-white transition group-hover:text-volt-300">
+          <span className="hidden leading-none min-[420px]:block">
+            <span className="display block text-base text-white transition group-hover:text-volt-300 sm:text-lg">
               Goal <span className="text-volt-400">Tracker</span>
             </span>
-            <span className="mt-1 block text-[10px] font-extrabold uppercase tracking-[0.28em] text-cream-100/50">
-              {lang === "bn" ? "প্রতিদিন এক ধাপ" : "Every day · One step"}
+            <span className="mt-1 hidden text-[10px] font-extrabold uppercase tracking-[0.28em] text-cream-100/50 sm:block">
+              {bn ? "প্রতিদিন এক ধাপ" : "Every day · One step"}
             </span>
           </span>
         </Link>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex flex-nowrap items-center gap-1.5 sm:gap-2">
           <InstallButton />
           <button
             type="button"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             aria-label={theme === "dark" ? (bn ? "Light mode চালু করুন" : "Switch to light mode") : (bn ? "Dark mode চালু করুন" : "Switch to dark mode")}
-            title={theme === "dark" ? (bn ? "Light mode" : "Light mode") : (bn ? "Dark mode" : "Dark mode")}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/25 text-base text-white transition hover:border-volt-400 hover:text-volt-300"
+            title={theme === "dark" ? "Light mode" : "Dark mode"}
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/25 text-base text-white transition hover:border-volt-400 hover:text-volt-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt-400"
           >
             <span aria-hidden="true">{theme === "dark" ? "☀" : "🌙"}</span>
           </button>
-          <div className="flex overflow-hidden rounded-full border border-white/20 p-0.5 text-sm font-bold">
-            <button onClick={() => setLang("bn")} className={`rounded-full px-3.5 py-1.5 transition ${lang === "bn" ? "bg-volt-400 text-ink-900" : "text-cream-100/80 hover:text-white"}`}>
+          <div className="flex shrink-0 overflow-hidden rounded-full border border-white/20 p-0.5 text-sm font-bold">
+            <button onClick={() => setLang("bn")} aria-pressed={lang === "bn"} className={`rounded-full px-2.5 py-1.5 transition sm:px-3.5 ${lang === "bn" ? "bg-volt-400 text-ink-900" : "text-cream-100/80 hover:text-white"}`}>
               বাংলা
             </button>
-            <button onClick={() => setLang("en")} className={`rounded-full px-3.5 py-1.5 transition ${lang === "en" ? "bg-volt-400 text-ink-900" : "text-cream-100/80 hover:text-white"}`}>
+            <button onClick={() => setLang("en")} aria-pressed={lang === "en"} className={`rounded-full px-2.5 py-1.5 transition sm:px-3.5 ${lang === "en" ? "bg-volt-400 text-ink-900" : "text-cream-100/80 hover:text-white"}`}>
               English
             </button>
           </div>
           {user ? (
-            <>
-              <span className="hidden max-w-56 items-center gap-2 truncate rounded-full border border-volt-400/40 bg-volt-400/10 px-3 py-1.5 text-xs font-bold text-volt-300 sm:inline-flex">
-                <span className="pulse-dot h-2 w-2 shrink-0 rounded-full bg-volt-400" />
-                <span className="truncate">{user.name} · {user.role}</span>
-              </span>
-              <Link href="/dashboard" className="rounded-full bg-volt-400 px-4 py-2 text-sm font-extrabold uppercase tracking-wide text-ink-900 shadow-glow transition hover:-translate-y-0.5 hover:bg-volt-300">
-                {lang === "bn" ? "Dashboard" : "Dashboard"}
-              </Link>
-              <Link href="/settings" className="rounded-full border border-white/25 px-4 py-2 text-sm font-bold text-white transition hover:border-volt-400 hover:text-volt-300">
-                ⚙️ Settings
-              </Link>
-              {user.role === "admin" && (
-                <Link href="/admin" className="rounded-full border border-white/25 px-4 py-2 text-sm font-bold text-white transition hover:border-ember-400 hover:text-ember-400">
-                  {t(lang, "admin")}
-                </Link>
-              )}
-              <button onClick={logout} className="rounded-full border border-white/25 px-4 py-2 text-sm font-bold text-white transition hover:border-ember-400 hover:text-ember-400">
-                {t(lang, "logout")}
+            <div ref={menuRef} className="relative shrink-0">
+              <button
+                ref={buttonRef}
+                type="button"
+                onClick={() => setMenuOpen((value) => !value)}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                aria-label={bn ? `${user.name} — মেনু খুলুন` : `${user.name} — open menu`}
+                className={`flex items-center gap-2 rounded-full border py-1 pl-1 pr-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt-400 sm:pr-3 ${menuOpen ? "border-volt-400 bg-volt-400/15" : "border-white/25 hover:border-volt-400/70 hover:bg-white/5"}`}
+              >
+                <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-full bg-volt-400 text-sm font-black text-ink-900" aria-hidden="true">
+                  {initial}
+                  <span className="pulse-dot absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-ink-950 bg-volt-400" />
+                </span>
+                <span className="hidden max-w-36 truncate text-sm font-bold text-white md:block">{user.name}</span>
+                <span className={`hidden rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide lg:block ${isAdmin ? "bg-ember-500 text-white" : "border border-white/30 text-cream-100/80"}`}>
+                  {user.role}
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`shrink-0 text-cream-100/80 transition duration-200 ${menuOpen ? "rotate-180" : ""}`}>
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
               </button>
-            </>
+              {menuOpen && (
+                <div
+                  role="menu"
+                  aria-label={bn ? "আপনার মেনু" : "Your menu"}
+                  style={{ animationDuration: "0.18s" }} className="animate-fade-up absolute right-0 top-full z-50 mt-3 w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-3xl border border-ink-900/10 bg-cream-50 shadow-[0_28px_60px_-24px_rgba(7,19,13,0.70)]"
+                >
+                  <div className="flex items-center gap-3 border-b border-ink-900/10 bg-ink-900/5 px-5 py-4">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-volt-400 text-lg font-black text-ink-900" aria-hidden="true">
+                      {initial}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-2">
+                        <span className="truncate font-display text-base font-extrabold text-ink-900">{user.name}</span>
+                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${isAdmin ? "bg-ember-500 text-white" : "bg-ink-900/10 text-ink-900/70"}`}>
+                          {user.role}
+                        </span>
+                      </span>
+                      {user.email && <span className="mt-0.5 block truncate text-xs font-semibold text-ink-900/60">{user.email}</span>}
+                    </span>
+                  </div>
+                  <nav className="grid gap-1 p-2">
+                    {menuItems.map((item) => {
+                      const active = pathname === item.href || pathname?.startsWith(`${item.href}/`);
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          role="menuitem"
+                          aria-current={active ? "page" : undefined}
+                          onClick={() => setMenuOpen(false)}
+                          className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt-500 ${active ? "bg-volt-400 text-ink-900" : "text-ink-900/80 hover:bg-ink-900/5 hover:text-ink-900"}`}
+                        >
+                          <MenuIcon d={item.icon} />
+                          <span className="truncate">{item.label}</span>
+                          {active && <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-ink-900" aria-hidden="true" />}
+                        </Link>
+                      );
+                    })}
+                  </nav>
+                  <div className="border-t border-ink-900/10 p-2">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={logout}
+                      className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-sm font-bold text-ember-500 transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-400"
+                    >
+                      <MenuIcon d={ICONS.logout} />
+                      {t(lang, "logout")}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           ) : (
             <>
-              <Link href="/login" className="rounded-full border border-white/25 px-4 py-2 text-sm font-bold text-white transition hover:border-volt-400 hover:text-volt-300">
+              <Link href="/login" className="shrink-0 rounded-full border border-white/25 px-3.5 py-2 text-sm font-bold text-white transition hover:border-volt-400 hover:text-volt-300 sm:px-4">
                 {t(lang, "login")}
               </Link>
-              <Link href="/signup" className="grad-btn rounded-full px-4 py-2 text-sm font-extrabold uppercase tracking-wide">
+              <Link href="/signup" className="grad-btn hidden shrink-0 rounded-full px-4 py-2 text-sm font-extrabold uppercase tracking-wide min-[420px]:block">
                 {t(lang, "signup")}
               </Link>
             </>
