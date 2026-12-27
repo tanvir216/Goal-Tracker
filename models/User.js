@@ -18,6 +18,7 @@ const UserSchema = new mongoose.Schema({
   role: { type: String, enum: ["user", "admin"], default: "user" },
   disabled: { type: Boolean, default: false },
   emailVerified: { type: Boolean, default: undefined },
+  emailCodeVerifiedAt: { type: Date, default: null },
   tokenVersion: { type: Number, default: 0 },
   otpHash: { type: String, default: "" },
   otpExpiresAt: { type: Date, default: null },

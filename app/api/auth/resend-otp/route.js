@@ -2,7 +2,7 @@ import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import { jsonError, serverError } from "@/lib/auth";
 import { isMailConfigured } from "@/lib/mailer";
-import { issueOtp, isEmailVerified } from "@/lib/otp";
+import { issueOtp, hasCompletedEmailCode } from "@/lib/otp";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function POST(req) {
@@ -17,11 +17,11 @@ export async function POST(req) {
     if (!isMailConfigured()) return jsonError("Email sending is not set up yet.", 503);
     await connectDB();
     const user = await User.findOne({ email });
-    if (!user || isEmailVerified(user) || user.disabled) {
+    if (!user || hasCompletedEmailCode(user) || user.disabled) {
       return Response.json({ ok: true, resendWait: 60 });
     }
     const result = await issueOtp(user);
-    if (!result.sent && result.wait > 0 && result.wait < 60) {
+    if (!result.sent && result.wait > 0) {
       return Response.json({ ok: true, resendWait: result.wait });
     }
     if (!result.sent) return jsonError("Could not send the code. Please try again in a minute.", 502);

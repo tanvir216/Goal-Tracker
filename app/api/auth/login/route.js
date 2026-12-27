@@ -2,7 +2,8 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import { setAuthCookie, publicUser, roleForEmail, jsonError, serverError, touchActivity } from "@/lib/auth";
-import { issueOtp, verificationRequired } from "@/lib/otp";
+import { issueOtp, verificationRequired, hasCompletedEmailCode } from "@/lib/otp";
+import { isMailConfigured } from "@/lib/mailer";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function POST(req) {
@@ -27,7 +28,7 @@ export async function POST(req) {
         needsVerification: true, email: user.email, mailSent: result.sent, resendWait: result.wait,
       }, { status: 403 });
     }
-    user.role = roleForEmail(user.email, user.role, user.emailVerified);
+    user.role = roleForEmail(user.email, user.role, isMailConfigured() && user.googleId && !hasCompletedEmailCode(user) ? false : user.emailVerified);
     await touchActivity(user, true);
     await setAuthCookie(user);
     return Response.json({ user: publicUser(user) });

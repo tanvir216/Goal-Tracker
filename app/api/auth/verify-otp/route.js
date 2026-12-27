@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import { setAuthCookie, publicUser, roleForEmail, jsonError, serverError, touchActivity } from "@/lib/auth";
-import { checkOtp, isEmailVerified } from "@/lib/otp";
+import { checkOtp, hasCompletedEmailCode } from "@/lib/otp";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function POST(req) {
@@ -18,7 +18,7 @@ export async function POST(req) {
     const user = await User.findOne({ email });
     if (!user) return jsonError("Account not found. Please sign up again.", 404);
     if (user.disabled) return jsonError("Your account has been disabled by the admin. Please contact the admin.", 403);
-    if (isEmailVerified(user)) {
+    if (hasCompletedEmailCode(user)) {
       return jsonError("This email is already verified. Please log in.", 400);
     }
     const result = await checkOtp(user, body.code);

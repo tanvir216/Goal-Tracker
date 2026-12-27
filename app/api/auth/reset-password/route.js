@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import { clearAuthCookie, roleForEmail, jsonError, serverError } from "@/lib/auth";
-import { checkResetCode, clearOtpFields, clearResetFields } from "@/lib/otp";
+import { checkResetCode, clearOtpFields, clearResetFields, markEmailCodeVerified } from "@/lib/otp";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function POST(req) {
@@ -22,7 +22,7 @@ export async function POST(req) {
     const result = await checkResetCode(user, body.code);
     if (!result.ok) return jsonError(result.error, 400);
     user.passwordHash = await bcrypt.hash(newPassword, 10);
-    user.emailVerified = true;
+    markEmailCodeVerified(user);
     user.tokenVersion = (user.tokenVersion || 0) + 1;
     user.role = roleForEmail(user.email, user.role, true);
     clearResetFields(user);

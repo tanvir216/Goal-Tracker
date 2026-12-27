@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLang } from "./Providers";
 import { bnDigits } from "@/lib/stats";
 
-export default function OtpForm({ email, initialWait = 60, mailSent = true, onVerified, onBack }) {
+export default function OtpForm({ email, initialWait = 60, mailSent = true, onVerified, onBack, backLabel }) {
   const { lang } = useLang();
   const bn = lang === "bn";
   const [digits, setDigits] = useState(["", "", "", "", "", ""]);
@@ -147,7 +147,7 @@ export default function OtpForm({ email, initialWait = 60, mailSent = true, onVe
       </form>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm font-bold">
         <button type="button" onClick={onBack} className="text-ink-900/60 underline decoration-volt-500 decoration-4 underline-offset-4 transition hover:text-ember-500">
-          {bn ? "← অন্য Email ব্যবহার করুন" : "← Use another email"}
+          {backLabel || (bn ? "← অন্য Email ব্যবহার করুন" : "← Use another email")}
         </button>
         <button
           type="button"

@@ -106,6 +106,7 @@ export default function AuthForm({ mode }) {
                 email={otp.email}
                 initialWait={otp.wait}
                 mailSent={otp.mailSent}
+                backLabel={otp.source === "google" ? (lang === "bn" ? "← ফিরে যান" : "← Back") : undefined}
                 onBack={() => { setOtp(null); setError(""); }}
                 onVerified={() => { router.push("/dashboard"); router.refresh(); }}
               />
@@ -121,7 +122,12 @@ export default function AuthForm({ mode }) {
                   : (lang === "bn" ? "Login করে আপনার Goal আর Dashboard দেখুন।" : "Log in to see your goals and dashboard.")}
             </p>
             <div className="mt-7">
-              <GoogleButton />
+              <GoogleButton onNeedsVerification={(info) => { setError(""); setOtp({ ...info, source: "google" }); }} />
+              <p className="mt-3 text-center text-xs font-bold leading-relaxed text-ink-900/55">
+                {lang === "bn"
+                  ? "Google দিয়ে প্রথমবার ঢুকলে আপনার Gmail-এ ৬ ডিজিটের Code যাবে। একবার যাচাই হলেই পরের বার সরাসরি ঢুকতে পারবেন।"
+                  : "First time with Google, we email a 6-digit code to your Gmail. After that, you go straight in."}
+              </p>
             </div>
             <div className="my-5 flex items-center gap-3 text-xs font-black uppercase tracking-widest text-ink-900/45">
               <span className="h-px flex-1 bg-ink-900/15" />

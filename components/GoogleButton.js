@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLang } from "./Providers";
 
-export default function GoogleButton() {
+export default function GoogleButton({ onNeedsVerification }) {
   const ref = useRef(null);
   const router = useRouter();
   const { lang } = useLang();
@@ -24,7 +24,24 @@ export default function GoogleButton() {
             body: JSON.stringify({ credential: res.credential }),
           });
           const data = await r.json().catch(() => ({}));
-          if (!r.ok) { setMsg(data.error || "Google sign-in failed."); return; }
+          if (data.needsVerification) {
+            if (onNeedsVerification) {
+              onNeedsVerification({
+                email: data.email || "",
+                wait: data.resendWait ?? 60,
+                mailSent: data.mailSent !== false,
+              });
+            } else {
+              setMsg(lang === "bn"
+                ? "আপনার Gmail-এ ৬ ডিজিটের Code পাঠানো হয়েছে। Code বসিয়ে যাচাই করুন।"
+                : "We sent a 6-digit code to your Gmail. Enter it to verify.");
+            }
+            return;
+          }
+          if (!r.ok) {
+            setMsg(data.error || (lang === "bn" ? "Google দিয়ে Login করা যায়নি। আবার চেষ্টা করুন।" : "Google sign-in failed. Please try again."));
+            return;
+          }
           router.push("/dashboard"); router.refresh();
         },
       });
@@ -35,7 +52,7 @@ export default function GoogleButton() {
     };
     document.body.appendChild(script);
     return () => { script.remove(); };
-  }, [clientId, router]);
+  }, [clientId, router, lang, onNeedsVerification]);
 
   if (!clientId || clientId.includes("your-google")) {
     return (
