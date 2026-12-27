@@ -33,6 +33,9 @@ export default function Footer() {
                 {link.label}
               </Link>
             ))}
+            <a href="https://all-in-one-eight-pied.vercel.app/" target="_blank" rel="noopener noreferrer" className="rounded-lg py-1 outline-none transition hover:text-volt-300 focus-visible:ring-2 focus-visible:ring-volt-400">
+              VersityReport <span aria-hidden="true">↗</span>
+            </a>
           </nav>
         </div>
         <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/10 pt-4 text-xs font-medium text-cream-100/45">

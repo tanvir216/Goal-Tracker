@@ -92,7 +92,7 @@ export default function ForgotPasswordPage() {
                 {[[bnDigits("01", lang), bn ? "Email-এ Code" : "Code by email"], [bnDigits("02", lang), bn ? "নতুন Password" : "New password"]].map(([num, label]) => (
                   <div key={num} className="rounded-3xl border border-white/15 bg-white/5 p-4 text-center backdrop-blur">
                     <p className="display text-2xl text-volt-400">{num}</p>
-                    <p className="mt-1 text-[11px] font-extrabold uppercase tracking-widest text-cream-100/70">{label}</p>
+                    <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-cream-100/70">{label}</p>
                   </div>
                 ))}
               </div>
@@ -107,7 +107,7 @@ export default function ForgotPasswordPage() {
                 <p className="mt-3 text-sm font-semibold leading-relaxed text-ink-900/65">
                   {bn ? "এখন নতুন Password দিয়ে Login করুন।" : "Now log in with your new password."}
                 </p>
-                <Link href="/login" className="grad-btn mt-7 block w-full rounded-full py-3.5 text-center text-base font-extrabold uppercase tracking-wide">
+                <Link href="/login" className="grad-btn mt-7 block w-full rounded-full py-3.5 text-center text-base font-bold tracking-wide">
                   {bn ? "Login করুন" : "Log in"} →
                 </Link>
               </div>
@@ -131,7 +131,7 @@ export default function ForgotPasswordPage() {
                       <label htmlFor="forgot-email" className="field-label">Email</label>
                       <input id="forgot-email" type="email" autoComplete="email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="field" />
                     </div>
-                    <button type="submit" disabled={busy} className="grad-btn w-full rounded-full py-3.5 text-base font-extrabold uppercase tracking-wide disabled:cursor-not-allowed">
+                    <button type="submit" disabled={busy} className="grad-btn w-full rounded-full py-3.5 text-base font-bold tracking-wide disabled:cursor-not-allowed">
                       {busy ? "..." : `${bn ? "Code পাঠান" : "Send code"} →`}
                     </button>
                   </form>
@@ -149,14 +149,14 @@ export default function ForgotPasswordPage() {
                         placeholder={bnDigits("123456", lang)}
                         value={code}
                         onChange={(e) => setCode(e.target.value.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/\D/g, "").slice(0, 6))}
-                        className="field text-center text-xl font-black tracking-[0.4em]"
+                        className="field text-center text-xl font-bold tracking-[0.14em]"
                       />
                     </div>
                     <div className="w-full">
                       <label htmlFor="forgot-new-password" className="field-label">{bn ? "নতুন Password (কমপক্ষে ৬ অক্ষর)" : "New password (at least 6 characters)"}</label>
                       <div className="relative w-full">
                         <input id="forgot-new-password" type={showPassword ? "text" : "password"} autoComplete="new-password" required value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="field pr-12" />
-                        <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-sm font-black text-ink-900/55 transition hover:bg-volt-400/25 hover:text-ink-900">
+                        <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-sm font-bold text-ink-900/55 transition hover:bg-volt-400/25 hover:text-ink-900">
                           {showPassword ? "🙈" : "👁"}
                         </button>
                       </div>
@@ -165,7 +165,7 @@ export default function ForgotPasswordPage() {
                       <label htmlFor="forgot-confirm-password" className="field-label">{bn ? "নতুন Password আবার লিখুন" : "Repeat new password"}</label>
                       <input id="forgot-confirm-password" type={showPassword ? "text" : "password"} autoComplete="new-password" required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="field" />
                     </div>
-                    <button type="submit" disabled={busy} className="grad-btn w-full rounded-full py-3.5 text-base font-extrabold uppercase tracking-wide disabled:cursor-not-allowed">
+                    <button type="submit" disabled={busy} className="grad-btn w-full rounded-full py-3.5 text-base font-bold tracking-wide disabled:cursor-not-allowed">
                       {busy ? "..." : `${bn ? "Password বদলান" : "Reset password"} →`}
                     </button>
                     <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-bold">
@@ -180,7 +180,7 @@ export default function ForgotPasswordPage() {
                 )}
                 <p className="mt-6 text-center text-sm text-ink-900/65">
                   {bn ? "Password মনে পড়েছে?" : "Remembered it?"}{" "}
-                  <Link className="font-black text-ink-900 underline decoration-volt-500 decoration-4 underline-offset-4 hover:text-ember-500" href="/login">
+                  <Link className="font-bold text-ink-900 underline decoration-volt-500 decoration-4 underline-offset-4 hover:text-ember-500" href="/login">
                     {bn ? "Login করুন" : "Log in"}
                   </Link>
                 </p>

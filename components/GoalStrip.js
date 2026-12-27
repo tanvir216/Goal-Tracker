@@ -25,16 +25,16 @@ export default function GoalStrip({ lang, user }) {
             <div className="relative flex h-full flex-col p-4">
               <div className="flex items-start justify-between gap-2">
                 <span className="sticker bg-volt-400 text-ink-900">{tpl.icon} {tpl.key}</span>
-                <span className="rounded-full bg-cream-50/95 px-2.5 py-1 text-[11px] font-black text-ink-900">★ {bnDigits(blocks.length, lang)} {bn ? "কাজ/দিন" : "blocks/day"}</span>
+                <span className="rounded-full bg-cream-50/95 px-2.5 py-1 text-[11px] font-bold text-ink-900">★ {bnDigits(blocks.length, lang)} {bn ? "কাজ/দিন" : "blocks/day"}</span>
               </div>
               <div className="mt-auto flex items-end justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-volt-300">{bn ? "Day by Day" : "Day by day"}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-volt-300">{bn ? "Day by Day" : "Day by day"}</p>
                   <h3 className="display mt-0.5 line-clamp-2 text-lg leading-tight text-white">{bn ? tpl.titleBn : tpl.titleEn}</h3>
                 </div>
                 <p className="shrink-0 rounded-2xl bg-ember-500 px-2.5 py-1.5 text-center leading-none text-white shadow-lg">
-                  <span className="block text-sm font-black">{bn ? `${bnDigits(hours, lang)} ঘণ্টা` : `${hours} hours`}</span>
-                  <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-widest">{bn ? "প্রতিদিন" : "per day"}</span>
+                  <span className="block text-sm font-bold">{bn ? `${bnDigits(hours, lang)} ঘণ্টা` : `${hours} hours`}</span>
+                  <span className="mt-0.5 block text-[9px] font-bold tracking-widest">{bn ? "প্রতিদিন" : "per day"}</span>
                 </p>
               </div>
             </div>
@@ -48,7 +48,7 @@ export default function GoalStrip({ lang, user }) {
             </div>
             <Link href={href} data-testid="goal-start" className="btn-dark mt-auto w-full px-5 py-2.5 text-sm">
               <span>{bn ? "শুরু করুন" : "Start climbing"}</span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-volt-400 font-black text-ink-900 transition group-hover:translate-x-1">→</span>
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-volt-400 font-bold text-ink-900 transition group-hover:translate-x-1">→</span>
             </Link>
           </div>
         </>

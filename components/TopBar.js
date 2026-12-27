@@ -107,7 +107,7 @@ export default function TopBar({ user: userProp }) {
             <span className="display block text-base text-white transition group-hover:text-volt-300 sm:text-lg">
               Goal <span className="text-volt-400">Tracker</span>
             </span>
-            <span className="mt-1 hidden text-[10px] font-extrabold uppercase tracking-[0.28em] text-cream-100/50 lg:block">
+            <span className="mt-1 hidden text-[10px] font-bold uppercase tracking-[0.14em] text-cream-100/50 lg:block">
               {bn ? "প্রতিদিন এক ধাপ" : "Every day · One step"}
             </span>
           </span>
@@ -147,7 +147,7 @@ export default function TopBar({ user: userProp }) {
                   <span className="pulse-dot absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-ink-950 bg-volt-400" aria-hidden="true" />
                 </span>
                 <span className="hidden max-w-36 truncate text-sm font-bold text-white md:block">{user.name}</span>
-                <span className={`hidden rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide lg:block ${isAdmin ? "bg-ember-500 text-white" : "border border-white/30 text-cream-100/80"}`}>
+                <span className={`hidden rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide lg:block ${isAdmin ? "bg-ember-500 text-white" : "border border-white/30 text-cream-100/80"}`}>
                   {user.role}
                 </span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`shrink-0 text-cream-100/80 transition duration-200 ${menuOpen ? "rotate-180" : ""}`}>
@@ -164,8 +164,8 @@ export default function TopBar({ user: userProp }) {
                     <Avatar user={user} size={44} textClass="text-lg" />
                     <span className="min-w-0">
                       <span className="flex items-center gap-2">
-                        <span className="truncate font-display text-base font-extrabold text-ink-900">{user.name}</span>
-                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${isAdmin ? "bg-ember-500 text-white" : "bg-ink-900/10 text-ink-900/70"}`}>
+                        <span className="truncate font-display text-base font-bold text-ink-900">{user.name}</span>
+                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${isAdmin ? "bg-ember-500 text-white" : "bg-ink-900/10 text-ink-900/70"}`}>
                           {user.role}
                         </span>
                       </span>
@@ -210,7 +210,7 @@ export default function TopBar({ user: userProp }) {
               <Link href="/login" className="shrink-0 rounded-full border border-white/25 px-3.5 py-2 text-sm font-bold text-white transition hover:border-volt-400 hover:text-volt-300 sm:px-4">
                 {t(lang, "login")}
               </Link>
-              <Link href="/signup" className="grad-btn hidden shrink-0 rounded-full px-4 py-2 text-sm font-extrabold uppercase tracking-wide min-[420px]:block">
+              <Link href="/signup" className="grad-btn hidden shrink-0 rounded-full px-4 py-2 text-sm font-bold tracking-wide min-[420px]:block">
                 {t(lang, "signup")}
               </Link>
             </>

@@ -19,17 +19,17 @@ function PreviewCard({ lang }) {
         <div className="relative flex h-full flex-col p-4">
           <div className="flex items-start justify-between gap-3">
             <span className="sticker bg-volt-400 text-ink-900">🎓 IELTS Band {bnDigits("8.0", lang)}</span>
-            <span className="rounded-full bg-cream-50/95 px-3 py-1 text-xs font-black text-ink-900">★ {bnDigits("72%", lang)} {t(lang, "todayTotal")}</span>
+            <span className="rounded-full bg-cream-50/95 px-3 py-1 text-xs font-bold text-ink-900">★ {bnDigits("72%", lang)} {t(lang, "todayTotal")}</span>
           </div>
           <div className="mt-auto flex items-end justify-between gap-3">
             <div>
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.25em] text-volt-300">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-volt-300">
                 {lang === "bn" ? "আজকের অভিযান · Live" : "Today's expedition · Live"}
               </p>
               <p className="display mt-1 text-xl text-white">🔥 {bnDigits(12, lang)} {t(lang, "streak")}</p>
             </div>
             <p className="shrink-0 rounded-2xl bg-ember-500 px-3 py-2 text-center leading-none text-white shadow-lg">
-              <span className="block text-base font-black">{lang === "bn" ? `${bnDigits("18.5", lang)} ঘণ্টা` : "18.5 hours"}</span>
+              <span className="block text-base font-bold">{lang === "bn" ? `${bnDigits("18.5", lang)} ঘণ্টা` : "18.5 hours"}</span>
               <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-widest">{t(lang, "thisWeek")}</span>
             </p>
           </div>
@@ -53,7 +53,7 @@ function PreviewCard({ lang }) {
             <div className="grid gap-1.5 text-[13px]">
               {[["Grammar · 35m", true], ["Listening · 45m", true], ["Writing · 55m", false]].map(([name, done]) => (
                 <p key={name} className="flex items-center gap-2 font-bold text-ink-900/80">
-                  <span className={`grid h-5 w-5 place-items-center rounded-md text-[11px] font-black ${done ? "bg-volt-400 text-ink-900" : "border-2 border-ink-900/20 text-transparent"}`}>✓</span>
+                  <span className={`grid h-5 w-5 place-items-center rounded-md text-[11px] font-bold ${done ? "bg-volt-400 text-ink-900" : "border-2 border-ink-900/20 text-transparent"}`}>✓</span>
                   <span className={done ? "line-through opacity-55" : ""}>{bnDigits(name, lang)}</span>
                 </p>
               ))}
@@ -66,7 +66,7 @@ function PreviewCard({ lang }) {
         </div>
         <div className="mt-4 rounded-3xl bg-ink-900/5 p-3.5">
           <div className="flex items-baseline justify-between gap-2">
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-ink-900/50">📊 {t(lang, "report")}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-900/50">📊 {t(lang, "report")}</p>
             <p className="display text-lg text-ink-900">{bnDigits("18.5", lang)} {t(lang, "hours")}</p>
           </div>
           <div className="mt-2.5 flex h-16 items-end gap-2">
@@ -114,18 +114,18 @@ export default function Home() {
                 : "Fix one goal, tick it off day by day, and see exactly how many hours you worked each week and how far each goal has climbed."}
             </p>
             <div className="animate-fade-up-delay mt-6 max-w-xl rounded-[1.75rem] border border-white/15 bg-cream-50 p-4 shadow-2xl">
-              <p className="px-1 text-xs font-extrabold uppercase tracking-[0.25em] text-ink-900/50">
+              <p className="px-1 text-xs font-bold uppercase tracking-[0.14em] text-ink-900/50">
                 {lang === "bn" ? "Quick Goal Finder" : "Quick goal finder"}
               </p>
               <div className="mt-2.5 flex flex-wrap gap-1.5 px-1">
                 {TEMPLATES.map((tpl) => (
-                  <Link key={tpl.key} href={user ? "/dashboard" : "/signup"} className="rounded-full bg-ink-900/5 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-ink-900/70 transition hover:bg-volt-400 hover:text-ink-900">
+                  <Link key={tpl.key} href={user ? "/dashboard" : "/signup"} className="rounded-full bg-ink-900/5 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-ink-900/70 transition hover:bg-volt-400 hover:text-ink-900">
                     {tpl.icon} {lang === "bn" ? tpl.titleBn : tpl.titleEn}
                   </Link>
                 ))}
               </div>
               <div className="mt-3.5 flex flex-wrap gap-2.5 px-1">
-                <Link href={user ? "/dashboard" : "/signup"} className="grad-btn rounded-full px-6 py-2.5 text-sm font-extrabold uppercase tracking-wide">
+                <Link href={user ? "/dashboard" : "/signup"} className="grad-btn rounded-full px-6 py-2.5 text-sm font-bold tracking-wide">
                   {user ? t(lang, "goals") : t(lang, "signup")} →
                 </Link>
                 {!user && (
@@ -163,7 +163,7 @@ export default function Home() {
       <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-ember-500">{lang === "bn" ? "আজকের Board" : "Today's board"}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember-500">{lang === "bn" ? "আজকের Board" : "Today's board"}</p>
             <h2 className="headline mt-2 text-4xl text-ink-900 sm:text-5xl">
               {lang === "bn" ? "কোন পাহাড় জয় করবেন?" : "Which peak is yours?"}
             </h2>
@@ -177,8 +177,28 @@ export default function Home() {
         </div>
       </section>
 
+
       <section className="mx-auto w-full max-w-7xl px-4 pb-14 sm:px-6">
-        <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-ember-500">{lang === "bn" ? "কেন Goal Tracker" : "Why Goal Tracker"}</p>
+        <div className="pitch-art rounded-[2rem] px-6 py-8 text-white sm:px-10">
+          <div className="relative flex flex-wrap items-center justify-between gap-6">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember-400">VersityReport · {lang === "bn" ? "ফ্রি, Sign-up লাগবে না" : "Free, no sign-up"}</p>
+              <h2 className="headline mt-2 text-2xl sm:text-3xl">
+                {lang === "bn" ? "কভার পেজ, CV বা CGPA হিসাব দরকার?" : "Need a cover page, CV or CGPA calculation?"}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-cream-100/75">
+                {lang === "bn" ? "VersityReport-এ ফ্রি বানান — Cover Page, CV, CGPA আর PDF Tools, এক জায়গায়।" : "Make it free on VersityReport — cover pages, CVs, CGPA and PDF tools in one place."}
+              </p>
+            </div>
+            <a href="https://all-in-one-eight-pied.vercel.app/" target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-volt-400 px-7 py-3.5 text-base font-bold text-white shadow-glow transition hover:-translate-y-0.5">
+              {lang === "bn" ? "VersityReport খুলুন" : "Open VersityReport"} <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-7xl px-4 pb-14 sm:px-6">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember-500">{lang === "bn" ? "কেন Goal Tracker" : "Why Goal Tracker"}</p>
         <h2 className="headline mt-2 text-4xl text-ink-900 sm:text-5xl">{lang === "bn" ? "Match Board-এর মতো সাজানো" : "Built like a match board"}</h2>
         <div className="mt-6">
           <FeatureStrip lang={lang} />
@@ -203,7 +223,7 @@ export default function Home() {
               {lang === "bn" ? <>খালি দিন? <span className="volt">Board ভরুন।</span></> : <>Empty days? <span className="volt">Fill the board.</span></>}
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-cream-100/75 md:text-base">{t(lang, "guestNote")}</p>
-            <Link href={user ? "/dashboard" : "/signup"} className="grad-btn mt-8 inline-flex rounded-full px-8 py-3.5 text-base font-extrabold uppercase tracking-wide">
+            <Link href={user ? "/dashboard" : "/signup"} className="grad-btn mt-8 inline-flex rounded-full px-8 py-3.5 text-base font-bold tracking-wide">
               {user ? t(lang, "goals") : t(lang, "signup")} →
             </Link>
           </div>

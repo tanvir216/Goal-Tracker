@@ -87,7 +87,7 @@ export default function ReportPage() {
               <label htmlFor="report-month" className="field-label">{bn ? "মাস বেছে নিন" : "Choose month"}</label>
               <input id="report-month" type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className="field !w-auto" />
             </div>
-            <button type="button" onClick={() => window.print()} className="grad-btn h-12 rounded-full px-6 text-sm font-extrabold uppercase tracking-wide">
+            <button type="button" onClick={() => window.print()} className="grad-btn h-12 rounded-full px-6 text-sm font-bold tracking-wide">
               🖨️ {bn ? "Print / PDF Save" : "Print / save PDF"}
             </button>
           </div>
@@ -102,13 +102,13 @@ export default function ReportPage() {
         </p>
 
         {loading ? (
-          <p className="py-20 text-center font-display text-lg font-black uppercase tracking-widest text-ember-500">{bn ? "লোড হচ্ছে…" : "Loading…"}</p>
+          <p className="py-20 text-center font-display text-lg font-bold tracking-widest text-ember-500">{bn ? "লোড হচ্ছে…" : "Loading…"}</p>
         ) : error ? (
           <section className="panel mx-auto mt-8 max-w-xl rounded-[2rem] p-8 text-center">
             <p className="text-5xl" aria-hidden="true">⚠️</p>
             <h2 className="headline mt-4 text-3xl text-ink-900">{bn ? "Report লোড হয়নি" : "Report did not load"}</h2>
             <p role="alert" className="mt-3 text-sm font-semibold leading-relaxed text-ink-900/65">{error}</p>
-            <button type="button" onClick={load} className="grad-btn mt-6 rounded-full px-7 py-3 text-sm font-extrabold uppercase tracking-wide">
+            <button type="button" onClick={load} className="grad-btn mt-6 rounded-full px-7 py-3 text-sm font-bold tracking-wide">
               {bn ? "আবার চেষ্টা করুন" : "Try again"}
             </button>
           </section>
@@ -124,7 +124,7 @@ export default function ReportPage() {
                   <div key={label} className="rounded-3xl border border-white/15 bg-white/5 p-4 text-center backdrop-blur">
                     <p className="text-xl">{icon}</p>
                     <p className="display mt-1 text-2xl text-white sm:text-3xl">{value}</p>
-                    <p className="text-[10px] font-extrabold uppercase tracking-widest text-cream-100/60">{label}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-cream-100/60">{label}</p>
                   </div>
                 ))}
               </div>
@@ -133,7 +133,7 @@ export default function ReportPage() {
             {!rows.length && (
               <section className="panel mt-5 rounded-[2rem] p-8 text-center">
                 <p className="font-semibold text-ink-900/65">{bn ? "এখনো কোনো Goal নেই, তাই Report-ও খালি।" : "No goals yet, so the report is empty."}</p>
-                <Link href="/dashboard" className="grad-btn no-print mt-5 inline-flex rounded-full px-7 py-3 text-sm font-extrabold uppercase tracking-wide">
+                <Link href="/dashboard" className="grad-btn no-print mt-5 inline-flex rounded-full px-7 py-3 text-sm font-bold tracking-wide">
                   {bn ? "Goal বানান" : "Create a goal"} →
                 </Link>
               </section>
@@ -146,7 +146,7 @@ export default function ReportPage() {
                     <div className="flex flex-wrap items-center gap-3">
                       <span className="text-3xl" aria-hidden="true">{goal.icon || "🎯"}</span>
                       <h2 className="headline min-w-0 break-words text-2xl text-ink-900 sm:text-3xl">{goal.title}</h2>
-                      {goal.archived && <span className="rounded-full bg-ink-900/10 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-ink-900/60">{bn ? "Archive করা" : "Archived"}</span>}
+                      {goal.archived && <span className="rounded-full bg-ink-900/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-ink-900/60">{bn ? "Archive করা" : "Archived"}</span>}
                     </div>
 
                     <div className="mt-5 grid grid-cols-2 gap-2.5 text-center lg:grid-cols-5">
@@ -158,7 +158,7 @@ export default function ReportPage() {
                         [bn ? "সেরা দিন" : "Best day", stats.best.date ? `${bnDigits(fmtDate(stats.best.date, lang), lang)} · ${bnDigits(fmtHours(stats.best.minutes, lang), lang)}` : "—"],
                       ].map(([label, value]) => (
                         <div key={label} className="rounded-2xl bg-ink-900/5 px-2 py-3">
-                          <p className="break-words text-sm font-black text-ink-900 sm:text-base">{value}</p>
+                          <p className="break-words text-sm font-bold text-ink-900 sm:text-base">{value}</p>
                           <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-900/60">{label}</p>
                         </div>
                       ))}
@@ -166,11 +166,11 @@ export default function ReportPage() {
 
                     <div className="mt-5 grid gap-5 lg:grid-cols-3">
                       <div>
-                        <h3 className="font-display text-sm font-black uppercase tracking-widest text-ink-900">🙂 {bn ? "Mood" : "Moods"}</h3>
+                        <h3 className="font-display text-sm font-bold tracking-widest text-ink-900">🙂 {bn ? "Mood" : "Moods"}</h3>
                         {Object.keys(stats.moods).length ? (
                           <div className="mt-2 flex flex-wrap gap-2">
                             {Object.entries(stats.moods).map(([mood, count]) => (
-                              <span key={mood} className="rounded-full bg-volt-400/25 px-3 py-1.5 text-xs font-black text-ink-800">
+                              <span key={mood} className="rounded-full bg-volt-400/25 px-3 py-1.5 text-xs font-bold text-ink-800">
                                 {mood} · {bnDigits(count, lang)}
                               </span>
                             ))}
@@ -180,7 +180,7 @@ export default function ReportPage() {
                         )}
                       </div>
                       <div>
-                        <h3 className="font-display text-sm font-black uppercase tracking-widest text-ink-900">🏁 {bn ? "শেষ করা Milestone" : "Milestones done"}</h3>
+                        <h3 className="font-display text-sm font-bold tracking-widest text-ink-900">🏁 {bn ? "শেষ করা Milestone" : "Milestones done"}</h3>
                         {stats.milestones.length ? (
                           <ul className="mt-2 grid gap-1.5 text-sm font-semibold text-ink-900/80">
                             {stats.milestones.map((m) => (
@@ -192,12 +192,12 @@ export default function ReportPage() {
                         )}
                       </div>
                       <div>
-                        <h3 className="font-display text-sm font-black uppercase tracking-widest text-ink-900">📔 {bn ? "Diary / Note" : "Diary entries"}</h3>
+                        <h3 className="font-display text-sm font-bold tracking-widest text-ink-900">📔 {bn ? "Diary / Note" : "Diary entries"}</h3>
                         {stats.diary.length ? (
                           <ul className="mt-2 grid gap-2.5">
                             {stats.diary.map((entry) => (
                               <li key={entry.date} className="rounded-2xl bg-ink-900/5 px-3.5 py-2.5">
-                                <p className="text-[11px] font-black uppercase tracking-wider text-ember-500">{bnDigits(fmtDate(entry.date, lang), lang)}</p>
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-ember-500">{bnDigits(fmtDate(entry.date, lang), lang)}</p>
                                 <p className="mt-0.5 whitespace-pre-wrap break-words text-sm font-semibold text-ink-900/80">{entry.text}</p>
                               </li>
                             ))}

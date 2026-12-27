@@ -56,7 +56,7 @@ export default function PwaInstall() {
           <div className="flex items-start gap-3">
             <Logo size={56} className="shadow-panel" />
             <div className="min-w-0 flex-1">
-              <p className="font-display text-base font-extrabold text-ink-900">📲 {t(lang, "installApp")}</p>
+              <p className="font-display text-base font-bold text-ink-900">📲 {t(lang, "installApp")}</p>
               <p className="mt-1 text-sm leading-snug text-ink-900/60">
                 {isIos && !canInstall ? t(lang, "iosHint") : t(lang, "installNote")}
               </p>
@@ -75,7 +75,7 @@ export default function PwaInstall() {
               <button
                 type="button"
                 onClick={onInstall}
-                className="grad-btn h-11 flex-1 rounded-full text-sm font-extrabold uppercase tracking-wide"
+                className="grad-btn h-11 flex-1 rounded-full text-sm font-bold tracking-wide"
               >
                 {t(lang, "installBtn")}
               </button>

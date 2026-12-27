@@ -38,7 +38,7 @@ export default function SharePage({ params }) {
       <TopBar />
       <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-8 sm:px-6">
         {loading ? (
-          <p className="py-20 text-center font-display text-lg font-black uppercase tracking-widest text-ember-500">
+          <p className="py-20 text-center font-display text-lg font-bold tracking-widest text-ember-500">
             {bn ? "লোড হচ্ছে…" : "Loading…"}
           </p>
         ) : error ? (
@@ -46,7 +46,7 @@ export default function SharePage({ params }) {
             <p className="text-5xl" aria-hidden="true">🔗</p>
             <h1 className="headline mt-4 text-3xl text-ink-900">{bn ? "Link-টা পাওয়া যায়নি" : "Link not found"}</h1>
             <p role="alert" className="mt-3 text-sm font-semibold leading-relaxed text-ink-900/65">{error}</p>
-            <Link href="/" className="grad-btn mt-6 inline-flex rounded-full px-7 py-3 text-sm font-extrabold uppercase tracking-wide">
+            <Link href="/" className="grad-btn mt-6 inline-flex rounded-full px-7 py-3 text-sm font-bold tracking-wide">
               {bn ? "Goal Tracker-এ যান" : "Go to Goal Tracker"} →
             </Link>
           </section>
@@ -72,7 +72,7 @@ export default function SharePage({ params }) {
                     <div key={label} className="rounded-3xl border border-white/15 bg-white/5 p-4 text-center backdrop-blur">
                       <p className="text-xl">{icon}</p>
                       <p className="display mt-1 text-2xl text-white">{value}</p>
-                      <p className="text-[10px] font-extrabold uppercase tracking-widest text-cream-100/60">{label}</p>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-cream-100/60">{label}</p>
                     </div>
                   ))}
                 </div>
@@ -85,8 +85,8 @@ export default function SharePage({ params }) {
                   <div className="p-6">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-3xl" aria-hidden="true">{g.icon || "🎯"}</span>
-                      {g.category && <span className="rounded-full bg-volt-400/25 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-ink-800">{g.category}</span>}
-                      {g.archived && <span className="rounded-full bg-ink-900/10 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-ink-900/60">{bn ? "Archive করা" : "Archived"}</span>}
+                      {g.category && <span className="rounded-full bg-volt-400/25 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-ink-800">{g.category}</span>}
+                      {g.archived && <span className="rounded-full bg-ink-900/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-ink-900/60">{bn ? "Archive করা" : "Archived"}</span>}
                     </div>
                     <h2 className="headline mt-3 break-words text-2xl text-ink-900">{g.title}</h2>
                     {(g.startDate || g.endDate) && (
@@ -102,14 +102,14 @@ export default function SharePage({ params }) {
                         [bn ? "শেষ করা টিক" : "Ticks done", `✓ ${bnDigits(g.doneTicks || 0, lang)}`],
                       ].map(([label, value]) => (
                         <div key={label} className="rounded-2xl bg-ink-900/5 px-2 py-3">
-                          <p className="text-base font-black text-ink-900">{value}</p>
+                          <p className="text-base font-bold text-ink-900">{value}</p>
                           <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-900/60">{label}</p>
                         </div>
                       ))}
                     </div>
                     {typeof g.progress === "number" && (
                       <div className="mt-4">
-                        <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-ink-900/60">
+                        <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-ink-900/60">
                           <span>{bn ? "অগ্রগতি" : "Progress"}</span>
                           <span>{bnDigits(`${g.progress}%`, lang)}</span>
                         </div>
@@ -136,7 +136,7 @@ export default function SharePage({ params }) {
                 <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-cream-100/75">
                   {bn ? "একটা Goal Fixed করুন, Day by Day টিক দিন, সপ্তাহের Report দেখুন।" : "Fix one goal, tick it off day by day, and read your weekly report."}
                 </p>
-                <Link href="/signup" className="grad-btn mt-7 inline-flex rounded-full px-8 py-3.5 text-base font-extrabold uppercase tracking-wide">
+                <Link href="/signup" className="grad-btn mt-7 inline-flex rounded-full px-8 py-3.5 text-base font-bold tracking-wide">
                   {bn ? "ফ্রি শুরু করুন" : "Start free"} →
                 </Link>
               </div>

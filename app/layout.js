@@ -1,4 +1,8 @@
 import "./globals.css";
+import { Plus_Jakarta_Sans, Hind_Siliguri } from "next/font/google";
+
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-jakarta", display: "swap" });
+const hind = Hind_Siliguri({ subsets: ["bengali", "latin"], weight: ["400", "500", "600", "700"], variable: "--font-hind", display: "swap" });
 import Providers from "@/components/Providers";
 import PwaInstall from "@/components/PwaInstall";
 import Footer from "@/components/Footer";
@@ -40,7 +44,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem("goal-tracker-th
 export default function RootLayout({ children }) {
   return (
     <html lang="bn" suppressHydrationWarning>
-      <body>
+      <body className={`${jakarta.variable} ${hind.variable} font-sans antialiased`}>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <Providers>
           {children}

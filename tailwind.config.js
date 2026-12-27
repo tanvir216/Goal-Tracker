@@ -8,11 +8,12 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["ui-sans-system", "system-ui", "-apple-system", "Segoe UI", "Roboto", "Hind Siliguri", "sans-serif"],
-        display: ["ui-sans-system", "system-ui", "-apple-system", "Segoe UI", "Roboto", "Hind Siliguri", "sans-serif"],
+        sans: ["var(--font-jakarta)", "var(--font-hind)", "ui-sans-system", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        display: ["var(--font-jakarta)", "var(--font-hind)", "ui-sans-system", "system-ui", "sans-serif"],
       },
+      fontWeight: { normal: "400", medium: "500", semibold: "600", bold: "700", extrabold: "700", black: "700" },
       colors: {
-        ink: { 950: "#0F1712", 900: "#17251D", 800: "#1E3A2A", 700: "#1F6F4A" },
+        ink: { 950: "#0F1712", 900: "#1E2B23", 800: "#24402F", 700: "#1F6F4A" },
         volt: { 300: "#E6F4EA", 400: "#1F6F4A", 500: "#1F6F4A", 600: "#17573A" },
         ember: { 400: "#F2B766", 500: "#B45309" },
         cream: { 50: "#FFFFFF", 100: "#F7F6F1", 200: "#ECE9DF" },

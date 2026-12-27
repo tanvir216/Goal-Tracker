@@ -104,8 +104,8 @@ export default function OtpForm({ email, initialWait = 60, mailSent = true, onVe
       </h2>
       <p className="mt-3 text-sm font-semibold leading-relaxed text-ink-900/65">
         {bn
-          ? <>আমরা <span className="font-black text-ink-900">{email}</span> ঠিকানায় ৬ ডিজিটের একটা Code পাঠিয়েছি। Code-টা ১০ মিনিট valid থাকবে। না পেলে Spam ফোল্ডারটাও দেখুন।</>
-          : <>We sent a 6-digit code to <span className="font-black text-ink-900">{email}</span>. It stays valid for 10 minutes. Check spam if you do not see it.</>}
+          ? <>আমরা <span className="font-bold text-ink-900">{email}</span> ঠিকানায় ৬ ডিজিটের একটা Code পাঠিয়েছি। Code-টা ১০ মিনিট valid থাকবে। না পেলে Spam ফোল্ডারটাও দেখুন।</>
+          : <>We sent a 6-digit code to <span className="font-bold text-ink-900">{email}</span>. It stays valid for 10 minutes. Check spam if you do not see it.</>}
       </p>
       {!mailSent && (
         <p className="mt-4 rounded-2xl border border-ember-500/40 bg-ember-500/10 px-4 py-3 text-sm font-bold text-ink-900">
@@ -131,7 +131,7 @@ export default function OtpForm({ email, initialWait = 60, mailSent = true, onVe
                 event.preventDefault();
                 setDigit(0, event.clipboardData.getData("text"));
               }}
-              className={`h-14 w-full min-w-0 rounded-2xl border-2 bg-white text-center text-2xl font-black text-ink-900 shadow-sm outline-none transition focus:-translate-y-0.5 focus:border-ink-900 focus:shadow-[0_10px_24px_-12px_rgba(7,19,13,0.55)] focus:ring-4 focus:ring-volt-400/40 sm:h-16 ${digit ? "border-volt-500 bg-volt-400/10" : "border-ink-900/15"}`}
+              className={`h-14 w-full min-w-0 rounded-2xl border-2 bg-white text-center text-2xl font-bold text-ink-900 shadow-sm outline-none transition focus:-translate-y-0.5 focus:border-ink-900 focus:shadow-[0_10px_24px_-12px_rgba(7,19,13,0.55)] focus:ring-4 focus:ring-volt-400/40 sm:h-16 ${digit ? "border-volt-500 bg-volt-400/10" : "border-ink-900/15"}`}
             />
           ))}
         </div>
@@ -141,7 +141,7 @@ export default function OtpForm({ email, initialWait = 60, mailSent = true, onVe
         {notice && (
           <p className="w-full rounded-2xl border border-volt-500/50 bg-volt-400/15 px-4 py-3 text-sm font-bold text-ink-800">{notice}</p>
         )}
-        <button type="submit" disabled={busy} className="grad-btn w-full rounded-full py-3.5 text-base font-extrabold uppercase tracking-wide disabled:cursor-not-allowed">
+        <button type="submit" disabled={busy} className="grad-btn w-full rounded-full py-3.5 text-base font-bold tracking-wide disabled:cursor-not-allowed">
           {busy ? "..." : `${bn ? "যাচাই করে ঢুকুন" : "Verify and continue"} →`}
         </button>
       </form>

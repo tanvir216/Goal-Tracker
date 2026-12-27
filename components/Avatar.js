@@ -17,7 +17,7 @@ export default function Avatar({ user, size = 32, textClass = "text-sm", ringCla
 
   return (
     <span
-      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-volt-400 font-black text-ink-900 ${textClass} ${ringClass}`}
+      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-volt-400 font-bold text-ink-900 ${textClass} ${ringClass}`}
       style={{ width: size, height: size }}
       aria-hidden="true"
     >

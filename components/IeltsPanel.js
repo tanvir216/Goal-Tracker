@@ -101,8 +101,8 @@ export default function IeltsPanel({ goal, lang, onChange }) {
     <div className="grid gap-4">
       <section className="panel rounded-[2rem] p-6 sm:p-7">
         <div className="flex flex-wrap items-center gap-3">
-          <h3 className="font-display text-xl font-black uppercase text-ink-900">🎓 {t(lang, "scores")}</h3>
-          <span className="rounded-full bg-volt-400 px-3.5 py-1 text-xs font-black text-ink-900">
+          <h3 className="font-display text-xl font-bold text-ink-900">🎓 {t(lang, "scores")}</h3>
+          <span className="rounded-full bg-volt-400 px-3.5 py-1 text-xs font-bold text-ink-900">
             {t(lang, "target")} L{band(ielts.target?.listening, lang)} R{band(ielts.target?.reading, lang)} W{band(ielts.target?.writing, lang)} S{band(ielts.target?.speaking, lang)} = {band(ielts.target?.overall, lang)}
           </span>
         </div>
@@ -111,11 +111,11 @@ export default function IeltsPanel({ goal, lang, onChange }) {
             {t(lang, "weakest")}: {weakest.map((s) => `${s} ${band(latest[s], lang)}`).join(", ")}
           </p>
         )}
-        <h4 className="font-display mt-5 text-sm font-black uppercase tracking-widest text-ink-900">📈 {t(lang, "mockGraph")}</h4>
+        <h4 className="font-display mt-5 text-sm font-bold tracking-widest text-ink-900">📈 {t(lang, "mockGraph")}</h4>
         <ScoreGraph scores={scores} target={ielts.target} lang={lang} />
         {latest && (
           <div className="mt-5">
-            <p className="font-display text-sm font-black uppercase tracking-widest text-ink-900">{t(lang, "latestVsTarget")}</p>
+            <p className="font-display text-sm font-bold tracking-widest text-ink-900">{t(lang, "latestVsTarget")}</p>
             <div className="mt-3 grid gap-2.5">
               {SKILLS.map((s) => {
                 const value = Number(latest[s]) || 0;
@@ -127,7 +127,7 @@ export default function IeltsPanel({ goal, lang, onChange }) {
                       <div className="h-full rounded-full bg-gradient-to-r from-ink-800 to-volt-400" style={{ width: `${Math.min(100, (value / 9) * 100)}%` }} />
                       {goalBand > 0 && <span className="absolute top-0 h-full w-1 bg-ember-500" style={{ left: `calc(${Math.min(100, (goalBand / 9) * 100)}% - 2px)` }} />}
                     </div>
-                    <span className="text-sm font-black text-ink-900/70 sm:text-right">
+                    <span className="text-sm font-bold text-ink-900/70 sm:text-right">
                       {band(value, lang)} / {band(goalBand, lang)}
                     </span>
                   </div>
@@ -153,7 +153,7 @@ export default function IeltsPanel({ goal, lang, onChange }) {
           ))}
           <div className="flex items-end">
             <button onClick={() => update({ scores: [...scores, { ...score, overall: overallOf(score), id: uid() }] })}
-              className="grad-btn h-12 w-full rounded-xl font-display text-sm font-black uppercase">
+              className="grad-btn h-12 w-full rounded-xl font-display text-sm font-bold">
               {t(lang, "addScore")}
             </button>
           </div>
@@ -161,7 +161,7 @@ export default function IeltsPanel({ goal, lang, onChange }) {
         <div className="mt-4 grid gap-2">
           {scores.map((s) => (
             <div key={s.id} className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-ink-900/10 bg-ink-900/5 px-4 py-2.5 text-sm text-ink-900/60">
-              <span className="rounded-full bg-volt-400/25 px-3 py-1 text-xs font-black text-ink-900/60">{s.type} · {fmtDate(s.date, lang)}</span>
+              <span className="rounded-full bg-volt-400/25 px-3 py-1 text-xs font-bold text-ink-900/60">{s.type} · {fmtDate(s.date, lang)}</span>
               <span>L{band(s.listening, lang)} R{band(s.reading, lang)} W{band(s.writing, lang)} S{band(s.speaking, lang)} → <b className="text-ember-500">{band(overallOf(s), lang)}</b></span>
               <button onClick={() => update({ scores: scores.filter((x) => x.id !== s.id) })}
                 className="ml-auto rounded-full border border-red-300 bg-red-500/10 px-3.5 py-1 text-xs font-bold text-red-700 transition hover:bg-red-500/20">
@@ -174,8 +174,8 @@ export default function IeltsPanel({ goal, lang, onChange }) {
 
       <section className="panel rounded-[2rem] p-6 sm:p-7">
         <div className="flex flex-wrap items-center gap-3">
-          <h3 className="font-display text-xl font-black uppercase text-ink-900">✍️ {t(lang, "grammar")}</h3>
-          <span className="rounded-full bg-volt-400 px-3.5 py-1 text-xs font-black text-ink-900">
+          <h3 className="font-display text-xl font-bold text-ink-900">✍️ {t(lang, "grammar")}</h3>
+          <span className="rounded-full bg-volt-400 px-3.5 py-1 text-xs font-bold text-ink-900">
             {t(lang, "syllabusProgress")}: {bnDigits(grammarPct, lang)}%
           </span>
         </div>
@@ -190,27 +190,27 @@ export default function IeltsPanel({ goal, lang, onChange }) {
                 value={ielts.grammar?.[topic] || 0}
                 onChange={(e) => update({ grammar: { ...ielts.grammar, [topic]: Number(e.target.value) } })}
                 className="summit-range w-full" />
-              <span className="font-display text-sm font-black text-ember-500 sm:text-right">{bnDigits(ielts.grammar?.[topic] || 0, lang)}%</span>
+              <span className="font-display text-sm font-bold text-ember-500 sm:text-right">{bnDigits(ielts.grammar?.[topic] || 0, lang)}%</span>
             </div>
           ))}
         </div>
       </section>
 
       <section className="panel rounded-[2rem] p-6 sm:p-7">
-        <h3 className="font-display text-xl font-black uppercase text-ink-900">📚 {t(lang, "vocab")}</h3>
+        <h3 className="font-display text-xl font-bold text-ink-900">📚 {t(lang, "vocab")}</h3>
         <p className="mt-1 text-sm font-semibold text-ink-900/60">{t(lang, "vocabDueNote")}</p>
 
         <div className="mt-5 rounded-[1.8rem] border border-volt-500/60 bg-volt-400/15 p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-3">
-            <h4 className="font-display text-base font-black uppercase text-ink-900">🔁 {t(lang, "reviewCards")}</h4>
-            <span className="rounded-full bg-ink-900 px-3.5 py-1 text-xs font-black text-volt-300">
+            <h4 className="font-display text-base font-bold text-ink-900">🔁 {t(lang, "reviewCards")}</h4>
+            <span className="rounded-full bg-ink-900 px-3.5 py-1 text-xs font-bold text-volt-300">
               {t(lang, "dueToday")}: {bnDigits(dueWords.length, lang)}
             </span>
           </div>
           {reviewCard ? (
             <div className="mt-4 rounded-3xl border border-ink-900/10 bg-cream-50 p-5 text-center">
-              <p className="font-display text-3xl font-black text-ink-900">{reviewCard.word}</p>
-              <p className="mt-1 text-xs font-black uppercase tracking-widest text-ember-500">
+              <p className="font-display text-3xl font-bold text-ink-900">{reviewCard.word}</p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-widest text-ember-500">
                 {reviewCard.topic} · {t(lang, "level")} {bnDigits(reviewCard.srsLevel || 0, lang)}
               </p>
               {revealed ? (
@@ -220,16 +220,16 @@ export default function IeltsPanel({ goal, lang, onChange }) {
                   {reviewCard.wordForm && <p>🔤 {reviewCard.wordForm}</p>}
                   {reviewCard.example && <p className="italic">“{reviewCard.example}”</p>}
                   <div className="mt-3 flex flex-wrap justify-center gap-2.5">
-                    <button onClick={() => reviewWord(false)} className="rounded-full border border-red-300 bg-red-500/10 px-6 py-3 font-display text-sm font-black uppercase text-red-700 transition hover:bg-red-500/20">
+                    <button onClick={() => reviewWord(false)} className="rounded-full border border-red-300 bg-red-500/10 px-6 py-3 font-display text-sm font-bold text-red-700 transition hover:bg-red-500/20">
                       ✗ {t(lang, "dontKnow")}
                     </button>
-                    <button onClick={() => reviewWord(true)} className="grad-btn rounded-full px-6 py-3 font-display text-sm font-black uppercase">
+                    <button onClick={() => reviewWord(true)} className="grad-btn rounded-full px-6 py-3 font-display text-sm font-bold">
                       ✓ {t(lang, "know")}
                     </button>
                   </div>
                 </div>
               ) : (
-                <button onClick={() => setRevealed(true)} className="grad-btn mt-4 rounded-full px-7 py-3 font-display text-sm font-black uppercase">
+                <button onClick={() => setRevealed(true)} className="grad-btn mt-4 rounded-full px-7 py-3 font-display text-sm font-bold">
                   {t(lang, "revealMeaning")}
                 </button>
               )}
@@ -267,7 +267,7 @@ export default function IeltsPanel({ goal, lang, onChange }) {
             update({ vocab: [{ ...word, id: uid(), srsLevel: 0, nextReview: addDays(today, 1), lastReviewed: "" }, ...(ielts.vocab || [])] });
             setWord({ ...word, word: "", meaning: "", collocation: "", wordForm: "", example: "" });
           }}
-          className="grad-btn mt-4 rounded-full px-6 py-3 font-display text-sm font-black uppercase disabled:cursor-not-allowed"
+          className="grad-btn mt-4 rounded-full px-6 py-3 font-display text-sm font-bold disabled:cursor-not-allowed"
         >
           {t(lang, "addWord")}
         </button>
@@ -276,7 +276,7 @@ export default function IeltsPanel({ goal, lang, onChange }) {
             <div key={w.id} className="panel-hover rounded-3xl border border-ink-900/10 bg-ink-900/5 p-4 text-sm text-ink-900/60">
               <div className="flex items-center gap-2">
                 <b className="font-display text-base text-ink-900">{w.word}</b>
-                <span className="rounded-full bg-volt-400/25 px-2.5 py-0.5 text-[11px] font-black text-ink-900/60">{w.topic}</span>
+                <span className="rounded-full bg-volt-400/25 px-2.5 py-0.5 text-[11px] font-bold text-ink-900/60">{w.topic}</span>
                 <button onClick={() => update({ vocab: ielts.vocab.filter((x) => x.id !== w.id) })}
                   className="ml-auto grid h-7 w-7 place-items-center rounded-full border border-red-300 bg-red-500/10 font-bold text-red-700 transition hover:bg-red-500/20">×</button>
               </div>
@@ -295,7 +295,7 @@ export default function IeltsPanel({ goal, lang, onChange }) {
       </section>
 
       <section className="panel rounded-[2rem] p-6 sm:p-7">
-        <h3 className="font-display text-xl font-black uppercase text-ink-900">📝 {t(lang, "errors")}</h3>
+        <h3 className="font-display text-xl font-bold text-ink-900">📝 {t(lang, "errors")}</h3>
         <p className="mt-1 text-sm font-semibold text-ink-900/60">{t(lang, "errorHelp")}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <Labeled label={t(lang, "skill")}>
@@ -319,7 +319,7 @@ export default function IeltsPanel({ goal, lang, onChange }) {
             update({ errors: [{ ...err, correction: err.correct, reason: err.rule, id: uid(), date: today }, ...(ielts.errors || [])] });
             setErr({ ...err, mistake: "", correct: "", rule: "" });
           }}
-          className="grad-btn mt-4 rounded-full px-6 py-3 font-display text-sm font-black uppercase disabled:cursor-not-allowed"
+          className="grad-btn mt-4 rounded-full px-6 py-3 font-display text-sm font-bold disabled:cursor-not-allowed"
         >
           {t(lang, "addError")}
         </button>
@@ -327,7 +327,7 @@ export default function IeltsPanel({ goal, lang, onChange }) {
           {(ielts.errors || []).map((e) => (
             <div key={e.id} className="rounded-2xl border border-red-400/25 bg-red-500/10 px-4 py-3 text-sm text-ink-900/70">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="rounded-full bg-red-500/15 px-3 py-1 text-xs font-black text-red-700">{e.skill}</span>
+                <span className="rounded-full bg-red-500/15 px-3 py-1 text-xs font-bold text-red-700">{e.skill}</span>
                 {e.date && <span className="text-xs font-bold text-ink-900/50">{fmtDate(e.date, lang)}</span>}
                 <button onClick={() => update({ errors: ielts.errors.filter((x) => x.id !== e.id) })}
                   className="ml-auto grid h-7 w-7 place-items-center rounded-full border border-red-300 bg-red-500/10 font-bold text-red-700 transition hover:bg-red-500/20">×</button>
@@ -341,13 +341,13 @@ export default function IeltsPanel({ goal, lang, onChange }) {
       </section>
 
       <section className="panel rounded-[2rem] p-6 sm:p-7">
-        <h3 className="font-display text-xl font-black uppercase text-ink-900">🗺️ {t(lang, "roadmap")} · {bnDigits("Dec 2026 – Jun 2027", lang)}</h3>
+        <h3 className="font-display text-xl font-bold text-ink-900">🗺️ {t(lang, "roadmap")} · {bnDigits("Dec 2026 – Jun 2027", lang)}</h3>
         <div className="relative mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {ROADMAP.map((r, i) => (
             <div key={r.month} className="panel-hover relative overflow-hidden rounded-3xl border border-ink-900/10 bg-ink-900/5 p-5">
-              <span className="font-display absolute -right-1 -top-3 select-none text-6xl font-black text-volt-600/10" aria-hidden="true">{bnDigits(i + 1, lang)}</span>
-              <span className="rounded-full bg-volt-400 px-3 py-1 text-[11px] font-black uppercase tracking-wide text-ink-900">{bnDigits(r.month, lang)}</span>
-              <p className="font-display mt-3 font-black uppercase text-ink-900">{lang === "bn" ? r.bn : r.en}</p>
+              <span className="font-display absolute -right-1 -top-3 select-none text-6xl font-bold text-volt-600/10" aria-hidden="true">{bnDigits(i + 1, lang)}</span>
+              <span className="rounded-full bg-volt-400 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-ink-900">{bnDigits(r.month, lang)}</span>
+              <p className="font-display mt-3 font-bold text-ink-900">{lang === "bn" ? r.bn : r.en}</p>
               <p className="mt-1 text-sm leading-relaxed text-ink-900/60">{r.detail}</p>
             </div>
           ))}

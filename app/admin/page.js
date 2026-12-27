@@ -111,7 +111,7 @@ export default function AdminPage() {
                 <div key={label} className={`relative overflow-hidden rounded-[1.8rem] p-5 transition duration-300 hover:-translate-y-1.5 ${styles[i % styles.length]}`}>
                   <p className="relative text-2xl">{icon}</p>
                   <p className="display relative mt-2 text-4xl">{bnDigits(value, lang)}</p>
-                  <p className="relative mt-1 text-[11px] font-extrabold uppercase tracking-[0.16em] opacity-70">{label}</p>
+                  <p className="relative mt-1 text-[11px] font-bold uppercase tracking-[0.16em] opacity-70">{label}</p>
                 </div>
                 );
               })}
@@ -120,7 +120,7 @@ export default function AdminPage() {
 
           <section className="panel mt-5 rounded-[2rem] p-6 sm:p-7">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="font-display text-xl font-black uppercase text-ink-900">{t(lang, "users")} · {bnDigits(filtered.length, lang)}</h2>
+              <h2 className="font-display text-xl font-bold text-ink-900">{t(lang, "users")} · {bnDigits(filtered.length, lang)}</h2>
               <div className="ml-auto w-full sm:w-80">
                 <input
                   type="search"
@@ -143,12 +143,12 @@ export default function AdminPage() {
                     <div className="min-w-0">
                       <p className="truncate font-bold text-ink-900">
                         {u.name}
-                        {user && u.id === user.id && <span className="ml-2 rounded-full bg-volt-400 px-2 py-0.5 text-[10px] font-black uppercase text-ink-900">{lang === "bn" ? "আপনি" : "You"}</span>}
-                        {u.disabled && <span className="ml-2 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-black uppercase text-white">Disabled</span>}
+                        {user && u.id === user.id && <span className="ml-2 rounded-full bg-volt-400 px-2 py-0.5 text-[10px] font-bold text-ink-900">{lang === "bn" ? "আপনি" : "You"}</span>}
+                        {u.disabled && <span className="ml-2 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-bold text-white">Disabled</span>}
                       </p>
                       <p className="truncate text-sm text-ink-900/60">{u.email} · {u.provider}</p>
                     </div>
-                    <span className={`ml-auto rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wider ${u.role === "admin" ? "bg-volt-400 text-ink-900" : "bg-volt-400/25 text-ink-900/60"}`}>
+                    <span className={`ml-auto rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${u.role === "admin" ? "bg-volt-400 text-ink-900" : "bg-volt-400/25 text-ink-900/60"}`}>
                       {u.role}
                     </span>
                   </div>
@@ -161,7 +161,7 @@ export default function AdminPage() {
                       [lang === "bn" ? "এই সপ্তাহে কাজ" : "Hours this week", lang === "bn" ? `${bnDigits(u.hoursThisWeek, lang)} ঘণ্টা` : `${u.hoursThisWeek} hours`],
                     ].map(([label, value]) => (
                       <div key={label} className="rounded-2xl bg-ink-900/5 px-2 py-2.5">
-                        <p className="truncate text-sm font-black text-ink-900">{bnDigits(value, lang)}</p>
+                        <p className="truncate text-sm font-bold text-ink-900">{bnDigits(value, lang)}</p>
                         <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-900/60">{label}</p>
                       </div>
                     ))}
@@ -175,12 +175,12 @@ export default function AdminPage() {
                         {t(lang, "makeUser")}
                       </button>
                     ) : (
-                      <button disabled={busyId === u.id} onClick={() => patch(u.id, { role: "admin" })} className="rounded-full bg-volt-400 px-4 py-2 text-sm font-black text-ink-900 transition hover:bg-volt-300 disabled:opacity-50">
+                      <button disabled={busyId === u.id} onClick={() => patch(u.id, { role: "admin" })} className="rounded-full bg-volt-400 px-4 py-2 text-sm font-bold text-ink-900 transition hover:bg-volt-300 disabled:opacity-50">
                         {t(lang, "makeAdmin")}
                       </button>
                     )}
                     {u.disabled ? (
-                      <button disabled={busyId === u.id} onClick={() => patch(u.id, { disabled: false })} className="grad-btn rounded-full px-4 py-2 text-sm font-black disabled:opacity-50">
+                      <button disabled={busyId === u.id} onClick={() => patch(u.id, { disabled: false })} className="grad-btn rounded-full px-4 py-2 text-sm font-bold disabled:opacity-50">
                         ✅ {lang === "bn" ? "Enable করুন" : "Enable"}
                       </button>
                     ) : (
@@ -207,10 +207,10 @@ export default function AdminPage() {
           {detail && (
             <section className="panel mt-5 rounded-[2rem] p-6 sm:p-7">
               <div className="flex flex-wrap items-center gap-3">
-                <h2 className="font-display text-xl font-black uppercase text-ink-900">
+                <h2 className="font-display text-xl font-bold text-ink-900">
                   {detail.user.icon || "🎯"} {detail.user.name}
                 </h2>
-                <span className="rounded-full bg-volt-400/25 px-3 py-1 text-xs font-black text-ink-900/60">{detail.user.email}</span>
+                <span className="rounded-full bg-volt-400/25 px-3 py-1 text-xs font-bold text-ink-900/60">{detail.user.email}</span>
                 <button onClick={() => setDetail(null)} className="ghost-btn ml-auto rounded-full px-4 py-2 text-sm font-bold">
                   {lang === "bn" ? "বন্ধ করুন" : "Close"}
                 </button>
@@ -218,7 +218,7 @@ export default function AdminPage() {
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {detail.goals.map((g) => (
                   <div key={g.id} className="rounded-3xl border border-ink-900/10 bg-ink-900/5 p-5">
-                    <p className="font-display font-black uppercase text-ink-900">{g.icon} {g.title}</p>
+                    <p className="font-display font-bold text-ink-900">{g.icon} {g.title}</p>
                     <p className="mt-1 text-xs font-bold uppercase tracking-wider text-ember-500">{g.category} · {g.startDate ? bnDigits(g.startDate, lang) : "—"} → {g.endDate ? bnDigits(g.endDate, lang) : "—"}</p>
                     <div className="mt-3 grid grid-cols-2 gap-2 text-center">
                       {[
@@ -228,7 +228,7 @@ export default function AdminPage() {
                         ["Milestone", `${g.milestonesDone}/${g.milestonesTotal}`],
                       ].map(([label, value]) => (
                         <div key={label} className="rounded-2xl bg-ink-900/5 px-2 py-2">
-                          <p className="text-sm font-black text-ink-900">{bnDigits(value, lang)}</p>
+                          <p className="text-sm font-bold text-ink-900">{bnDigits(value, lang)}</p>
                           <p className="text-[10px] font-bold uppercase tracking-wider text-ink-900/60">{label}</p>
                         </div>
                       ))}

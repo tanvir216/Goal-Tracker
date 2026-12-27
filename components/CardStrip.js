@@ -186,7 +186,7 @@ export default function CardStrip({
             data-testid={`${testId}-prev`}
             aria-label={bn ? "আগের কার্ড" : "Previous card"}
             onClick={() => { pause(); goTo(indexRef.current - 1); resume(4000); }}
-            className="grid h-10 w-10 place-items-center rounded-full border border-ink-900/20 bg-cream-50 text-lg font-black text-ink-900 transition hover:border-ink-900 hover:bg-volt-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt-500"
+            className="grid h-10 w-10 place-items-center rounded-full border border-ink-900/20 bg-cream-50 text-lg font-bold text-ink-900 transition hover:border-ink-900 hover:bg-volt-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt-500"
           >
             ←
           </button>
@@ -195,7 +195,7 @@ export default function CardStrip({
             data-testid={`${testId}-next`}
             aria-label={bn ? "পরের কার্ড" : "Next card"}
             onClick={() => { pause(); goTo(indexRef.current + 1); resume(4000); }}
-            className="grid h-10 w-10 place-items-center rounded-full border border-ink-900/20 bg-cream-50 text-lg font-black text-ink-900 transition hover:border-ink-900 hover:bg-volt-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt-500"
+            className="grid h-10 w-10 place-items-center rounded-full border border-ink-900/20 bg-cream-50 text-lg font-bold text-ink-900 transition hover:border-ink-900 hover:bg-volt-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt-500"
           >
             →
           </button>
