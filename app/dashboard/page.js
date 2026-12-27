@@ -9,7 +9,7 @@ import { validateBlocks } from "@/lib/blocks";
 import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
 import { TEMPLATES, emptyIelts, seedTopics, uid } from "@/lib/templates";
-import { dateStr, addDays, minutesBetween, weekRange, streak, fmtHours, goalProgress, daysLeft, badges, bnDigits, fmtDate, fmtMinutes, autoPlanMilestones, isRestDay } from "@/lib/stats";
+import { dateStr, addDays, minutesBetween, weekRange, streak, fmtHours, goalProgress, daysLeft, badges, bnDigits, fmtDate, fmtMonth, fmtMinutes, autoPlanMilestones, isRestDay } from "@/lib/stats";
 import { mergeGoal } from "@/lib/merge";
 import { fetchMe } from "@/lib/session";
 
@@ -52,6 +52,7 @@ export default function Dashboard() {
   const [copied, setCopied] = useState(false);
   const [today, setToday] = useState(() => dateStr());
   const [selectedDate, setSelectedDate] = useState(() => dateStr());
+  const [calMonth, setCalMonth] = useState(() => dateStr().slice(0, 7));
   const [minuteDrafts, setMinuteDrafts] = useState({});
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState({ template: "ielts", title: "", startDate: dateStr(), endDate: "" });
@@ -609,7 +610,15 @@ export default function Dashboard() {
   }
 
   const entry = active ? entryFor(active, selectedDate) : null;
-  const heatDays = Array.from({ length: 84 }, (_, i) => addDays(today, i - 83));
+  const calFirst = `${calMonth}-01`;
+  const calLead = new Date(calFirst + "T12:00:00").getDay();
+  const calStart = addDays(calFirst, -calLead);
+  const calDays = Array.from({ length: 42 }, (_, i) => addDays(calStart, i));
+  const shiftMonth = (n) => {
+    const [y, mo] = calMonth.split("-").map(Number);
+    const d = new Date(y, mo - 1 + n, 1);
+    setCalMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  };
   const selectedPct = active ? Math.min(100, ((entry?.totalMinutes || 0) / Math.max(1, active.dailyTargetMinutes || 1)) * 100) : 0;
   const ring = 2 * Math.PI * 34;
   const countdown = active ? daysLeft(active) : null;
@@ -1059,17 +1068,50 @@ export default function Dashboard() {
                 </section>
 
                 <section className="panel rounded-[2rem] p-6">
-                  <h3 className="font-display text-base font-black uppercase tracking-wide text-ink-900">🗓️ {t(lang, "heatmap")}</h3>
-                  <div className="mt-4 grid grid-cols-12 gap-1.5">
-                    {heatDays.map((d) => {
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-display text-base font-black uppercase tracking-wide text-ink-900">🗓️ {t(lang, "heatmap")}</h3>
+                    <div className="flex items-center gap-1.5">
+                      <button type="button" onClick={() => shiftMonth(-1)} aria-label={t(lang, "prevMonth")} title={t(lang, "prevMonth")}
+                        className="grid h-8 w-8 place-items-center rounded-full border border-ink-900/15 bg-ink-900/5 text-sm font-black text-ink-900 transition hover:bg-volt-400">‹</button>
+                      <button type="button" onClick={() => { setCalMonth(today.slice(0, 7)); setSelectedDate(today); }}
+                        className="rounded-full border border-ink-900/15 bg-ink-900/5 px-3 py-1.5 text-xs font-black text-ink-900 transition hover:bg-volt-400">{t(lang, "calTodayBtn")}</button>
+                      <button type="button" onClick={() => shiftMonth(1)} aria-label={t(lang, "nextMonth")} title={t(lang, "nextMonth")}
+                        className="grid h-8 w-8 place-items-center rounded-full border border-ink-900/15 bg-ink-900/5 text-sm font-black text-ink-900 transition hover:bg-volt-400">›</button>
+                    </div>
+                  </div>
+                  <p className="mt-2 text-center font-display text-lg font-black text-ink-900">{fmtMonth(calFirst, lang)} {bnDigits(calMonth.slice(0, 4), lang)}</p>
+                  <div className="mt-2 grid grid-cols-7 gap-1.5">
+                    {(lang === "bn" ? ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]).map((w) => (
+                      <div key={w} className="py-1 text-center text-[11px] font-black uppercase tracking-wide text-ink-900/55">{w}</div>
+                    ))}
+                    {calDays.map((d) => {
                       const m = minutesBetween(liveGoals, d, d);
-                      const bg = m === 0 ? "bg-ink-900/10" : m < 60 ? "bg-volt-300" : m < 180 ? "bg-volt-500" : "bg-ember-500";
+                      const inMonth = d.slice(0, 7) === calMonth;
+                      const rest = isRestDay(d, restDays);
+                      const beforeStart = active?.startDate && d < active.startDate;
+                      let cls = "bg-ink-900/5 text-ink-900/45";
+                      if (m >= 180) cls = "bg-ember-500 text-white";
+                      else if (m >= 60) cls = "bg-volt-500 text-ink-900";
+                      else if (m > 0) cls = "bg-volt-300 text-ink-900";
+                      else if (d < today && !rest && !beforeStart) cls = "bg-[#fecaca] text-[#7f1d1d]";
+                      else if (rest && d <= today && !beforeStart) cls = "bg-[#dbeafe] text-ink-900/70";
                       return (
-                        <button key={d} type="button" onClick={() => setSelectedDate(d)}
-                          title={`${fmtDate(d, lang)}: ${fmtHours(m, lang)}`} aria-label={`${fmtDate(d, lang)}: ${fmtHours(m, lang)}`}
-                          className={`aspect-square rounded-md transition hover:scale-110 ${bg} ${d === selectedDate ? "ring-2 ring-ember-500" : d === today ? "ring-2 ring-ink-900" : ""}`} />
+                        <button key={d} type="button" onClick={() => { setSelectedDate(d); if (!inMonth) setCalMonth(d.slice(0, 7)); }}
+                          title={`${fmtDate(d, lang)}: ${fmtHours(m, lang)}${rest ? ` · ${t(lang, "restDay")}` : ""}`} aria-label={`${fmtDate(d, lang)}: ${fmtHours(m, lang)}`}
+                          className={`relative grid aspect-square place-items-center rounded-xl text-sm font-black transition hover:scale-105 ${cls} ${inMonth ? "" : "opacity-35"} ${d === selectedDate ? "ring-[3px] ring-ember-500" : d === today ? "ring-[3px] ring-ink-900" : ""}`}>
+                          {bnDigits(Number(d.slice(8, 10)), lang)}
+                          {rest && <span className="absolute bottom-0.5 right-1 text-[8px] leading-none">🌙</span>}
+                        </button>
                       );
                     })}
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+                    {[["bg-volt-300", "legendUnderHour"], ["bg-volt-500", "legendOneToThree"], ["bg-ember-500", "legendThreePlus"], ["bg-[#fecaca]", "legendMissed"], ["bg-[#dbeafe]", "legendRest"], ["bg-ink-900/5 ring-2 ring-ink-900", "legendTodayRing"]].map(([bg, key]) => (
+                      <span key={key} className="flex items-center gap-1.5 text-xs font-bold text-ink-900/70">
+                        <span className={`h-3.5 w-3.5 shrink-0 rounded ${bg}`} />
+                        {t(lang, key)}
+                      </span>
+                    ))}
                   </div>
                   <h3 className="font-display mt-6 text-base font-black uppercase tracking-wide text-ink-900">🏅 {t(lang, "badges")}</h3>
                   <div className="mt-3 flex flex-wrap gap-2">
