@@ -253,7 +253,7 @@ export default function SettingsPage() {
   if (!user) {
     return (
       <div className="summit-bg grid min-h-screen place-items-center">
-        <p className="font-display text-lg font-black uppercase tracking-widest text-ember-500">Loading…</p>
+        <p className="font-display text-lg font-bold tracking-widest text-ember-500">Loading…</p>
       </div>
     );
   }
@@ -269,7 +269,7 @@ export default function SettingsPage() {
               <h1 className="headline text-2xl text-ink-900 sm:text-3xl">{lang === "bn" ? "আমার Settings" : "My settings"}</h1>
               <p className="truncate text-sm font-semibold text-ink-900/60">{user.name} · {user.email} · {user.role}</p>
             </div>
-            <Link href="/dashboard" className="grad-btn ml-auto rounded-full px-4 py-2 text-sm font-extrabold">← {t(lang, "goals")}</Link>
+            <Link href="/dashboard" className="grad-btn ml-auto rounded-full px-4 py-2 text-sm font-bold">← {t(lang, "goals")}</Link>
           </div>
 
           {msg && <p className="mt-4 rounded-2xl border border-volt-500/60 bg-volt-400/25 px-4 py-3 font-bold text-ink-900/60">{msg}</p>}
@@ -288,7 +288,7 @@ export default function SettingsPage() {
               ].map(([key, icon, label, desc]) => (
                 <button key={key} type="button" onClick={() => setSection(key)} aria-pressed={section === key}
                   className={`shrink-0 rounded-2xl border px-4 py-3 text-left transition lg:w-full ${section === key ? "border-volt-500 bg-volt-400 text-white" : "panel text-ink-900 hover:border-volt-500/60"}`}>
-                  <span className="block font-display text-sm font-black">{icon} {label}</span>
+                  <span className="block font-display text-sm font-bold">{icon} {label}</span>
                   <span className={`mt-0.5 hidden text-xs font-semibold lg:block ${section === key ? "text-white/85" : "text-ink-900/55"}`}>{desc}</span>
                 </button>
               ))}
@@ -296,7 +296,7 @@ export default function SettingsPage() {
             <div className="min-w-0">
               {section === "productivity" && (
                 <section className="panel rounded-[2rem] p-5 sm:p-7">
-                  <h2 className="font-display text-lg font-black uppercase text-ink-900">📈 Productivity</h2>
+                  <h2 className="font-display text-lg font-bold text-ink-900">📈 Productivity</h2>
                   {stats ? (<>
                     <div className="mt-4 grid grid-cols-2 gap-3">
                       {[
@@ -308,7 +308,7 @@ export default function SettingsPage() {
                         <div key={label} className="done-task rounded-3xl p-4 text-center">
                           <p className="text-xl">{icon}</p>
                           <p className="display mt-1 text-xl text-ink-900">{value}</p>
-                          <p className="text-[10px] font-extrabold uppercase tracking-widest text-ink-900/60">{label}</p>
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-ink-900/60">{label}</p>
                         </div>
                       ))}
                     </div>
@@ -317,7 +317,7 @@ export default function SettingsPage() {
                         <div key={g.id} className="flex flex-wrap items-center gap-2 rounded-2xl border border-ink-900/10 px-4 py-3">
                           <span>{g.icon}</span><span className="min-w-0 flex-1 truncate font-bold text-ink-900">{g.title}</span>
                           <span className="text-sm font-bold text-ink-900/60">{fmtHours(g.totalMinutes, lang)}</span>
-                          <span className="rounded-full bg-volt-400 px-2.5 py-0.5 text-xs font-black text-white">{bnDigits(g.progress, lang)}%</span>
+                          <span className="rounded-full bg-volt-400 px-2.5 py-0.5 text-xs font-bold text-white">{bnDigits(g.progress, lang)}%</span>
                         </div>
                       ))}
                       {!(stats.goals || []).length && <p className="rounded-2xl bg-ink-900/5 px-4 py-6 text-center font-semibold text-ink-900/60">{lang === "bn" ? "এখনো কোনো Goal নেই — Dashboard থেকে প্রথম Goal বানান।" : "No goals yet — create your first goal from the dashboard."}</p>}
@@ -327,22 +327,22 @@ export default function SettingsPage() {
               )}
               {section === "charts" && (
                 <section className="panel rounded-[2rem] p-5 sm:p-7">
-                  <h2 className="font-display text-lg font-black uppercase text-ink-900">📊 Graph / Chart</h2>
+                  <h2 className="font-display text-lg font-bold text-ink-900">📊 Graph / Chart</h2>
                   {stats && (stats.goals || []).some((g) => g.totalMinutes > 0) ? (<>
-                    <h3 className="mt-5 font-display text-sm font-black uppercase text-ink-900">{lang === "bn" ? "সপ্তাহের দিন অনুযায়ী কাজ" : "Work by weekday"}</h3>
+                    <h3 className="mt-5 font-display text-sm font-bold text-ink-900">{lang === "bn" ? "সপ্তাহের দিন অনুযায়ী কাজ" : "Work by weekday"}</h3>
                     <div className="mt-3 flex h-40 items-end gap-2">
                       {(stats.weekdayMinutes || []).map((m, i) => {
                         const max = Math.max(1, ...(stats.weekdayMinutes || []));
                         return (
                           <div key={i} className="flex flex-1 flex-col items-center gap-1">
-                            <span className="text-[10px] font-black text-ink-900/60">{fmtHours(m, lang)}</span>
+                            <span className="text-[10px] font-bold text-ink-900/60">{fmtHours(m, lang)}</span>
                             <div className="w-full rounded-t-xl bg-volt-400" style={{ height: `${Math.max(4, (m / max) * 110)}px` }} />
                             <span className="text-[11px] font-bold text-ink-900/60">{REST_DAY_LABELS[lang][i]}</span>
                           </div>
                         );
                       })}
                     </div>
-                    <h3 className="mt-7 font-display text-sm font-black uppercase text-ink-900">{lang === "bn" ? "Goal অনুযায়ী সময়ের ভাগ" : "Time share by goal"}</h3>
+                    <h3 className="mt-7 font-display text-sm font-bold text-ink-900">{lang === "bn" ? "Goal অনুযায়ী সময়ের ভাগ" : "Time share by goal"}</h3>
                     <div className="mt-3 flex flex-wrap items-center gap-5">
                       {(() => {
                         const colors = ["#1F6F4A", "#6FCF97", "#B45309", "#F2B766", "#2F855A", "#94A89B"];
@@ -364,7 +364,7 @@ export default function SettingsPage() {
                         </>);
                       })()}
                     </div>
-                    <h3 className="mt-7 font-display text-sm font-black uppercase text-ink-900">{lang === "bn" ? "Goal অনুযায়ী অগ্রগতি" : "Progress by goal"}</h3>
+                    <h3 className="mt-7 font-display text-sm font-bold text-ink-900">{lang === "bn" ? "Goal অনুযায়ী অগ্রগতি" : "Progress by goal"}</h3>
                     <div className="mt-3 grid gap-3">
                       {(stats.goals || []).filter((g) => !g.archived).map((g) => (
                         <div key={g.id}>
@@ -378,14 +378,14 @@ export default function SettingsPage() {
               )}
               {section === "countdown" && (
                 <section className="panel rounded-[2rem] p-5 sm:p-7">
-                  <h2 className="font-display text-lg font-black uppercase text-ink-900">⏳ Countdown</h2>
+                  <h2 className="font-display text-lg font-bold text-ink-900">⏳ Countdown</h2>
                   <div className="mt-4 grid gap-3">
                     {(stats?.goals || []).filter((g) => !g.archived && g.endDate).map((g) => {
                       const days = Math.ceil((new Date(g.endDate + "T23:59:59") - new Date()) / 86400000);
                       return (
                         <div key={g.id} className="done-task flex flex-wrap items-center gap-3 rounded-3xl px-5 py-4">
                           <span className="text-2xl">{g.icon}</span>
-                          <span className="min-w-0 flex-1"><span className="block truncate font-display font-black text-ink-900">{g.title}</span>
+                          <span className="min-w-0 flex-1"><span className="block truncate font-display font-bold text-ink-900">{g.title}</span>
                           <span className="text-xs font-bold text-ink-900/60">{bnDigits(g.endDate, lang)}</span></span>
                           <span className="display text-xl text-ember-500">{days >= 0 ? `${bnDigits(days, lang)} ${lang === "bn" ? "দিন বাকি" : "days left"}` : (lang === "bn" ? "সময় শেষ" : "Finished")}</span>
                         </div>
@@ -397,7 +397,7 @@ export default function SettingsPage() {
               )}
           {section === "profile" && (
             <section className="panel rounded-[2rem] p-5 sm:p-7">
-              <h2 className="font-display text-lg font-black uppercase text-ink-900">👤 {lang === "bn" ? "Profile" : "Profile"}</h2>
+              <h2 className="font-display text-lg font-bold text-ink-900">👤 {lang === "bn" ? "Profile" : "Profile"}</h2>
               <form onSubmit={saveAvatar} className="mt-4 grid gap-4 rounded-3xl bg-ink-900/5 p-4 sm:p-5">
                 <div className="flex flex-wrap items-center gap-4">
                   <span className="relative shrink-0">
@@ -416,7 +416,7 @@ export default function SettingsPage() {
                     )}
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-display text-base font-black uppercase text-ink-900">📷 {t(lang, "profilePhoto")}</span>
+                    <span className="block font-display text-base font-bold text-ink-900">📷 {t(lang, "profilePhoto")}</span>
                     <span className="mt-1 block truncate text-sm font-bold text-ink-900/70">{user.name} · {user.role}</span>
                     <span className="block truncate text-xs font-semibold text-ink-900/55">{user.email}</span>
                   </span>
@@ -448,7 +448,7 @@ export default function SettingsPage() {
                   <button
                     type="submit"
                     disabled={busy === "avatar" || avatarStatus === "checking" || avatarStatus === "bad" || avatarInput.trim() === (user.avatarUrl || user.avatar || "")}
-                    className="grad-btn h-12 flex-1 rounded-full font-display text-sm font-black uppercase shadow-lg disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+                    className="grad-btn h-12 flex-1 rounded-full font-display text-sm font-bold shadow-lg disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
                   >
                     {busy === "avatar" ? "..." : t(lang, "photoSave")}
                   </button>
@@ -457,7 +457,7 @@ export default function SettingsPage() {
                       type="button"
                       onClick={removeAvatar}
                       disabled={busy === "avatar"}
-                      className="h-12 shrink-0 rounded-full border border-red-300 bg-red-500/10 px-5 font-display text-sm font-black uppercase text-red-700 transition hover:bg-red-500/20 disabled:opacity-50"
+                      className="h-12 shrink-0 rounded-full border border-red-300 bg-red-500/10 px-5 font-display text-sm font-bold text-red-700 transition hover:bg-red-500/20 disabled:opacity-50"
                     >
                       {t(lang, "photoRemove")}
                     </button>
@@ -476,7 +476,7 @@ export default function SettingsPage() {
                     {lang === "bn" ? "Email বদলানো যাবে না, এটা দিয়েই Login হয়।" : "Email cannot be changed, it is your login ID."}
                   </p>
                 </div>
-                <button type="submit" disabled={busy === "name"} className="grad-btn h-12 w-full rounded-full font-display text-sm font-black uppercase disabled:opacity-50">
+                <button type="submit" disabled={busy === "name"} className="grad-btn h-12 w-full rounded-full font-display text-sm font-bold disabled:opacity-50">
                   {busy === "name" ? "..." : lang === "bn" ? "নাম Save করুন" : "Save name"}
                 </button>
               </form>
@@ -485,7 +485,7 @@ export default function SettingsPage() {
             )}
             {section === "password" && (
             <section className="panel rounded-[2rem] p-5 sm:p-7">
-              <h2 className="font-display text-lg font-black uppercase text-ink-900">
+              <h2 className="font-display text-lg font-bold text-ink-900">
                 🔐 {user.hasPassword ? (lang === "bn" ? "Password বদলান" : "Change password") : (lang === "bn" ? "Password বসান" : "Set a password")}
               </h2>
               {!user.hasPassword && (
@@ -517,7 +517,7 @@ export default function SettingsPage() {
                   onChange={setNewPassword}
                   autoComplete="new-password"
                 />
-                <button type="submit" disabled={busy === "password" || newPassword.length < 6} className="grad-btn h-12 w-full rounded-full font-display text-sm font-black uppercase disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="submit" disabled={busy === "password" || newPassword.length < 6} className="grad-btn h-12 w-full rounded-full font-display text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50">
                   {busy === "password" ? "..." : user.hasPassword ? (lang === "bn" ? "Password বদলান" : "Change password") : (lang === "bn" ? "Password বসান" : "Set password")}
                 </button>
               </form>
@@ -525,7 +525,7 @@ export default function SettingsPage() {
             )}
             {section === "prefs" && (<div className="grid gap-5">
             <section className="panel rounded-[2rem] p-6 sm:p-7">
-              <h2 className="font-display text-lg font-black uppercase text-ink-900">🔔 {bn ? "Reminder ও Preferences" : "Reminders & preferences"}</h2>
+              <h2 className="font-display text-lg font-bold text-ink-900">🔔 {bn ? "Reminder ও Preferences" : "Reminders & preferences"}</h2>
               <form onSubmit={savePreferences} className="mt-4 grid gap-5">
                 <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-ink-900/5 px-4 py-3">
                   <span className="text-sm font-bold text-ink-900">{bn ? "প্রতিদিন Reminder" : "Daily reminder"}</span>
@@ -563,7 +563,7 @@ export default function SettingsPage() {
                     {bn ? "ছুটির দিনে Streak ভাঙবে না।" : "Rest days will not break your streak."}
                   </p>
                 </div>
-                <button type="submit" disabled={busy === "prefs"} className="grad-btn h-12 w-full rounded-full font-display text-sm font-black uppercase disabled:opacity-50">
+                <button type="submit" disabled={busy === "prefs"} className="grad-btn h-12 w-full rounded-full font-display text-sm font-bold disabled:opacity-50">
                   {busy === "prefs" ? "..." : bn ? "Preferences Save করুন" : "Save preferences"}
                 </button>
               </form>
@@ -571,20 +571,20 @@ export default function SettingsPage() {
 
             <div className="grid gap-5">
               <section className="panel rounded-[2rem] p-6 sm:p-7">
-                <h2 className="font-display text-lg font-black uppercase text-ink-900">🌙 {bn ? "Dark Mode" : "Dark mode"}</h2>
+                <h2 className="font-display text-lg font-bold text-ink-900">🌙 {bn ? "Dark Mode" : "Dark mode"}</h2>
                 <p className="mt-1.5 text-sm text-ink-900/60">
                   {bn ? "রাতে চোখের জন্য আরামদায়ক। পছন্দ এই Browser-এ Save থাকে।" : "Easier on the eyes at night. Your choice is saved in this browser."}
                 </p>
-                <button type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-pressed={theme === "dark"} className="ghost-btn mt-4 w-full rounded-full py-3 font-display text-sm font-black uppercase">
+                <button type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-pressed={theme === "dark"} className="ghost-btn mt-4 w-full rounded-full py-3 font-display text-sm font-bold">
                   {theme === "dark" ? (bn ? "☀ Light Mode চালু করুন" : "☀ Switch to light mode") : (bn ? "🌙 Dark Mode চালু করুন" : "🌙 Switch to dark mode")}
                 </button>
-                <Link href="/report" className="grad-btn mt-3 block w-full rounded-full py-3 text-center font-display text-sm font-black uppercase">
+                <Link href="/report" className="grad-btn mt-3 block w-full rounded-full py-3 text-center font-display text-sm font-bold">
                   📊 {bn ? "মাসিক Report দেখুন" : "View monthly report"}
                 </Link>
               </section>
 
               <section className="panel rounded-[2rem] p-6 sm:p-7">
-                <h2 className="font-display text-lg font-black uppercase text-ink-900">🔗 {bn ? "অগ্রগতি Share করুন" : "Share your progress"}</h2>
+                <h2 className="font-display text-lg font-bold text-ink-900">🔗 {bn ? "অগ্রগতি Share করুন" : "Share your progress"}</h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-900/60">
                   {bn
                     ? "Share Link থাকলে যে কেউ আপনার Goal, Streak আর কাজের ঘণ্টা দেখতে পারবে। Note, Diary আর Email কখনো Share হবে না।"
@@ -593,24 +593,24 @@ export default function SettingsPage() {
                 {shareEnabled && shareUrl && (
                   <div className="mt-4 flex flex-wrap gap-2">
                     <input id="settings-share-url" type="text" readOnly value={shareUrl} onFocus={(e) => e.target.select()} className="field min-w-0 flex-1" aria-label={bn ? "Share Link" : "Share link"} />
-                    <button type="button" onClick={copyShareUrl} className="grad-btn shrink-0 rounded-full px-5 py-3 text-sm font-black uppercase">
+                    <button type="button" onClick={copyShareUrl} className="grad-btn shrink-0 rounded-full px-5 py-3 text-sm font-bold">
                       {copied ? (bn ? "Copy হয়েছে ✓" : "Copied ✓") : (bn ? "Copy করুন" : "Copy")}
                     </button>
                   </div>
                 )}
                 <div className="mt-4 flex flex-wrap gap-2">
                   {!shareEnabled ? (
-                    <button type="button" disabled={busy === "share"} onClick={() => shareAction("enable")} className="grad-btn rounded-full px-6 py-3 font-display text-sm font-black uppercase disabled:opacity-50">
+                    <button type="button" disabled={busy === "share"} onClick={() => shareAction("enable")} className="grad-btn rounded-full px-6 py-3 font-display text-sm font-bold disabled:opacity-50">
                       {busy === "share" ? "..." : bn ? "Share Link চালু করুন" : "Turn on share link"}
                     </button>
                   ) : (
                     <>
                       {!shareUrl && (
-                        <button type="button" disabled={busy === "share"} onClick={() => shareAction("enable")} className="grad-btn rounded-full px-6 py-3 font-display text-sm font-black uppercase disabled:opacity-50">
+                        <button type="button" disabled={busy === "share"} onClick={() => shareAction("enable")} className="grad-btn rounded-full px-6 py-3 font-display text-sm font-bold disabled:opacity-50">
                           {busy === "share" ? "..." : bn ? "নতুন Share Link বানান" : "Create a new share link"}
                         </button>
                       )}
-                      <button type="button" disabled={busy === "share"} onClick={() => shareAction("disable")} className="rounded-full border border-red-300 bg-red-500/10 px-6 py-3 font-display text-sm font-black uppercase text-red-700 transition hover:bg-red-500/20 disabled:opacity-50">
+                      <button type="button" disabled={busy === "share"} onClick={() => shareAction("disable")} className="rounded-full border border-red-300 bg-red-500/10 px-6 py-3 font-display text-sm font-bold text-red-700 transition hover:bg-red-500/20 disabled:opacity-50">
                         {busy === "share" ? "..." : bn ? "Share বন্ধ করুন" : "Turn off sharing"}
                       </button>
                     </>
@@ -626,7 +626,7 @@ export default function SettingsPage() {
             </div>)}
           {section === "danger" && (
           <section className="rounded-[2rem] border border-red-200 bg-red-50 p-5 sm:p-7">
-            <h2 className="font-display text-lg font-black uppercase text-red-700">⚠️ {lang === "bn" ? "Danger Zone" : "Danger zone"}</h2>
+            <h2 className="font-display text-lg font-bold text-red-700">⚠️ {lang === "bn" ? "Danger Zone" : "Danger zone"}</h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-red-800/80">
               {lang === "bn"
                 ? "Account মুছলে আপনার সব Goal, অগ্রগতি আর Data চিরদিনের জন্য মুছে যাবে। এটা ফেরানো যাবে না।"
@@ -659,7 +659,7 @@ export default function SettingsPage() {
               <button
                 type="submit"
                 disabled={busy === "delete" || (user.hasPassword ? !deletePassword : deleteConfirm !== "DELETE")}
-                className="h-12 w-full rounded-xl bg-red-600 font-display text-sm font-black uppercase text-white shadow-lg shadow-red-600/30 transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:px-8"
+                className="h-12 w-full rounded-xl bg-red-600 font-display text-sm font-bold text-white shadow-lg shadow-red-600/30 transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:px-8"
               >
                 {busy === "delete" ? "..." : lang === "bn" ? "আমার Account মুছে ফেলুন" : "Delete my account"}
               </button>
