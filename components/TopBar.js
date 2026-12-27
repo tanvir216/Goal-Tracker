@@ -111,35 +111,35 @@ export default function TopBar({ user: userProp }) {
     : [];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-ink-950/95 shadow-[0_14px_36px_-24px_rgba(5,15,10,0.9)] backdrop-blur">
-      <div className="mx-auto flex min-h-16 w-full max-w-7xl flex-nowrap items-center gap-2 px-3 py-2 sm:gap-3 sm:px-6">
+    <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-6">
+      <div className="pointer-events-auto mx-auto flex w-fit max-w-full flex-nowrap items-center gap-1.5 rounded-full border border-white/15 bg-ink-950/95 py-2 pl-2.5 pr-2 shadow-[0_22px_48px_-20px_rgba(5,15,10,0.80)] backdrop-blur sm:gap-2.5 sm:pl-3.5 sm:pr-2.5">
         <Link href="/" aria-label="Goal Tracker home" className="group flex shrink-0 items-center gap-3 rounded-2xl outline-none transition focus-visible:ring-2 focus-visible:ring-volt-400">
           <SummitMark />
-          <span className="hidden leading-none min-[420px]:block">
+          <span className="hidden leading-none md:block">
             <span className="display block text-base text-white transition group-hover:text-volt-300 sm:text-lg">
               Goal <span className="text-volt-400">Tracker</span>
             </span>
-            <span className="mt-1 hidden text-[10px] font-extrabold uppercase tracking-[0.28em] text-cream-100/50 sm:block">
+            <span className="mt-1 hidden text-[10px] font-extrabold uppercase tracking-[0.28em] text-cream-100/50 lg:block">
               {bn ? "প্রতিদিন এক ধাপ" : "Every day · One step"}
             </span>
           </span>
         </Link>
-        <div className="ml-auto flex flex-nowrap items-center gap-1.5 sm:gap-2">
+        <div className="ml-1 flex flex-nowrap items-center gap-1.5 sm:ml-3 sm:gap-2">
           <InstallButton />
           <button
             type="button"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             aria-label={theme === "dark" ? (bn ? "Light mode চালু করুন" : "Switch to light mode") : (bn ? "Dark mode চালু করুন" : "Switch to dark mode")}
             title={theme === "dark" ? "Light mode" : "Dark mode"}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/25 text-base text-white transition hover:border-volt-400 hover:text-volt-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt-400"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/25 sm:h-10 sm:w-10 text-base text-white transition hover:border-volt-400 hover:text-volt-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-volt-400"
           >
             <span aria-hidden="true">{theme === "dark" ? "☀" : "🌙"}</span>
           </button>
           <div className="flex shrink-0 overflow-hidden rounded-full border border-white/20 p-0.5 text-sm font-bold">
-            <button onClick={() => setLang("bn")} aria-pressed={lang === "bn"} className={`rounded-full px-2.5 py-1.5 transition sm:px-3.5 ${lang === "bn" ? "bg-volt-400 text-ink-900" : "text-cream-100/80 hover:text-white"}`}>
+            <button onClick={() => setLang("bn")} aria-pressed={lang === "bn"} className={`rounded-full px-2 py-1.5 transition sm:px-3.5 ${lang === "bn" ? "bg-volt-400 text-ink-900" : "text-cream-100/80 hover:text-white"}`}>
               বাংলা
             </button>
-            <button onClick={() => setLang("en")} aria-pressed={lang === "en"} className={`rounded-full px-2.5 py-1.5 transition sm:px-3.5 ${lang === "en" ? "bg-volt-400 text-ink-900" : "text-cream-100/80 hover:text-white"}`}>
+            <button onClick={() => setLang("en")} aria-pressed={lang === "en"} className={`rounded-full px-2 py-1.5 transition sm:px-3.5 ${lang === "en" ? "bg-volt-400 text-ink-900" : "text-cream-100/80 hover:text-white"}`}>
               English
             </button>
           </div>

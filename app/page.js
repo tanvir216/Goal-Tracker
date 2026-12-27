@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import TopBar from "@/components/TopBar";
+import FeatureStrip from "@/components/FeatureStrip";
 import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
 import { TEMPLATES } from "@/lib/templates";
@@ -209,51 +210,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
+      <section className="mx-auto w-full max-w-7xl px-4 pb-14 sm:px-6">
         <p className="text-xs font-extrabold uppercase tracking-[0.3em] text-ember-500">{lang === "bn" ? "কেন Goal Tracker" : "Why Goal Tracker"}</p>
         <h2 className="headline mt-2 text-4xl text-ink-900 sm:text-5xl">{lang === "bn" ? "Match Board-এর মতো সাজানো" : "Built like a match board"}</h2>
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
-          <div className="pitch-art rounded-[2rem] p-8 text-white md:col-span-2">
-            <div className="relative">
-              <span className="sticker bg-volt-400 text-ink-900">{lang === "bn" ? "সাপ্তাহিক Report" : "Weekly report"}</span>
-              <h3 className="headline mt-5 max-w-md text-3xl sm:text-4xl">
-                {lang === "bn" ? "এই সপ্তাহে কত ঘণ্টা? আগের সপ্তাহের চেয়ে বেশি?" : "How many hours this week? More than last week?"}
-              </h3>
-              <p className="mt-3 max-w-lg text-sm leading-relaxed text-cream-100/75">
-                {lang === "bn"
-                  ? "প্রতিদিনের টিক থেকে সপ্তাহের মোট ঘণ্টা, Goal অনুযায়ী ভাগ, সেরা দিন আর আগের সপ্তাহের সঙ্গে তুলনা — সব এক Report-এ, Copy করে Share-ও করা যায়।"
-                  : "Daily ticks become weekly totals, a per-goal split, your best day and a last-week comparison — one report you can copy and share."}
-              </p>
-            </div>
-          </div>
-          <div className="rounded-[2rem] bg-volt-400 p-8 text-ink-900">
-            <p className="display text-5xl">🔥 {bnDigits(12, lang)}</p>
-            <h3 className="headline mt-3 text-2xl">{lang === "bn" ? "দিনের ধারা" : "Day streak"}</h3>
-            <p className="mt-2 text-sm font-semibold leading-relaxed text-ink-900/70">
-              {lang === "bn" ? "Streak, Heatmap আর Badge — ধারা ভাঙতে মন চাইবে না।" : "Streaks, a heatmap and badges make the chain hard to break."}
-            </p>
-          </div>
-          <div className="panel rounded-[2rem] p-8">
-            <p className="display text-4xl text-ember-500">⏱️ {bnDigits("25m", lang)}</p>
-            <h3 className="headline mt-3 text-2xl text-ink-900">{lang === "bn" ? "Focus Timer" : "Focus timer"}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-900/60">
-              {lang === "bn" ? `${bnDigits("15, 25, 45", lang)} বা ${bnDigits(60, lang)} মিনিটের Timer চালিয়ে মন দিয়ে কাজ করুন।` : "Run a 15, 25, 45 or 60 minute timer and work with focus."}
-            </p>
-          </div>
-          <div className="panel rounded-[2rem] p-8">
-            <p className="display text-4xl text-ink-900">🎓 {bnDigits("8.0", lang)}</p>
-            <h3 className="headline mt-3 text-2xl text-ink-900">{lang === "bn" ? "IELTS অংশ" : "IELTS section"}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-900/60">
-              {lang === "bn" ? "Score, দুর্বল Skill, Grammar, Vocabulary, Error Log আর Roadmap।" : "Scores, weakest skills, grammar, vocabulary, error log and roadmap."}
-            </p>
-          </div>
-          <div className="rounded-[2rem] bg-ember-500 p-8 text-white">
-            <p className="display text-4xl">{lang === "bn" ? "দুই ভাষা" : "BN / EN"}</p>
-            <h3 className="headline mt-3 text-2xl">{lang === "bn" ? "বাংলা ও English" : "Bangla & English"}</h3>
-            <p className="mt-2 text-sm font-semibold leading-relaxed text-white/85">
-              {lang === "bn" ? "এক Click-এ ভাষা বদলান, পছন্দ Browser-এ Save থাকে।" : "Switch language in one click; your choice is saved in the browser."}
-            </p>
-          </div>
+        <div className="mt-6">
+          <FeatureStrip lang={lang} />
         </div>
       </section>
 
