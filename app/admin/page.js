@@ -5,15 +5,16 @@ import TopBar from "@/components/TopBar";
 import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
 import { fetchMe } from "@/lib/session";
+import { bnDigits } from "@/lib/stats";
 
 function fmtDate(v, lang) {
   if (!v) return lang === "bn" ? "কখনো না" : "Never";
   const d = new Date(v);
   const diffMin = Math.round((Date.now() - d.getTime()) / 60000);
   if (diffMin < 2) return lang === "bn" ? "এখনই সক্রিয়" : "Active now";
-  if (diffMin < 60) return lang === "bn" ? `${diffMin} মিনিট আগে` : `${diffMin} min ago`;
-  if (diffMin < 1440) return lang === "bn" ? `${Math.round(diffMin / 60)} ঘণ্টা আগে` : `${Math.round(diffMin / 60)}h ago`;
-  return d.toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
+  if (diffMin < 60) return lang === "bn" ? `${bnDigits(diffMin, lang)} মিনিট আগে` : `${diffMin} min ago`;
+  if (diffMin < 1440) return lang === "bn" ? `${bnDigits(Math.round(diffMin / 60), lang)} ঘণ্টা আগে` : `${Math.round(diffMin / 60)}h ago`;
+  return bnDigits(d.toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { day: "numeric", month: "short", year: "numeric" }), lang);
 }
 
 export default function AdminPage() {
@@ -31,8 +32,9 @@ export default function AdminPage() {
     const meUser = await fetchMe();
     if (!meUser) { router.push("/login"); return; }
     setUser(meUser);
-    const r = await fetch("/api/admin/users");
-    const data = await r.json();
+    const r = await fetch("/api/admin/users").catch(() => null);
+    const data = r ? await r.json().catch(() => ({})) : {};
+    if (!r) { setError(lang === "bn" ? "Internet সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।" : "Network problem. Please try again."); return; }
     if (!r.ok) { setError(data.error || "Admin only."); return; }
     setUsers(data.users); setStats(data.stats);
   }
@@ -43,7 +45,8 @@ export default function AdminPage() {
     try {
       const r = await fn();
       const data = await r.json().catch(() => ({}));
-      if (!r.ok) { alert(data.error || "Failed."); return; }
+      if (!r.ok) { setError(data.error || "Failed."); alert(data.error || "Failed."); return; }
+      setError("");
       await load();
     } finally { setBusyId(""); }
   }
@@ -53,9 +56,9 @@ export default function AdminPage() {
   async function viewGoals(u) {
     setBusyId(u.id);
     try {
-      const r = await fetch(`/api/admin/users/${u.id}`);
-      const data = await r.json();
-      if (!r.ok) { alert(data.error || "Failed."); return; }
+      const r = await fetch(`/api/admin/users/${u.id}`).catch(() => null);
+      const data = r ? await r.json().catch(() => ({})) : {};
+      if (!r || !r.ok) { setError(data.error || "Failed."); alert(data.error || "Failed."); return; }
       setDetail(data);
     } finally { setBusyId(""); }
   }
@@ -97,7 +100,7 @@ export default function AdminPage() {
               ? "কতজন User আছে, কারা আজ ও এই সপ্তাহে কাজ করেছে, কে কত ঘণ্টা কাজ করেছে — সব এখানে। Role বদল, Disable/Enable, Goal দেখা আর User মোছাও এখান থেকে।"
               : "How many users there are, who worked today and this week, and how many hours each person tracked. Change roles, disable or enable, view goals and delete users from here."}
           </p>
-          {error && <p className="mt-5 rounded-2xl border border-red-300 bg-red-500/15 p-4 font-bold text-red-700">{error} (403)</p>}
+          {error && <p role="alert" className="mt-5 rounded-2xl border border-red-300 bg-red-500/15 p-4 font-bold text-red-700">{error}</p>}
 
           {stats && (
             <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
@@ -106,7 +109,7 @@ export default function AdminPage() {
                 return (
                 <div key={label} className={`relative overflow-hidden rounded-[1.8rem] p-5 transition duration-300 hover:-translate-y-1.5 ${styles[i % styles.length]}`}>
                   <p className="relative text-2xl">{icon}</p>
-                  <p className="display relative mt-2 text-4xl">{value}</p>
+                  <p className="display relative mt-2 text-4xl">{bnDigits(value, lang)}</p>
                   <p className="relative mt-1 text-[11px] font-extrabold uppercase tracking-[0.16em] opacity-70">{label}</p>
                 </div>
                 );
@@ -116,7 +119,7 @@ export default function AdminPage() {
 
           <section className="panel mt-5 rounded-[2rem] p-6 sm:p-7">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="font-display text-xl font-black uppercase text-ink-900">{t(lang, "users")} · {filtered.length}</h2>
+              <h2 className="font-display text-xl font-black uppercase text-ink-900">{t(lang, "users")} · {bnDigits(filtered.length, lang)}</h2>
               <div className="ml-auto w-full sm:w-80">
                 <input
                   type="search"
@@ -157,7 +160,7 @@ export default function AdminPage() {
                       [lang === "bn" ? "এই সপ্তাহে কাজ" : "Hours this week", `${u.hoursThisWeek}h`],
                     ].map(([label, value]) => (
                       <div key={label} className="rounded-2xl bg-ink-900/5 px-2 py-2.5">
-                        <p className="truncate text-sm font-black text-ink-900">{value}</p>
+                        <p className="truncate text-sm font-black text-ink-900">{bnDigits(value, lang)}</p>
                         <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-900/60">{label}</p>
                       </div>
                     ))}
@@ -215,7 +218,7 @@ export default function AdminPage() {
                 {detail.goals.map((g) => (
                   <div key={g.id} className="rounded-3xl border border-ink-900/10 bg-ink-900/5 p-5">
                     <p className="font-display font-black uppercase text-ink-900">{g.icon} {g.title}</p>
-                    <p className="mt-1 text-xs font-bold uppercase tracking-wider text-ember-500">{g.category} · {g.startDate || "—"} → {g.endDate || "—"}</p>
+                    <p className="mt-1 text-xs font-bold uppercase tracking-wider text-ember-500">{g.category} · {g.startDate ? bnDigits(g.startDate, lang) : "—"} → {g.endDate ? bnDigits(g.endDate, lang) : "—"}</p>
                     <div className="mt-3 grid grid-cols-2 gap-2 text-center">
                       {[
                         [lang === "bn" ? "মোট কাজ" : "Total", `${Math.round((g.totalMinutes / 60) * 10) / 10}h`],
@@ -224,13 +227,13 @@ export default function AdminPage() {
                         ["Milestone", `${g.milestonesDone}/${g.milestonesTotal}`],
                       ].map(([label, value]) => (
                         <div key={label} className="rounded-2xl bg-ink-900/5 px-2 py-2">
-                          <p className="text-sm font-black text-ink-900">{value}</p>
+                          <p className="text-sm font-black text-ink-900">{bnDigits(value, lang)}</p>
                           <p className="text-[10px] font-bold uppercase tracking-wider text-ink-900/60">{label}</p>
                         </div>
                       ))}
                     </div>
                     <p className="mt-3 text-xs font-semibold text-ink-900/60">
-                      {lang === "bn" ? "শেষ কাজের দিন" : "Last active day"}: {g.lastDay || "—"}
+                      {lang === "bn" ? "শেষ কাজের দিন" : "Last active day"}: {g.lastDay ? bnDigits(g.lastDay, lang) : "—"}
                     </p>
                   </div>
                 ))}

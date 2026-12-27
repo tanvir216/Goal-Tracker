@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "./Providers";
+import { bnDigits } from "@/lib/stats";
 
 export default function OtpForm({ email, initialWait = 60, mailSent = true, onVerified, onBack }) {
   const { lang } = useLang();
@@ -21,7 +22,7 @@ export default function OtpForm({ email, initialWait = 60, mailSent = true, onVe
   useEffect(() => { inputs.current[0]?.focus(); }, []);
 
   function setDigit(index, value) {
-    const clean = value.replace(/\D/g, "");
+    const clean = value.replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d))).replace(/\D/g, "");
     if (!clean) {
       const next = [...digits];
       next[index] = "";
@@ -122,7 +123,7 @@ export default function OtpForm({ email, initialWait = 60, mailSent = true, onVe
               type="text"
               inputMode="numeric"
               autoComplete={index === 0 ? "one-time-code" : "off"}
-              aria-label={`${bn ? "ডিজিট" : "Digit"} ${index + 1}`}
+              aria-label={`${bn ? "ডিজিট" : "Digit"} ${bnDigits(index + 1, lang)}`}
               value={digit}
               onChange={(event) => setDigit(index, event.target.value)}
               onKeyDown={(event) => onKeyDown(index, event)}
@@ -135,7 +136,7 @@ export default function OtpForm({ email, initialWait = 60, mailSent = true, onVe
           ))}
         </div>
         {error && (
-          <p className="w-full rounded-2xl border border-red-300 bg-red-500/10 px-4 py-3 text-sm font-bold text-red-700">{error}</p>
+          <p role="alert" className="w-full rounded-2xl border border-red-300 bg-red-500/10 px-4 py-3 text-sm font-bold text-red-700">{error}</p>
         )}
         {notice && (
           <p className="w-full rounded-2xl border border-volt-500/50 bg-volt-400/15 px-4 py-3 text-sm font-bold text-ink-800">{notice}</p>
@@ -155,7 +156,7 @@ export default function OtpForm({ email, initialWait = 60, mailSent = true, onVe
           className="rounded-full border border-ink-900/20 bg-cream-50 px-4 py-2 text-ink-900 transition enabled:hover:border-ink-900 enabled:hover:bg-volt-400/20 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {wait > 0
-            ? (bn ? `আবার পাঠান (${wait} সেকেন্ড)` : `Resend in ${wait}s`)
+            ? (bn ? `আবার পাঠান (${bnDigits(wait, lang)} সেকেন্ড)` : `Resend in ${wait}s`)
             : (bn ? "আবার Code পাঠান" : "Resend code")}
         </button>
       </div>

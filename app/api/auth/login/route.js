@@ -1,15 +1,22 @@
 import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
-import { setAuthCookie, publicUser, roleForEmail, jsonError, touchActivity } from "@/lib/auth";
+import { setAuthCookie, publicUser, roleForEmail, jsonError, serverError, touchActivity } from "@/lib/auth";
 import { issueOtp, verificationRequired } from "@/lib/otp";
+import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function POST(req) {
   try {
-    const { email, password } = await req.json();
-    if (!email?.trim() || !password) return jsonError("Email and password are required.");
+    const body = await req.json().catch(() => ({}));
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!email || !password) return jsonError("Email and password are required.");
+    const byEmail = await checkRateLimit(req, "login", email, 10, 15 * 60);
+    if (!byEmail.ok) return rateLimitResponse(byEmail.retryAfter);
+    const byIp = await checkRateLimit(req, "login-ip", "", 30, 15 * 60);
+    if (!byIp.ok) return rateLimitResponse(byIp.retryAfter);
     await connectDB();
-    const user = await User.findOne({ email: email.trim().toLowerCase() });
+    const user = await User.findOne({ email });
     if (!user || !user.passwordHash) return jsonError("Email or password is wrong. If you signed up with Google, use Google sign-in.", 401);
     if (!(await bcrypt.compare(password, user.passwordHash))) return jsonError("Email or password is wrong.", 401);
     if (user.disabled) return jsonError("Your account has been disabled by the admin. Please contact the admin.", 403);
@@ -20,9 +27,9 @@ export async function POST(req) {
         needsVerification: true, email: user.email, mailSent: result.sent, resendWait: result.wait,
       }, { status: 403 });
     }
-    user.role = roleForEmail(user.email, user.role);
+    user.role = roleForEmail(user.email, user.role, user.emailVerified);
     await touchActivity(user, true);
     await setAuthCookie(user);
     return Response.json({ user: publicUser(user) });
-  } catch (e) { return jsonError(e.message || "Login failed.", 500); }
+  } catch (e) { return serverError(e, "Login failed. Please try again."); }
 }

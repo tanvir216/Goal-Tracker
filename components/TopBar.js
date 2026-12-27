@@ -18,12 +18,23 @@ export function SummitMark({ size = 44 }) {
   );
 }
 
+export function clearBrowserData() {
+  try {
+    const prefixes = ["goal-tracker-cache-", "goal-tracker-queue-", "goal-note-", "goal-tracker-draft"];
+    Object.keys(localStorage)
+      .filter((key) => prefixes.some((prefix) => key.startsWith(prefix)))
+      .forEach((key) => localStorage.removeItem(key));
+  } catch {}
+}
+
 export default function TopBar({ user }) {
-  const { lang, setLang } = useLang();
+  const { lang, setLang, theme, setTheme } = useLang();
   const router = useRouter();
+  const bn = lang === "bn";
   async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/");
+    clearBrowserData();
+    try { await fetch("/api/auth/logout", { method: "POST" }); } catch {}
+    router.push("/login");
     router.refresh();
   }
   return (
@@ -42,6 +53,15 @@ export default function TopBar({ user }) {
         </Link>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <InstallButton />
+          <button
+            type="button"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            aria-label={theme === "dark" ? (bn ? "Light mode চালু করুন" : "Switch to light mode") : (bn ? "Dark mode চালু করুন" : "Switch to dark mode")}
+            title={theme === "dark" ? (bn ? "Light mode" : "Light mode") : (bn ? "Dark mode" : "Dark mode")}
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/25 text-base text-white transition hover:border-volt-400 hover:text-volt-300"
+          >
+            <span aria-hidden="true">{theme === "dark" ? "☀" : "🌙"}</span>
+          </button>
           <div className="flex overflow-hidden rounded-full border border-white/20 p-0.5 text-sm font-bold">
             <button onClick={() => setLang("bn")} className={`rounded-full px-3.5 py-1.5 transition ${lang === "bn" ? "bg-volt-400 text-ink-900" : "text-cream-100/80 hover:text-white"}`}>
               বাংলা

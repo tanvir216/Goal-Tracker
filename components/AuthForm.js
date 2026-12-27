@@ -7,6 +7,7 @@ import GoogleButton from "./GoogleButton";
 import OtpForm from "./OtpForm";
 import { useLang } from "./Providers";
 import { t } from "@/lib/i18n";
+import { bnDigits } from "@/lib/stats";
 
 function EyeIcon({ open }) {
   if (open) {
@@ -45,8 +46,13 @@ export default function AuthForm({ mode }) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
-    });
-    const data = await r.json().catch(() => ({}));
+    }).catch(() => null);
+    const data = r ? await r.json().catch(() => ({})) : {};
+    if (!r) {
+      setBusy(false);
+      setError(lang === "bn" ? "Internet সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।" : "Network problem. Please try again.");
+      return;
+    }
     setBusy(false);
     if (data.needsVerification) {
       setOtp({ email: data.email || form.email.trim().toLowerCase(), wait: data.resendWait ?? 60, mailSent: data.mailSent !== false });
@@ -86,7 +92,7 @@ export default function AuthForm({ mode }) {
               <div className="mt-auto grid grid-cols-3 gap-3 pt-12">
                 {checkpoints.map(([num, label]) => (
                   <div key={num} className="rounded-3xl border border-white/15 bg-white/5 p-4 text-center backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-volt-400/50 hover:bg-white/10">
-                    <p className="display text-2xl text-volt-400">{num}</p>
+                    <p className="display text-2xl text-volt-400">{bnDigits(num, lang)}</p>
                     <p className="mt-1 text-[11px] font-extrabold uppercase tracking-widest text-cream-100/70">{label}</p>
                   </div>
                 ))}
@@ -143,7 +149,14 @@ export default function AuthForm({ mode }) {
                 </div>
               </div>
               {error && (
-                <p className="w-full rounded-2xl border border-red-300 bg-red-500/10 px-4 py-3 text-sm font-bold text-red-700">{error}</p>
+                <p role="alert" className="w-full rounded-2xl border border-red-300 bg-red-500/10 px-4 py-3 text-sm font-bold text-red-700">{error}</p>
+              )}
+              {!isSignup && (
+                <p className="text-right text-sm">
+                  <Link href="/forgot-password" className="font-black text-ink-900 underline decoration-volt-500 decoration-4 underline-offset-4 hover:text-ember-500">
+                    {lang === "bn" ? "Password ভুলে গেছেন?" : "Forgot your password?"}
+                  </Link>
+                </p>
               )}
               <button type="submit" disabled={busy} className="grad-btn w-full rounded-full py-3.5 text-base font-extrabold uppercase tracking-wide disabled:cursor-not-allowed">
                 {busy ? "..." : `${isSignup ? t(lang, "signup") : t(lang, "login")} →`}

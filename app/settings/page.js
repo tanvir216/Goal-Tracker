@@ -2,10 +2,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import TopBar from "@/components/TopBar";
+import TopBar, { clearBrowserData } from "@/components/TopBar";
 import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
 import { fetchAccount } from "@/lib/session";
+import { bnDigits } from "@/lib/stats";
 
 function EyeIcon({ open }) {
   if (open) {
@@ -54,9 +55,18 @@ function PasswordField({ id, label, value, onChange, autoComplete }) {
   );
 }
 
+const TIMEZONES = ["Asia/Dhaka", "Asia/Kolkata", "Asia/Dubai", "Asia/Singapore", "Europe/London", "Europe/Berlin", "America/New_York", "America/Chicago", "America/Los_Angeles", "Australia/Sydney", "UTC"];
+const REST_DAY_ORDER = [6, 0, 1, 2, 3, 4, 5];
+const REST_DAY_LABELS = {
+  bn: { 0: "রবি", 1: "সোম", 2: "মঙ্গল", 3: "বুধ", 4: "বৃহস্পতি", 5: "শুক্র", 6: "শনি" },
+  en: { 0: "Sun", 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat" },
+};
+const DEFAULT_PREFS = { reminderEnabled: false, reminderTime: "20:00", weeklyReportEnabled: false, timezone: "Asia/Dhaka", restDays: [] };
+
 export default function SettingsPage() {
   const router = useRouter();
-  const { lang } = useLang();
+  const { lang, theme, setTheme } = useLang();
+  const bn = lang === "bn";
   const [user, setUser] = useState(null);
   const [stats, setStats] = useState(null);
   const [name, setName] = useState("");
@@ -67,6 +77,10 @@ export default function SettingsPage() {
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
+  const [prefs, setPrefs] = useState(DEFAULT_PREFS);
+  const [shareEnabled, setShareEnabled] = useState(false);
+  const [shareUrl, setShareUrl] = useState("");
+  const [copied, setCopied] = useState(false);
 
   async function load() {
     const { ok, data } = await fetchAccount();
@@ -74,6 +88,8 @@ export default function SettingsPage() {
     setUser(data.user);
     setStats(data.stats);
     setName(data.user.name);
+    setPrefs({ ...DEFAULT_PREFS, ...(data.user.preferences || {}), restDays: data.user.preferences?.restDays || [] });
+    setShareEnabled(Boolean(data.user.shareEnabled));
   }
   useEffect(() => { load(); }, []);
 
@@ -108,7 +124,62 @@ export default function SettingsPage() {
     setCurrentPassword("");
     setNewPassword("");
     setUser((u) => ({ ...u, hasPassword: true }));
-    flash(lang === "bn" ? "Password বদলে গেছে।" : data.message || "Password changed.");
+    flash(lang === "bn" ? "Password বদলে গেছে। অন্য Device-গুলো থেকে Logout হয়ে গেছে।" : data.message || "Password changed. Other devices have been logged out.");
+  }
+
+  async function savePreferences(e) {
+    e.preventDefault();
+    setBusy("prefs");
+    const r = await fetch("/api/account", {
+      method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ preferences: prefs }),
+    }).catch(() => null);
+    const data = r ? await r.json().catch(() => ({})) : {};
+    setBusy("");
+    if (!r || !r.ok) { flash(data.error || (bn ? "Preferences Save হয়নি। আবার চেষ্টা করুন।" : "Could not save preferences. Please try again."), true); return; }
+    if (data.user) {
+      setUser(data.user);
+      setPrefs({ ...DEFAULT_PREFS, ...(data.user.preferences || prefs), restDays: data.user.preferences?.restDays || prefs.restDays });
+    }
+    flash(bn ? "Preferences Save হয়েছে।" : "Preferences saved.");
+  }
+
+  function toggleRestDay(day) {
+    setPrefs((prev) => ({
+      ...prev,
+      restDays: prev.restDays.includes(day) ? prev.restDays.filter((d) => d !== day) : [...prev.restDays, day].sort((a, b) => a - b),
+    }));
+  }
+
+  async function shareAction(action) {
+    setBusy("share");
+    setCopied(false);
+    const r = await fetch("/api/share", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action }),
+    }).catch(() => null);
+    const data = r ? await r.json().catch(() => ({})) : {};
+    setBusy("");
+    if (!r || !r.ok) { flash(data.error || (bn ? "Share বদলানো যায়নি। আবার চেষ্টা করুন।" : "Could not update sharing. Please try again."), true); return; }
+    setShareEnabled(Boolean(data.shareEnabled));
+    if (data.shareEnabled && data.sharePath) {
+      setShareUrl(`${window.location.origin}${data.sharePath.startsWith("/") ? "" : "/"}${data.sharePath}`);
+      flash(bn ? "Share Link চালু হয়েছে। Link-টা Copy করে পাঠাতে পারেন।" : "Share link is on. Copy it and send it to anyone.");
+    } else {
+      setShareUrl("");
+      flash(bn ? "Share বন্ধ হয়েছে। পুরোনো Link আর কাজ করবে না।" : "Sharing is off. The old link will no longer work.");
+    }
+  }
+
+  async function copyShareUrl() {
+    if (!shareUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+    } catch {
+      const input = document.getElementById("settings-share-url");
+      if (input) { input.focus(); input.select(); }
+    }
   }
 
   async function exportData() {
@@ -135,11 +206,7 @@ export default function SettingsPage() {
     const data = await r.json().catch(() => ({}));
     setBusy("");
     if (!r.ok) { flash(data.error || "Failed.", true); return; }
-    try {
-      Object.keys(localStorage)
-        .filter((k) => k.startsWith("goal-tracker-cache-") || k.startsWith("goal-note-"))
-        .forEach((k) => localStorage.removeItem(k));
-    } catch {}
+    clearBrowserData();
     router.push("/");
     router.refresh();
   }
@@ -180,7 +247,7 @@ export default function SettingsPage() {
                   </span>
                   {user.createdAt && (
                     <span className="rounded-full border border-white/20 bg-white/5 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-cream-100/80">
-                      {lang === "bn" ? "যোগ দিয়েছেন" : "Joined"} {new Date(user.createdAt).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB")}
+                      {lang === "bn" ? "যোগ দিয়েছেন" : "Joined"} {bnDigits(new Date(user.createdAt).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB"), lang)}
                     </span>
                   )}
                 </div>
@@ -199,7 +266,7 @@ export default function SettingsPage() {
                 ].map(([icon, label, value], i) => (
                   <div key={label} className={`rounded-3xl p-4 text-center ${["bg-volt-400 text-ink-900", "bg-cream-50 text-ink-900", "bg-ember-500 text-white", "bg-white/10 text-white"][i % 4]}`}>
                     <p className="text-xl">{icon}</p>
-                    <p className="display mt-1 text-2xl">{value}</p>
+                    <p className="display mt-1 text-2xl">{bnDigits(value, lang)}</p>
                     <p className="text-[10px] font-extrabold uppercase tracking-widest opacity-70">{label}</p>
                   </div>
                 ))}
@@ -248,6 +315,11 @@ export default function SettingsPage() {
                     : "You signed in with Google, so you have no password yet. Set one here to also log in with email and password."}
                 </p>
               )}
+              {user.hasPassword && (
+                <p className="mt-2 text-sm font-semibold text-ink-900/60">
+                  {bn ? "Password বদলালে অন্য Device-গুলো থেকে Logout হয়ে যাবে। এই Device-এ Login থাকবে।" : "Changing your password logs out your other devices. This device stays logged in."}
+                </p>
+              )}
               <form onSubmit={changePassword} className="mt-4 grid gap-4">
                 {user.hasPassword && (
                   <PasswordField
@@ -270,6 +342,110 @@ export default function SettingsPage() {
                 </button>
               </form>
             </section>
+          </div>
+
+
+          <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
+            <section className="panel rounded-[2rem] p-6 sm:p-7">
+              <h2 className="font-display text-lg font-black uppercase text-ink-900">🔔 {bn ? "Reminder ও Preferences" : "Reminders & preferences"}</h2>
+              <form onSubmit={savePreferences} className="mt-4 grid gap-5">
+                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-ink-900/5 px-4 py-3">
+                  <span className="text-sm font-bold text-ink-900">{bn ? "প্রতিদিন Reminder" : "Daily reminder"}</span>
+                  <input type="checkbox" checked={prefs.reminderEnabled} onChange={(e) => setPrefs({ ...prefs, reminderEnabled: e.target.checked })} className="h-5 w-5 shrink-0" />
+                </label>
+                <div className="w-full">
+                  <label htmlFor="settings-reminder-time" className="field-label">{bn ? "Reminder-এর সময়" : "Reminder time"}</label>
+                  <input id="settings-reminder-time" type="time" value={prefs.reminderTime || "20:00"} disabled={!prefs.reminderEnabled} onChange={(e) => setPrefs({ ...prefs, reminderTime: e.target.value })} className="field w-full disabled:opacity-50" />
+                </div>
+                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-ink-900/5 px-4 py-3">
+                  <span className="text-sm font-bold text-ink-900">{bn ? "সাপ্তাহিক Report Email" : "Weekly report email"}</span>
+                  <input type="checkbox" checked={prefs.weeklyReportEnabled} onChange={(e) => setPrefs({ ...prefs, weeklyReportEnabled: e.target.checked })} className="h-5 w-5 shrink-0" />
+                </label>
+                <div className="w-full">
+                  <label htmlFor="settings-timezone" className="field-label">{bn ? "Timezone" : "Timezone"}</label>
+                  <select id="settings-timezone" value={prefs.timezone || "Asia/Dhaka"} onChange={(e) => setPrefs({ ...prefs, timezone: e.target.value })} className="field w-full">
+                    {(TIMEZONES.includes(prefs.timezone) ? TIMEZONES : [prefs.timezone, ...TIMEZONES]).filter(Boolean).map((tz) => (
+                      <option key={tz} value={tz}>{tz}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <span className="field-label">{bn ? "সাপ্তাহিক ছুটির দিন" : "Weekly rest days"}</span>
+                  <div className="flex flex-wrap gap-2">
+                    {REST_DAY_ORDER.map((day) => {
+                      const active = prefs.restDays.includes(day);
+                      return (
+                        <label key={day} className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-bold transition ${active ? "border-volt-500 bg-volt-400 text-ink-900" : "border-ink-900/20 bg-cream-50 text-ink-900 hover:border-ink-900"}`}>
+                          <input type="checkbox" checked={active} onChange={() => toggleRestDay(day)} className="h-4 w-4" />
+                          {REST_DAY_LABELS[bn ? "bn" : "en"][day]}
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-1.5 text-xs font-semibold text-ink-900/60">
+                    {bn ? "ছুটির দিনে Streak ভাঙবে না।" : "Rest days will not break your streak."}
+                  </p>
+                </div>
+                <button type="submit" disabled={busy === "prefs"} className="grad-btn h-12 w-full rounded-full font-display text-sm font-black uppercase disabled:opacity-50">
+                  {busy === "prefs" ? "..." : bn ? "Preferences Save করুন" : "Save preferences"}
+                </button>
+              </form>
+            </section>
+
+            <div className="grid gap-5">
+              <section className="panel rounded-[2rem] p-6 sm:p-7">
+                <h2 className="font-display text-lg font-black uppercase text-ink-900">🌙 {bn ? "Dark Mode" : "Dark mode"}</h2>
+                <p className="mt-1.5 text-sm text-ink-900/60">
+                  {bn ? "রাতে চোখের জন্য আরামদায়ক। পছন্দ এই Browser-এ Save থাকে।" : "Easier on the eyes at night. Your choice is saved in this browser."}
+                </p>
+                <button type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-pressed={theme === "dark"} className="ghost-btn mt-4 w-full rounded-full py-3 font-display text-sm font-black uppercase">
+                  {theme === "dark" ? (bn ? "☀ Light Mode চালু করুন" : "☀ Switch to light mode") : (bn ? "🌙 Dark Mode চালু করুন" : "🌙 Switch to dark mode")}
+                </button>
+                <Link href="/report" className="grad-btn mt-3 block w-full rounded-full py-3 text-center font-display text-sm font-black uppercase">
+                  📊 {bn ? "মাসিক Report দেখুন" : "View monthly report"}
+                </Link>
+              </section>
+
+              <section className="panel rounded-[2rem] p-6 sm:p-7">
+                <h2 className="font-display text-lg font-black uppercase text-ink-900">🔗 {bn ? "অগ্রগতি Share করুন" : "Share your progress"}</h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-900/60">
+                  {bn
+                    ? "Share Link থাকলে যে কেউ আপনার Goal, Streak আর কাজের ঘণ্টা দেখতে পারবে। Note, Diary আর Email কখনো Share হবে না।"
+                    : "With a share link, anyone can see your goals, streaks and hours. Notes, diary entries and your email are never shared."}
+                </p>
+                {shareEnabled && shareUrl && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <input id="settings-share-url" type="text" readOnly value={shareUrl} onFocus={(e) => e.target.select()} className="field min-w-0 flex-1" aria-label={bn ? "Share Link" : "Share link"} />
+                    <button type="button" onClick={copyShareUrl} className="grad-btn shrink-0 rounded-full px-5 py-3 text-sm font-black uppercase">
+                      {copied ? (bn ? "Copy হয়েছে ✓" : "Copied ✓") : (bn ? "Copy করুন" : "Copy")}
+                    </button>
+                  </div>
+                )}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {!shareEnabled ? (
+                    <button type="button" disabled={busy === "share"} onClick={() => shareAction("enable")} className="grad-btn rounded-full px-6 py-3 font-display text-sm font-black uppercase disabled:opacity-50">
+                      {busy === "share" ? "..." : bn ? "Share Link চালু করুন" : "Turn on share link"}
+                    </button>
+                  ) : (
+                    <>
+                      {!shareUrl && (
+                        <button type="button" disabled={busy === "share"} onClick={() => shareAction("enable")} className="grad-btn rounded-full px-6 py-3 font-display text-sm font-black uppercase disabled:opacity-50">
+                          {busy === "share" ? "..." : bn ? "নতুন Share Link বানান" : "Create a new share link"}
+                        </button>
+                      )}
+                      <button type="button" disabled={busy === "share"} onClick={() => shareAction("disable")} className="rounded-full border border-red-300 bg-red-500/10 px-6 py-3 font-display text-sm font-black uppercase text-red-700 transition hover:bg-red-500/20 disabled:opacity-50">
+                        {busy === "share" ? "..." : bn ? "Share বন্ধ করুন" : "Turn off sharing"}
+                      </button>
+                    </>
+                  )}
+                </div>
+                {shareEnabled && (
+                  <p className="mt-3 text-xs font-bold text-ink-900/60">
+                    {bn ? "Share এখন চালু আছে। বন্ধ করলেই পুরোনো Link কাজ করা থামিয়ে দেবে।" : "Sharing is currently on. Turning it off stops the old link from working."}
+                  </p>
+                )}
+              </section>
+            </div>
           </div>
 
           <section className="mt-5 rounded-[2rem] border border-red-200 bg-red-50 p-6 sm:p-7">

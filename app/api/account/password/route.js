@@ -1,17 +1,25 @@
 import bcrypt from "bcryptjs";
-import { getCurrentUser, jsonError } from "@/lib/auth";
+import { getCurrentUser, jsonError, serverError, setAuthCookie } from "@/lib/auth";
 
 export async function POST(req) {
-  const me = await getCurrentUser();
-  if (!me) return jsonError("Please log in first.", 401);
-  const body = await req.json().catch(() => ({}));
-  const newPassword = body.newPassword || "";
-  if (newPassword.length < 6) return jsonError("New password must be at least 6 characters.");
-  if (me.passwordHash) {
-    if (!body.currentPassword) return jsonError("Enter your current password.");
-    if (!(await bcrypt.compare(body.currentPassword, me.passwordHash))) return jsonError("Current password is wrong.", 401);
-  }
-  me.passwordHash = await bcrypt.hash(newPassword, 10);
-  await me.save();
-  return Response.json({ ok: true, message: me.provider === "google" ? "Password set. You can now log in with email and password too." : "Password changed." });
+  try {
+    const me = await getCurrentUser();
+    if (!me) return jsonError("Please log in first.", 401);
+    const body = await req.json().catch(() => ({}));
+    const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
+    if (newPassword.length < 6) return jsonError("New password must be at least 6 characters.");
+    const hadPassword = !!me.passwordHash;
+    if (hadPassword) {
+      if (!body.currentPassword) return jsonError("Enter your current password.");
+      if (!(await bcrypt.compare(body.currentPassword, me.passwordHash))) return jsonError("Current password is wrong.", 401);
+    }
+    me.passwordHash = await bcrypt.hash(newPassword, 10);
+    me.tokenVersion = (me.tokenVersion || 0) + 1;
+    await me.save();
+    await setAuthCookie(me);
+    return Response.json({
+      ok: true,
+      message: hadPassword ? "Password changed." : "Password set. You can now log in with email and password too.",
+    });
+  } catch (e) { return serverError(e, "Could not change your password. Please try again."); }
 }

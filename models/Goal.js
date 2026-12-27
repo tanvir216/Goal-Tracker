@@ -5,15 +5,21 @@ const BlockSchema = new mongoose.Schema({
 }, { _id: false });
 
 const DaySchema = new mongoose.Schema({
-  date: String, // YYYY-MM-DD
+  date: String,
   done: { type: [String], default: [] },
   minutes: { type: mongoose.Schema.Types.Mixed, default: {} },
   totalMinutes: { type: Number, default: 0 },
   note: { type: String, default: "" },
+  mood: { type: String, default: "" },
+  diary: { type: String, default: "" },
 }, { _id: false });
 
 const MilestoneSchema = new mongoose.Schema({
   id: String, title: String, date: String, done: { type: Boolean, default: false },
+}, { _id: false });
+
+const TopicSchema = new mongoose.Schema({
+  id: String, title: String, done: { type: Boolean, default: false },
 }, { _id: false });
 
 const GoalSchema = new mongoose.Schema({
@@ -29,6 +35,7 @@ const GoalSchema = new mongoose.Schema({
   blocks: { type: [BlockSchema], default: [] },
   days: { type: [DaySchema], default: [] },
   milestones: { type: [MilestoneSchema], default: [] },
+  topics: { type: [TopicSchema], default: [] },
   ielts: { type: mongoose.Schema.Types.Mixed, default: null },
   archived: { type: Boolean, default: false },
 }, { timestamps: true });

@@ -2,7 +2,7 @@
 import { t } from "@/lib/i18n";
 import { uid } from "@/lib/templates";
 import { MAX_TASKS, MAX_TASK_MINUTES, MAX_TASK_TITLE } from "@/lib/blocks";
-import { fmtHours } from "@/lib/stats";
+import { bnDigits, fmtHours } from "@/lib/stats";
 
 export default function TaskEditor({ blocks, onChange, lang }) {
   const total = blocks.reduce((s, b) => s + (Number(b.minutes) || 0), 0);
@@ -24,7 +24,7 @@ export default function TaskEditor({ blocks, onChange, lang }) {
     <div className="grid gap-3">
       {blocks.map((block, index) => (
         <div key={block.id} className="flex flex-wrap items-center gap-2 rounded-3xl border border-ink-900/10 bg-ink-900/5 px-3 py-3">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink-900 text-xs font-black text-volt-300">{index + 1}</span>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink-900 text-xs font-black text-volt-300">{bnDigits(index + 1, lang)}</span>
           <input
             type="text"
             value={block.title}
@@ -70,7 +70,7 @@ export default function TaskEditor({ blocks, onChange, lang }) {
           + {t(lang, "addTask")}
         </button>
         <span className="ml-auto rounded-full bg-volt-400 px-3.5 py-1.5 text-xs font-black text-ink-900">
-          {t(lang, "taskTotal")}: {fmtHours(total)} · {blocks.length}/{MAX_TASKS}
+          {t(lang, "taskTotal")}: {bnDigits(fmtHours(total, lang), lang)} · {bnDigits(blocks.length, lang)}/{bnDigits(MAX_TASKS, lang)}
         </span>
       </div>
     </div>

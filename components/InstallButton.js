@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "./Providers";
 import { useInstall } from "./useInstall";
+import { bnDigits } from "@/lib/stats";
 
 export default function InstallButton({ variant = "nav" }) {
   const { lang } = useLang();
@@ -81,7 +82,7 @@ export default function InstallButton({ variant = "nav" }) {
           <span className="mt-4 grid gap-2.5">
             {steps.map((step, index) => (
               <span key={step} className="flex items-start gap-2.5 text-sm font-semibold text-ink-900/85">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-volt-400 text-xs font-black text-ink-900">{index + 1}</span>
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-volt-400 text-xs font-black text-ink-900">{bnDigits(index + 1, lang)}</span>
                 <span>{step}</span>
               </span>
             ))}

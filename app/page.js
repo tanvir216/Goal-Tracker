@@ -5,6 +5,7 @@ import TopBar from "@/components/TopBar";
 import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
 import { TEMPLATES } from "@/lib/templates";
+import { bnDigits } from "@/lib/stats";
 
 function PreviewCard({ lang }) {
   const bars = [38, 55, 42, 70, 62, 88, 76];
@@ -15,18 +16,18 @@ function PreviewCard({ lang }) {
       <div className="pitch-art relative h-52 text-white">
         <div className="relative flex h-full flex-col p-5">
           <div className="flex items-start justify-between gap-3">
-            <span className="sticker bg-volt-400 text-ink-900">🎓 IELTS Band 8.0</span>
-            <span className="rounded-full bg-cream-50/95 px-3 py-1 text-xs font-black text-ink-900">★ 72% {t(lang, "todayTotal")}</span>
+            <span className="sticker bg-volt-400 text-ink-900">🎓 IELTS Band {bnDigits("8.0", lang)}</span>
+            <span className="rounded-full bg-cream-50/95 px-3 py-1 text-xs font-black text-ink-900">★ {bnDigits("72%", lang)} {t(lang, "todayTotal")}</span>
           </div>
           <div className="mt-auto flex items-end justify-between gap-3">
             <div>
               <p className="text-[11px] font-extrabold uppercase tracking-[0.25em] text-volt-300">
                 {lang === "bn" ? "আজকের অভিযান · Live" : "Today's expedition · Live"}
               </p>
-              <p className="display mt-1 text-2xl text-white">🔥 12 {t(lang, "streak")}</p>
+              <p className="display mt-1 text-2xl text-white">🔥 {bnDigits(12, lang)} {t(lang, "streak")}</p>
             </div>
             <p className="shrink-0 rotate-[-2deg] rounded-2xl bg-ember-500 px-3 py-2 text-center leading-none text-white shadow-lg">
-              <span className="block text-base font-black">18.5h</span>
+              <span className="block text-base font-black">{bnDigits("18.5h", lang)}</span>
               <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-widest">{t(lang, "thisWeek")}</span>
             </p>
           </div>
@@ -41,7 +42,7 @@ function PreviewCard({ lang }) {
             </svg>
             <div className="absolute inset-0 grid place-items-center text-center">
               <div>
-                <p className="display text-xl text-ink-900">72%</p>
+                <p className="display text-xl text-ink-900">{bnDigits("72%", lang)}</p>
                 <p className="text-[10px] font-bold uppercase tracking-wider text-ink-900/50">{t(lang, "todayTotal")}</p>
               </div>
             </div>
@@ -51,12 +52,12 @@ function PreviewCard({ lang }) {
               {[["Grammar · 35m", true], ["Listening · 45m", true], ["Writing · 55m", false]].map(([name, done]) => (
                 <p key={name} className="flex items-center gap-2 font-bold text-ink-900/80">
                   <span className={`grid h-6 w-6 place-items-center rounded-lg text-[11px] font-black ${done ? "bg-volt-400 text-ink-900" : "border-2 border-ink-900/20 text-transparent"}`}>✓</span>
-                  <span className={done ? "line-through opacity-55" : ""}>{name}</span>
+                  <span className={done ? "line-through opacity-55" : ""}>{bnDigits(name, lang)}</span>
                 </p>
               ))}
             </div>
             <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold text-ink-900/70">
-              <span className="rounded-full bg-ink-900/5 px-3 py-1">4h / {lang === "bn" ? "দিন" : "day"}</span>
+              <span className="rounded-full bg-ink-900/5 px-3 py-1">{bnDigits("4h", lang)} / {lang === "bn" ? "দিন" : "day"}</span>
               <span className="rounded-full bg-volt-400/25 px-3 py-1 text-ink-800">✓ {t(lang, "weekly")}</span>
             </div>
           </div>
@@ -64,7 +65,7 @@ function PreviewCard({ lang }) {
         <div className="mt-5 rounded-3xl bg-ink-900/5 p-4">
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-xs font-black uppercase tracking-[0.2em] text-ink-900/50">📊 {t(lang, "report")}</p>
-            <p className="display text-lg text-ink-900">18.5 {t(lang, "hours")}</p>
+            <p className="display text-lg text-ink-900">{bnDigits("18.5", lang)} {t(lang, "hours")}</p>
           </div>
           <div className="mt-3 flex h-24 items-end gap-2">
             {bars.map((h, i) => (
@@ -133,9 +134,9 @@ export default function Home() {
               </div>
             </div>
             <div className="mt-10 flex flex-wrap items-center gap-6 text-sm font-bold text-cream-100/70">
-              <span><span className="display text-2xl text-white">7</span> {lang === "bn" ? "Template" : "templates"}</span>
-              <span><span className="display text-2xl text-white">24h</span> {lang === "bn" ? "সপ্তাহে" : "per week"}</span>
-              <span><span className="display text-2xl text-volt-400">0</span> {lang === "bn" ? "দিন বাদ" : "days skipped"}</span>
+              <span><span className="display text-2xl text-white">{bnDigits(7, lang)}</span> {lang === "bn" ? "Template" : "templates"}</span>
+              <span><span className="display text-2xl text-white">{bnDigits("24h", lang)}</span> {lang === "bn" ? "সপ্তাহে" : "per week"}</span>
+              <span><span className="display text-2xl text-volt-400">{bnDigits(0, lang)}</span> {lang === "bn" ? "দিন বাদ" : "days skipped"}</span>
             </div>
           </div>
           <div className="animate-fade-up-delay min-w-0">
@@ -177,7 +178,7 @@ export default function Home() {
                 <div className="relative flex h-full flex-col p-5">
                   <div className="flex items-start justify-between gap-3">
                     <span className="sticker bg-volt-400 text-ink-900">{tpl.icon} {tpl.key}</span>
-                    <span className="rounded-full bg-cream-50/95 px-3 py-1 text-xs font-black text-ink-900">★ {tpl.blocks().length} {lang === "bn" ? "কাজ/দিন" : "blocks/day"}</span>
+                    <span className="rounded-full bg-cream-50/95 px-3 py-1 text-xs font-black text-ink-900">★ {bnDigits(tpl.blocks().length, lang)} {lang === "bn" ? "কাজ/দিন" : "blocks/day"}</span>
                   </div>
                   <div className="mt-auto flex items-end justify-between gap-3">
                     <div className="min-w-0">
@@ -185,7 +186,7 @@ export default function Home() {
                       <h3 className="display mt-1 truncate text-xl text-white">{lang === "bn" ? tpl.titleBn : tpl.titleEn}</h3>
                     </div>
                     <p className="shrink-0 rotate-[-2deg] rounded-2xl bg-ember-500 px-3 py-2 text-center leading-none text-white shadow-lg">
-                      <span className="block text-base font-black">{Math.round(tpl.blocks().reduce((s, b) => s + b.minutes, 0) / 6) / 10}h</span>
+                      <span className="block text-base font-black">{bnDigits(`${Math.round(tpl.blocks().reduce((s, b) => s + b.minutes, 0) / 6) / 10}h`, lang)}</span>
                       <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-widest">{lang === "bn" ? "প্রতিদিন" : "per day"}</span>
                     </p>
                   </div>
@@ -226,21 +227,21 @@ export default function Home() {
             </div>
           </div>
           <div className="rounded-[2rem] bg-volt-400 p-8 text-ink-900">
-            <p className="display text-5xl">🔥 12</p>
+            <p className="display text-5xl">🔥 {bnDigits(12, lang)}</p>
             <h3 className="headline mt-3 text-2xl">{lang === "bn" ? "দিনের ধারা" : "Day streak"}</h3>
             <p className="mt-2 text-sm font-semibold leading-relaxed text-ink-900/70">
               {lang === "bn" ? "Streak, Heatmap আর Badge — ধারা ভাঙতে মন চাইবে না।" : "Streaks, a heatmap and badges make the chain hard to break."}
             </p>
           </div>
           <div className="panel rounded-[2rem] p-8">
-            <p className="display text-4xl text-ember-500">⏱️ 25m</p>
+            <p className="display text-4xl text-ember-500">⏱️ {bnDigits("25m", lang)}</p>
             <h3 className="headline mt-3 text-2xl text-ink-900">{lang === "bn" ? "Focus Timer" : "Focus timer"}</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-900/60">
-              {lang === "bn" ? "15, 25, 45 বা 60 মিনিটের Timer চালিয়ে মন দিয়ে কাজ করুন।" : "Run a 15, 25, 45 or 60 minute timer and work with focus."}
+              {lang === "bn" ? `${bnDigits("15, 25, 45", lang)} বা ${bnDigits(60, lang)} মিনিটের Timer চালিয়ে মন দিয়ে কাজ করুন।` : "Run a 15, 25, 45 or 60 minute timer and work with focus."}
             </p>
           </div>
           <div className="panel rounded-[2rem] p-8">
-            <p className="display text-4xl text-ink-900">🎓 8.0</p>
+            <p className="display text-4xl text-ink-900">🎓 {bnDigits("8.0", lang)}</p>
             <h3 className="headline mt-3 text-2xl text-ink-900">{lang === "bn" ? "IELTS অংশ" : "IELTS section"}</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-900/60">
               {lang === "bn" ? "Score, দুর্বল Skill, Grammar, Vocabulary, Error Log আর Roadmap।" : "Scores, weakest skills, grammar, vocabulary, error log and roadmap."}
@@ -260,8 +261,8 @@ export default function Home() {
         <div className="grid gap-5 md:grid-cols-3">
           {steps.map(([num, title, sub]) => (
             <div key={num} className="relative overflow-hidden rounded-[2rem] border border-ink-900/10 bg-cream-50 p-8">
-              <span className="display absolute -right-2 -top-4 text-8xl text-ink-900/5">{num}</span>
-              <span className="sticker relative bg-ink-900 text-volt-300">Step {num}</span>
+              <span className="display absolute -right-2 -top-4 text-8xl text-ink-900/5">{bnDigits(num, lang)}</span>
+              <span className="sticker relative bg-ink-900 text-volt-300">Step {bnDigits(num, lang)}</span>
               <h3 className="headline relative mt-5 text-2xl text-ink-900">{title}</h3>
               <p className="relative mt-2 text-sm leading-relaxed text-ink-900/60">{sub}</p>
             </div>

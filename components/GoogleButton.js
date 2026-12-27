@@ -23,7 +23,7 @@ export default function GoogleButton() {
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ credential: res.credential }),
           });
-          const data = await r.json();
+          const data = await r.json().catch(() => ({}));
           if (!r.ok) { setMsg(data.error || "Google sign-in failed."); return; }
           router.push("/dashboard"); router.refresh();
         },
@@ -49,7 +49,7 @@ export default function GoogleButton() {
   return (
     <div className="flex w-full flex-col items-center gap-2">
       <div ref={ref} className="flex w-full justify-center overflow-hidden" />
-      {msg && <p className="text-sm font-semibold text-red-600">{msg}</p>}
+      {msg && <p role="alert" className="text-sm font-semibold text-red-600">{msg}</p>}
     </div>
   );
 }

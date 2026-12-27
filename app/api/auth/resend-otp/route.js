@@ -1,16 +1,22 @@
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
-import { jsonError } from "@/lib/auth";
+import { jsonError, serverError } from "@/lib/auth";
 import { isMailConfigured } from "@/lib/mailer";
 import { issueOtp, isEmailVerified } from "@/lib/otp";
+import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function POST(req) {
   try {
-    const { email } = await req.json();
-    if (!email?.trim()) return jsonError("Email is required.");
+    const body = await req.json().catch(() => ({}));
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    if (!email) return jsonError("Email is required.");
+    const limited = await checkRateLimit(req, "resend-otp", email, 5, 60 * 60);
+    if (!limited.ok) return rateLimitResponse(limited.retryAfter);
+    const byIp = await checkRateLimit(req, "resend-otp-ip", "", 20, 60 * 60);
+    if (!byIp.ok) return rateLimitResponse(byIp.retryAfter);
     if (!isMailConfigured()) return jsonError("Email sending is not set up yet.", 503);
     await connectDB();
-    const user = await User.findOne({ email: email.trim().toLowerCase() });
+    const user = await User.findOne({ email });
     if (!user || isEmailVerified(user) || user.disabled) {
       return Response.json({ ok: true, resendWait: 60 });
     }
@@ -20,5 +26,5 @@ export async function POST(req) {
     }
     if (!result.sent) return jsonError("Could not send the code. Please try again in a minute.", 502);
     return Response.json({ ok: true, resendWait: result.wait });
-  } catch (e) { return jsonError(e.message || "Could not send the code.", 500); }
+  } catch (e) { return serverError(e, "Could not send the code. Please try again."); }
 }

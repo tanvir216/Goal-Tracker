@@ -46,6 +46,7 @@ export default function Footer() {
               <Link href="/login" className="w-fit transition hover:translate-x-1 hover:text-volt-300">{t(lang, "login")}</Link>
               <Link href="/signup" className="w-fit transition hover:translate-x-1 hover:text-volt-300">{t(lang, "signup")}</Link>
               <Link href="/settings" className="w-fit transition hover:translate-x-1 hover:text-volt-300">Settings</Link>
+              <Link href="/report" className="w-fit transition hover:translate-x-1 hover:text-volt-300">{lang === "bn" ? "মাসিক Report" : "Monthly report"}</Link>
             </div>
           </div>
           <div>

@@ -1,16 +1,33 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import TopBar from "@/components/TopBar";
 import IeltsPanel from "@/components/IeltsPanel";
 import TaskEditor from "@/components/TaskEditor";
 import { validateBlocks } from "@/lib/blocks";
 import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
-import { TEMPLATES, emptyIelts, uid } from "@/lib/templates";
-import { dateStr, addDays, minutesBetween, weekRange, streak, fmtHours, goalProgress, daysLeft, badges } from "@/lib/stats";
+import { TEMPLATES, emptyIelts, seedTopics, uid } from "@/lib/templates";
+import { dateStr, addDays, minutesBetween, weekRange, streak, fmtHours, goalProgress, daysLeft, badges, bnDigits, fmtDate, fmtMinutes, autoPlanMilestones, isRestDay } from "@/lib/stats";
+import { mergeGoal } from "@/lib/merge";
 import { fetchMe } from "@/lib/session";
 
+const MOODS = ["😀", "🙂", "😐", "😔", "😫"];
+const ICON_CHOICES = ["🎓", "🏫", "💻", "🗣️", "🏃", "💼", "🎯", "📚", "🎨", "💰"];
+const COLOR_CHOICES = ["#a8e61e", "#2563eb", "#db2777", "#ea580c", "#ff6b00", "#0f766e", "#7c3aed"];
+const queueKey = (email) => `goal-tracker-queue-${email}`;
+const cacheKey = (email) => `goal-tracker-cache-${email}`;
+
+function readQueue(email) {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(queueKey(email)) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch { return []; }
+}
+function writeQueue(email, queue) {
+  try { localStorage.setItem(queueKey(email), JSON.stringify(queue)); } catch {}
+}
 
 function SummitCheck({ checked, onChange, children }) {
   return (
@@ -28,17 +45,417 @@ export default function Dashboard() {
   const [goals, setGoals] = useState([]);
   const [activeId, setActiveId] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [saveState, setSaveState] = useState("");
+  const [loadError, setLoadError] = useState(false);
+  const [isOffline, setIsOffline] = useState(false);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [saveInfo, setSaveInfo] = useState({ kind: "", goalId: null, time: "" });
   const [copied, setCopied] = useState(false);
-  const [timer, setTimer] = useState({ seconds: 25 * 60, running: false });
-  const saveTimers = useRef({});
+  const [today, setToday] = useState(() => dateStr());
+  const [selectedDate, setSelectedDate] = useState(() => dateStr());
+  const [minuteDrafts, setMinuteDrafts] = useState({});
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState({ template: "ielts", title: "", startDate: dateStr(), endDate: "" });
   const [draftBlocks, setDraftBlocks] = useState(() => TEMPLATES[0].blocks());
   const [createError, setCreateError] = useState("");
+  const [creating, setCreating] = useState(false);
   const [editingTasks, setEditingTasks] = useState(false);
   const [taskDraft, setTaskDraft] = useState([]);
   const [taskError, setTaskError] = useState("");
+  const [editOpen, setEditOpen] = useState(false);
+  const [editDraft, setEditDraft] = useState(null);
+  const [newMilestone, setNewMilestone] = useState({ title: "", date: "" });
+  const [editingMilestoneId, setEditingMilestoneId] = useState(null);
+  const [milestoneDraft, setMilestoneDraft] = useState({ title: "", date: "" });
+  const [newTopic, setNewTopic] = useState("");
+  const [timerSeconds, setTimerSeconds] = useState(25 * 60);
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [timerPlanned, setTimerPlanned] = useState(25);
+  const [timerTaskId, setTimerTaskId] = useState("");
+  const [customMinutes, setCustomMinutes] = useState("");
+  const [timerDoneMsg, setTimerDoneMsg] = useState("");
+
+  const goalsRef = useRef([]);
+  const userRef = useRef(null);
+  const langRef = useRef(lang);
+  const todayRef = useRef(today);
+  const selectedDateRef = useRef(selectedDate);
+  const activeIdRef = useRef(activeId);
+  const saveTimers = useRef({});
+  const retryTimers = useRef({});
+  const latestRef = useRef({});
+  const dirtyRef = useRef({});
+  const baseRef = useRef({});
+  const inFlightRef = useRef(new Set());
+  const rerunRef = useRef(new Set());
+  const unsavedRef = useRef(new Set());
+  const endsAtRef = useRef(0);
+  const remainingMsRef = useRef(25 * 60 * 1000);
+  const plannedRef = useRef(25);
+  const timerTaskRef = useRef("");
+  const timerRunningRef = useRef(false);
+  const finishTimerRef = useRef(() => {});
+
+  langRef.current = lang;
+  todayRef.current = today;
+  selectedDateRef.current = selectedDate;
+  activeIdRef.current = activeId;
+  timerTaskRef.current = timerTaskId;
+  timerRunningRef.current = timerRunning;
+
+  const restDays = user?.preferences?.restDays || [];
+  const liveGoals = goals.filter((g) => !g.archived);
+  const archivedGoals = goals.filter((g) => g.archived);
+  const active = goals.find((g) => g._id === activeId) || liveGoals[0] || goals[0] || null;
+
+  function syncPending() {
+    if (userRef.current) setPendingCount(readQueue(userRef.current.email).length);
+  }
+  function enqueue(snapshot) {
+    if (!userRef.current || !snapshot?._id) return;
+    const queue = readQueue(userRef.current.email).filter((g) => g._id !== snapshot._id);
+    queue.push(snapshot);
+    writeQueue(userRef.current.email, queue);
+    syncPending();
+  }
+  function dequeue(id) {
+    if (!userRef.current) return;
+    writeQueue(userRef.current.email, readQueue(userRef.current.email).filter((g) => g._id !== id));
+    syncPending();
+  }
+  function applyLocalGoal(goal) {
+    const exists = goalsRef.current.some((g) => g._id === goal._id);
+    const next = exists ? goalsRef.current.map((g) => (g._id === goal._id ? goal : g)) : [...goalsRef.current, goal];
+    goalsRef.current = next;
+    setGoals(next);
+  }
+  function applyUpdatedAt(id, updatedAt) {
+    if (!updatedAt) return;
+    const next = goalsRef.current.map((g) => (g._id === id ? { ...g, updatedAt } : g));
+    goalsRef.current = next;
+    setGoals(next);
+  }
+
+  async function putSnapshot(snapshot) {
+    let current = snapshot;
+    let merged = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const body = { ...current, _baseUpdatedAt: baseRef.current[current._id] ?? current.updatedAt };
+      const r = await fetch(`/api/goals/${current._id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok) return { ok: true, goal: data.goal || current, merged };
+      if (r.status === 409 && data.goal) {
+        baseRef.current[current._id] = data.goal.updatedAt;
+        merged = mergeGoal(current, data.goal);
+        current = merged;
+        continue;
+      }
+      return { ok: false, status: r.status, error: data.error, merged };
+    }
+    return { ok: false, status: 409, error: "conflict", merged };
+  }
+
+  async function flushSave(id, attempt = 0) {
+    if (inFlightRef.current.has(id)) { rerunRef.current.add(id); return; }
+    const snapshot = latestRef.current[id];
+    if (!snapshot) return;
+    const version = dirtyRef.current[id] || 0;
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      enqueue(snapshot);
+      setSaveInfo({ kind: "pending", goalId: id, time: "" });
+      return;
+    }
+    inFlightRef.current.add(id);
+    setSaveInfo({ kind: "saving", goalId: id, time: "" });
+    let result;
+    try {
+      result = await putSnapshot(snapshot);
+    } catch {
+      inFlightRef.current.delete(id);
+      enqueue(latestRef.current[id] || snapshot);
+      setSaveInfo({ kind: "pending", goalId: id, time: "" });
+      return;
+    }
+    inFlightRef.current.delete(id);
+    if (result.ok) {
+      baseRef.current[id] = result.goal.updatedAt;
+      dequeue(id);
+      const changed = (dirtyRef.current[id] || 0) !== version;
+      if (result.merged) {
+        if (changed) {
+          const current = goalsRef.current.find((g) => g._id === id);
+          const remerged = current ? mergeGoal(current, result.merged) : result.merged;
+          applyLocalGoal(remerged);
+          latestRef.current[id] = remerged;
+        } else {
+          applyLocalGoal({ ...result.merged, updatedAt: result.goal.updatedAt });
+        }
+      } else {
+        applyUpdatedAt(id, result.goal.updatedAt);
+      }
+      if (changed || rerunRef.current.has(id)) {
+        rerunRef.current.delete(id);
+        setSaveInfo({ kind: "saving", goalId: id, time: "" });
+        clearTimeout(saveTimers.current[id]);
+        saveTimers.current[id] = setTimeout(() => flushSave(id, 0), 300);
+      } else {
+        unsavedRef.current.delete(id);
+        setSaveInfo({ kind: "saved", goalId: id, time: new Date().toLocaleTimeString(langRef.current === "bn" ? "bn-BD" : "en-GB") });
+      }
+      return;
+    }
+    if (result.status === 404) {
+      dequeue(id);
+      unsavedRef.current.delete(id);
+      setSaveInfo({ kind: "failed", goalId: id, time: "" });
+      return;
+    }
+    if (attempt < 3) {
+      setSaveInfo({ kind: "saving", goalId: id, time: "" });
+      clearTimeout(retryTimers.current[id]);
+      retryTimers.current[id] = setTimeout(() => flushSave(id, attempt + 1), [2000, 5000, 15000][attempt]);
+    } else {
+      enqueue(latestRef.current[id] || snapshot);
+      setSaveInfo({ kind: "failed", goalId: id, time: "" });
+    }
+  }
+
+  async function flushQueue() {
+    if (!userRef.current || (typeof navigator !== "undefined" && !navigator.onLine)) return;
+    const queue = readQueue(userRef.current.email);
+    for (const snapshot of queue) {
+      if (!snapshot?._id || inFlightRef.current.has(snapshot._id)) continue;
+      inFlightRef.current.add(snapshot._id);
+      let result;
+      try {
+        result = await putSnapshot(snapshot);
+      } catch {
+        inFlightRef.current.delete(snapshot._id);
+        setSaveInfo({ kind: "pending", goalId: snapshot._id, time: "" });
+        break;
+      }
+      inFlightRef.current.delete(snapshot._id);
+      if (result.ok) {
+        baseRef.current[snapshot._id] = result.goal.updatedAt;
+        dequeue(snapshot._id);
+        if (unsavedRef.current.has(snapshot._id)) {
+          applyUpdatedAt(snapshot._id, result.goal.updatedAt);
+        } else if (goalsRef.current.some((g) => g._id === snapshot._id)) {
+          applyLocalGoal({ ...(result.merged || snapshot), updatedAt: result.goal.updatedAt });
+        }
+        setSaveInfo({ kind: "saved", goalId: snapshot._id, time: new Date().toLocaleTimeString(langRef.current === "bn" ? "bn-BD" : "en-GB") });
+      } else if (result.status === 404) {
+        dequeue(snapshot._id);
+      } else {
+        setSaveInfo({ kind: "failed", goalId: snapshot._id, time: "" });
+        break;
+      }
+    }
+    syncPending();
+  }
+
+  function persist(goal) {
+    latestRef.current[goal._id] = goal;
+    dirtyRef.current[goal._id] = (dirtyRef.current[goal._id] || 0) + 1;
+    unsavedRef.current.add(goal._id);
+    setSaveInfo({ kind: typeof navigator !== "undefined" && !navigator.onLine ? "pending" : "saving", goalId: goal._id, time: "" });
+    clearTimeout(saveTimers.current[goal._id]);
+    saveTimers.current[goal._id] = setTimeout(() => flushSave(goal._id, 0), 600);
+  }
+
+  function updateGoal(next) {
+    applyLocalGoal(next);
+    persist(next);
+  }
+
+  function retryFailed() {
+    flushQueue();
+    for (const id of [...unsavedRef.current]) flushSave(id, 0);
+  }
+
+  async function loadGoals(meUser) {
+    try {
+      const r = await fetch("/api/goals", { cache: "no-store" });
+      if (!r.ok) throw new Error("load failed");
+      const data = await r.json().catch(() => ({}));
+      const serverGoals = Array.isArray(data.goals) ? data.goals : [];
+      for (const g of serverGoals) baseRef.current[g._id] = g.updatedAt;
+      const queued = readQueue(meUser.email).filter((q) => serverGoals.some((g) => g._id === q._id));
+      writeQueue(meUser.email, queued);
+      const merged = serverGoals.map((g) => queued.find((q) => q._id === g._id) || g);
+      goalsRef.current = merged;
+      setGoals(merged);
+      setActiveId((prev) => (merged.some((g) => g._id === prev) ? prev : (merged.find((g) => !g.archived) || merged[0])?._id || null));
+      setLoadError(false);
+      syncPending();
+      if (queued.length) setTimeout(() => flushQueue(), 0);
+    } catch {
+      setLoadError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    (async () => {
+      const meUser = await fetchMe();
+      if (!meUser) { router.push("/login"); return; }
+      userRef.current = meUser;
+      setUser(meUser);
+      setIsOffline(typeof navigator !== "undefined" && !navigator.onLine);
+      try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey(meUser.email)) || "[]");
+        if (Array.isArray(cached) && cached.length) {
+          goalsRef.current = cached;
+          setGoals(cached);
+          setActiveId((cached.find((g) => !g.archived) || cached[0])?._id || null);
+          for (const g of cached) baseRef.current[g._id] = g.updatedAt;
+        }
+      } catch {}
+      syncPending();
+      await loadGoals(meUser);
+    })();
+  }, [router]);
+
+  useEffect(() => {
+    if (user && goals.length) {
+      try { localStorage.setItem(cacheKey(user.email), JSON.stringify(goals)); } catch {}
+    }
+  }, [goals, user]);
+
+  useEffect(() => {
+    const onOnline = () => { setIsOffline(false); flushQueue(); for (const id of [...unsavedRef.current]) flushSave(id, 0); };
+    const onOffline = () => setIsOffline(true);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => { window.removeEventListener("online", onOnline); window.removeEventListener("offline", onOffline); };
+  }, []);
+
+  useEffect(() => {
+    const checkDay = () => {
+      const now = dateStr();
+      if (now !== todayRef.current) {
+        if (selectedDateRef.current === todayRef.current) setSelectedDate(now);
+        setToday(now);
+      }
+      if (timerRunningRef.current && endsAtRef.current) {
+        const remaining = endsAtRef.current - Date.now();
+        if (remaining <= 0) finishTimerRef.current();
+        else setTimerSeconds(Math.ceil(remaining / 1000));
+      }
+    };
+    const id = setInterval(checkDay, 30000);
+    window.addEventListener("focus", checkDay);
+    document.addEventListener("visibilitychange", checkDay);
+    return () => { clearInterval(id); window.removeEventListener("focus", checkDay); document.removeEventListener("visibilitychange", checkDay); };
+  }, []);
+
+  useEffect(() => { setMinuteDrafts({}); }, [activeId, selectedDate]);
+
+  useEffect(() => {
+    if (!active) return;
+    if (!(active.blocks || []).some((b) => b.id === timerTaskId)) setTimerTaskId(active.blocks?.[0]?.id || "");
+  }, [active?._id, active?.blocks, timerTaskId]);
+
+  function entryFor(goal, date) {
+    const found = goal.days?.find((d) => d.date === date);
+    if (found) return { done: [], minutes: {}, totalMinutes: 0, note: "", mood: "", diary: "", ...found };
+    let note = "";
+    try { note = localStorage.getItem(`goal-note-${goal._id}-${date}`) || ""; } catch {}
+    return { date, done: [], minutes: {}, totalMinutes: 0, note, mood: "", diary: "" };
+  }
+  function setEntryFor(goal, date, entry) {
+    const days = [...(goal.days || []).filter((d) => d.date !== date), entry].sort((a, b) => a.date.localeCompare(b.date));
+    try { localStorage.setItem(`goal-note-${goal._id}-${date}`, entry.note || ""); } catch {}
+    updateGoal({ ...goal, days });
+  }
+  function withTotal(entry) {
+    return { ...entry, totalMinutes: (entry.done || []).reduce((s, id) => s + (Number(entry.minutes?.[id]) || 0), 0) };
+  }
+  function toggleBlock(goal, block, checked) {
+    const entry = entryFor(goal, selectedDate);
+    const draftValue = minuteDrafts[block.id];
+    const minutesValue = draftValue !== undefined && draftValue !== "" ? Number(draftValue) || 0 : (entry.minutes[block.id] || block.minutes);
+    const done = checked ? [...new Set([...entry.done, block.id])] : entry.done.filter((x) => x !== block.id);
+    setEntryFor(goal, selectedDate, withTotal({ ...entry, done, minutes: { ...entry.minutes, [block.id]: minutesValue } }));
+  }
+  function setBlockMinutes(goal, block, value, entry) {
+    setMinuteDrafts((prev) => ({ ...prev, [block.id]: value }));
+    if (entry.done.includes(block.id)) {
+      setEntryFor(goal, selectedDate, withTotal({ ...entry, minutes: { ...entry.minutes, [block.id]: Number(value) || 0 } }));
+    }
+  }
+
+  function beep() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      [0, 0.35, 0.7].forEach((offset) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = 880;
+        gain.gain.value = 0.15;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + offset);
+        osc.stop(ctx.currentTime + offset + 0.25);
+      });
+    } catch {}
+  }
+
+  function finishTimer() {
+    setTimerRunning(false);
+    timerRunningRef.current = false;
+    setTimerSeconds(0);
+    remainingMsRef.current = 0;
+    beep();
+    const goal = goalsRef.current.find((g) => g._id === activeIdRef.current) || goalsRef.current.find((g) => !g.archived);
+    const block = goal?.blocks?.find((b) => b.id === timerTaskRef.current);
+    if (goal && block) {
+      const date = selectedDateRef.current;
+      const entry = entryFor(goal, date);
+      const existing = entry.done.includes(block.id) ? Number(entry.minutes[block.id]) || 0 : 0;
+      const done = [...new Set([...entry.done, block.id])];
+      setEntryFor(goal, date, withTotal({ ...entry, done, minutes: { ...entry.minutes, [block.id]: existing + plannedRef.current } }));
+    }
+    setTimerDoneMsg(t(langRef.current, "timerDone"));
+  }
+  finishTimerRef.current = finishTimer;
+
+  useEffect(() => {
+    if (!timerRunning) return;
+    const id = setInterval(() => {
+      const remaining = endsAtRef.current - Date.now();
+      if (remaining <= 0) finishTimerRef.current();
+      else setTimerSeconds(Math.ceil(remaining / 1000));
+    }, 250);
+    return () => clearInterval(id);
+  }, [timerRunning]);
+
+  function setTimerPreset(minutes) {
+    const m = Math.max(1, Math.min(600, Math.round(Number(minutes) || 25)));
+    plannedRef.current = m;
+    setTimerPlanned(m);
+    remainingMsRef.current = m * 60 * 1000;
+    setTimerSeconds(m * 60);
+    setTimerRunning(false);
+    setTimerDoneMsg("");
+  }
+  function toggleTimer() {
+    if (timerRunning) {
+      remainingMsRef.current = Math.max(0, endsAtRef.current - Date.now());
+      setTimerRunning(false);
+      return;
+    }
+    if (remainingMsRef.current <= 0) remainingMsRef.current = plannedRef.current * 60 * 1000;
+    endsAtRef.current = Date.now() + remainingMsRef.current;
+    setTimerDoneMsg("");
+    setTimerRunning(true);
+  }
+
   function openCreate(templateKey) {
     const key = templateKey || draft.template;
     const tpl = TEMPLATES.find((x) => x.key === key) || TEMPLATES[6];
@@ -47,95 +464,40 @@ export default function Dashboard() {
     setCreateError("");
     setIsOpen(true);
   }
-  const [newMilestone, setNewMilestone] = useState("");
-  const today = dateStr();
 
-  useEffect(() => {
-    (async () => {
-      const meUser = await fetchMe();
-      if (!meUser) { router.push("/login"); return; }
-      setUser(meUser);
-      const cached = localStorage.getItem(`goal-tracker-cache-${meUser.email}`);
-      if (cached) { try { const g = JSON.parse(cached); setGoals(g); if (g[0]) setActiveId(g[0]._id); } catch {} }
-      const data = await fetch("/api/goals").then((r) => r.json()).catch(() => ({ goals: [] }));
-      setGoals(data.goals || []);
-      if (data.goals?.[0]) setActiveId((prev) => prev || data.goals[0]._id);
-      setLoading(false);
-    })();
-  }, [router]);
-
-  useEffect(() => {
-    if (user && goals.length) localStorage.setItem(`goal-tracker-cache-${user.email}`, JSON.stringify(goals));
-  }, [goals, user]);
-
-  useEffect(() => {
-    if (!timer.running) return;
-    const id = setInterval(() => setTimer((s) => ({ ...s, seconds: Math.max(0, s.seconds - 1), running: s.seconds > 1 })), 1000);
-    return () => clearInterval(id);
-  }, [timer.running]);
-
-  const persist = useCallback((goal) => {
-    setSaveState(t(lang, "saving"));
-    clearTimeout(saveTimers.current[goal._id]);
-    saveTimers.current[goal._id] = setTimeout(async () => {
-      await fetch(`/api/goals/${goal._id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(goal) });
-      setSaveState(`${t(lang, "save")} · ${new Date().toLocaleTimeString()}`);
-    }, 600);
-  }, [lang]);
-
-  const updateGoal = useCallback((next) => {
-    setGoals((prev) => prev.map((g) => (g._id === next._id ? next : g)));
-    persist(next);
-  }, [persist]);
-
-  const active = goals.find((g) => g._id === activeId) || goals[0];
-  const week = weekRange(0), prevWeek = weekRange(-1);
-  const weekMin = minutesBetween(goals, week.from, week.to);
-  const prevMin = minutesBetween(goals, prevWeek.from, prevWeek.to);
-  const monthMin = minutesBetween(goals, today.slice(0, 8) + "01", today);
-  const todayMin = minutesBetween(goals, today, today);
-  const bestDay = useMemo(() => {
-    let best = { date: "-", min: 0 };
-    for (let i = 0; i < 7; i++) {
-      const d = addDays(week.from, i); const m = minutesBetween(goals, d, d);
-      if (m > best.min) best = { date: d, min: m };
-    }
-    return best;
-  }, [goals, week.from]);
-
-  async function createGoal(onClose) {
+  async function createGoal() {
     const tpl = TEMPLATES.find((x) => x.key === draft.template) || TEMPLATES[6];
     const checked = validateBlocks(draftBlocks, lang);
     if (!checked.ok) { setCreateError(checked.error); return; }
-    const blocks = checked.blocks;
     const body = {
       title: draft.title.trim() || (lang === "bn" ? tpl.titleBn : tpl.titleEn),
       category: tpl.key, icon: tpl.icon, color: tpl.color,
       description: lang === "bn" ? tpl.descBn : tpl.descEn,
       startDate: draft.startDate, endDate: draft.endDate,
       dailyTargetMinutes: checked.totalMinutes,
-      blocks, milestones: tpl.milestones(), ielts: tpl.key === "ielts" ? emptyIelts() : null,
+      blocks: checked.blocks,
+      milestones: draft.endDate ? autoPlanMilestones(tpl.key, draft.startDate || today, draft.endDate, lang) : tpl.milestones(),
+      topics: seedTopics(tpl.key),
+      archived: false,
+      ielts: tpl.key === "ielts" ? emptyIelts() : null,
     };
-    const r = await fetch("/api/goals", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const data = await r.json();
-    if (r.ok) { setGoals((p) => [...p, data.goal]); setActiveId(data.goal._id); onClose(); }
+    setCreating(true);
+    setCreateError("");
+    try {
+      const r = await fetch("/api/goals", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || !data.goal) { setCreateError(data.error || t(lang, "goalCreateFailed")); return; }
+      baseRef.current[data.goal._id] = data.goal.updatedAt;
+      applyLocalGoal(data.goal);
+      setActiveId(data.goal._id);
+      setIsOpen(false);
+    } catch {
+      setCreateError(t(lang, "networkError"));
+    } finally {
+      setCreating(false);
+    }
   }
 
-  function todayEntry(goal) {
-    return goal.days?.find((d) => d.date === today) || { date: today, done: [], minutes: {}, totalMinutes: 0, note: localStorage.getItem(`goal-note-${goal._id}-${today}`) || "" };
-  }
-  function setToday(goal, entry) {
-    const days = [...(goal.days || []).filter((d) => d.date !== today), entry].sort((a, b) => a.date.localeCompare(b.date));
-    localStorage.setItem(`goal-note-${goal._id}-${today}`, entry.note || "");
-    updateGoal({ ...goal, days });
-  }
-  function toggleBlock(goal, block, checked) {
-    const entry = { ...todayEntry(goal) };
-    entry.done = checked ? [...new Set([...entry.done, block.id])] : entry.done.filter((x) => x !== block.id);
-    entry.minutes = { ...entry.minutes, [block.id]: checked ? (entry.minutes[block.id] || block.minutes) : 0 };
-    entry.totalMinutes = Object.values(entry.minutes).reduce((s, v) => s + (+v || 0), 0);
-    setToday(goal, entry);
-  }
   function startEditTasks(goal) {
     setTaskDraft((goal.blocks || []).map((b) => ({ ...b })));
     setTaskError("");
@@ -149,6 +511,54 @@ export default function Dashboard() {
     setEditingTasks(false);
   }
 
+  function openEditGoal(goal) {
+    setEditDraft({
+      title: goal.title || "", description: goal.description || "", icon: goal.icon || "🎯",
+      color: goal.color || "#a8e61e", startDate: goal.startDate || "", endDate: goal.endDate || "",
+      milestones: null,
+    });
+    setEditOpen(true);
+  }
+  function saveEditGoal() {
+    if (!active || !editDraft) return;
+    updateGoal({
+      ...active,
+      title: editDraft.title.trim() || active.title,
+      description: editDraft.description,
+      icon: editDraft.icon,
+      color: editDraft.color,
+      startDate: editDraft.startDate,
+      endDate: editDraft.endDate,
+      milestones: editDraft.milestones || active.milestones,
+    });
+    setEditOpen(false);
+  }
+
+  async function deleteGoal(goal) {
+    if (!confirm(lang === "bn" ? "এই Goal মুছে ফেলবেন?" : "Delete this goal?")) return;
+    try {
+      const r = await fetch(`/api/goals/${goal._id}`, { method: "DELETE" });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) { alert(data.error || t(lang, "deleteFailed")); return; }
+    } catch {
+      alert(t(lang, "networkError"));
+      return;
+    }
+    clearTimeout(saveTimers.current[goal._id]);
+    clearTimeout(retryTimers.current[goal._id]);
+    delete latestRef.current[goal._id];
+    unsavedRef.current.delete(goal._id);
+    dequeue(goal._id);
+    const next = goalsRef.current.filter((g) => g._id !== goal._id);
+    goalsRef.current = next;
+    setGoals(next);
+    if (userRef.current) {
+      try { localStorage.setItem(cacheKey(userRef.current.email), JSON.stringify(next)); } catch {}
+    }
+    setActiveId((next.find((g) => !g.archived) || next[0])?._id || null);
+    setEditingTasks(false);
+  }
+
   async function exportBackup() {
     const data = await fetch("/api/backup").then((r) => r.json());
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -158,32 +568,64 @@ export default function Dashboard() {
   async function importBackup(file) {
     const text = await file.text();
     const r = await fetch("/api/backup", { method: "POST", headers: { "Content-Type": "application/json" }, body: text });
-    const data = await r.json();
-    if (r.ok) { setGoals(data.goals); alert(`Restore: ${data.created} new, ${data.merged} merged, ${data.skipped} skipped. Old data was not deleted.`); }
-    else alert(data.error || "Restore failed.");
-  }
-  function copySummary() {
-    const lines = goals.map((g) => `${g.icon} ${g.title}: ${fmtHours(minutesBetween([g], week.from, week.to))}`).join("\n");
-    const text = `📊 ${t(lang, "report")} (${week.from} → ${week.to})\n${t(lang, "totalHours")}: ${fmtHours(weekMin)} (${t(lang, "lastWeek")}: ${fmtHours(prevMin)})\n🔥 ${streak(goals)} ${t(lang, "streak")}\n${lines}`;
-    navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000);
+    const data = await r.json().catch(() => ({}));
+    if (r.ok) {
+      goalsRef.current = data.goals || [];
+      setGoals(data.goals || []);
+      for (const g of data.goals || []) baseRef.current[g._id] = g.updatedAt;
+      alert(`Restore: ${data.created} new, ${data.merged} merged, ${data.skipped} skipped. Old data was not deleted.`);
+    } else alert(data.error || "Restore failed.");
   }
 
+  const week = weekRange(0), prevWeek = weekRange(-1);
+  const weekMin = minutesBetween(liveGoals, week.from, week.to);
+  const prevMin = minutesBetween(liveGoals, prevWeek.from, prevWeek.to);
+  const monthMin = minutesBetween(liveGoals, today.slice(0, 8) + "01", today);
+  const todayMin = minutesBetween(liveGoals, today, today);
+  const bestDay = useMemo(() => {
+    let best = { date: "-", min: 0 };
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(week.from, i); const m = minutesBetween(liveGoals, d, d);
+      if (m > best.min) best = { date: d, min: m };
+    }
+    return best;
+  }, [goals, week.from]);
+
+  function copySummary() {
+    const lines = liveGoals.map((g) => `${g.icon} ${g.title}: ${fmtHours(minutesBetween([g], week.from, week.to), lang)}`).join("\n");
+    const text = `📊 ${t(lang, "report")} (${fmtDate(week.from, lang)} → ${fmtDate(week.to, lang)})\n${t(lang, "totalHours")}: ${fmtHours(weekMin, lang)} (${t(lang, "lastWeek")}: ${fmtHours(prevMin, lang)})\n🔥 ${bnDigits(streak(goals, restDays), lang)} ${t(lang, "streak")}\n${lines}`;
+    navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000);
+  }
 
   if (loading) {
     return (
       <div className="summit-bg grid min-h-screen place-items-center">
         <div className="text-center">
           <p className="text-5xl">🏔️</p>
-          <p className="font-display mt-3 text-lg font-black uppercase tracking-widest text-ember-500">Loading…</p>
+          <p className="font-display mt-3 text-lg font-black uppercase tracking-widest text-ember-500">{t(lang, "loading")}</p>
         </div>
       </div>
     );
   }
 
-  const entry = active ? todayEntry(active) : null;
+  const entry = active ? entryFor(active, selectedDate) : null;
   const heatDays = Array.from({ length: 84 }, (_, i) => addDays(today, i - 83));
-  const todayPct = active ? Math.min(100, (entry.totalMinutes / Math.max(1, active.dailyTargetMinutes)) * 100) : 0;
+  const selectedPct = active ? Math.min(100, ((entry?.totalMinutes || 0) / Math.max(1, active.dailyTargetMinutes || 1)) * 100) : 0;
   const ring = 2 * Math.PI * 34;
+  const countdown = active ? daysLeft(active) : null;
+  const topics = active?.topics || [];
+  const topicsDone = topics.filter((x) => x.done).length;
+  const topicsPct = topics.length ? Math.round((topicsDone / topics.length) * 100) : 0;
+  const recentDiary = active
+    ? [...(active.days || [])].filter((d) => d.mood || d.diary).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 7)
+    : [];
+  const saveText = isOffline
+    ? `📴 ${t(lang, "offline")}${pendingCount ? ` · ${t(lang, "pendingSync")}: ${bnDigits(pendingCount, lang)}` : ""}`
+    : saveInfo.kind === "saving" ? t(lang, "saving")
+    : saveInfo.kind === "pending" ? `⏳ ${t(lang, "pendingSync")}${pendingCount ? `: ${bnDigits(pendingCount, lang)}` : ""}`
+    : saveInfo.kind === "failed" ? `⚠️ ${t(lang, "saveFailed")}`
+    : saveInfo.kind === "saved" ? `${t(lang, "savedAt")} · ${bnDigits(saveInfo.time, lang)}`
+    : (lang === "bn" ? "Data Browser + Server দুই জায়গাতেই Save থাকে" : "Data is saved in your browser and on the server");
 
   return (
     <div className="summit-bg relative min-h-screen overflow-x-clip">
@@ -203,26 +645,27 @@ export default function Dashboard() {
                   ● {lang === "bn" ? "আপনার Board" : "Your board"} · {t(lang, "welcome")}, {user?.name} 👋
                 </span>
                 <h1 className="headline mt-5 max-w-2xl text-4xl text-white sm:text-6xl">
-                  {lang === "bn" ? <>আজকের ধাপ, <span className="volt">চূড়ার দিকে</span></> : <>Today&apos;s step <span className="volt">to the summit</span></>}
+                  {lang === "bn" ? <>আজকের ধাপ, <span className="volt">চূড়ার দিকে</span></> : <>Today&apos;s step <span className="volt">to the summit</span></>}
                 </h1>
-                <p className="mt-3 text-sm font-semibold text-cream-100/75">
-                  {saveState || (lang === "bn" ? "Data Browser + Server দুই জায়গাতেই Save থাকে" : "Data is saved in your browser and on the server")}
-                </p>
+                <p className="mt-3 text-sm font-semibold text-cream-100/75">{saveText}</p>
+                {isRestDay(today, restDays) && (
+                  <p className="mt-2 inline-block rounded-full bg-volt-400 px-4 py-1.5 text-sm font-black text-ink-900">🌙 {t(lang, "restDayNotice")}</p>
+                )}
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <div className="relative h-24 w-24 shrink-0">
                   <svg viewBox="0 0 84 84" className="h-24 w-24 -rotate-90">
                     <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(251,250,243,0.18)" strokeWidth="9" />
-                    <circle cx="42" cy="42" r="34" fill="none" stroke="#a8e61e" strokeWidth="9" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * (1 - todayPct / 100)} />
+                    <circle cx="42" cy="42" r="34" fill="none" stroke="#a8e61e" strokeWidth="9" strokeLinecap="round" strokeDasharray={ring} strokeDashoffset={ring * (1 - selectedPct / 100)} />
                   </svg>
                   <div className="absolute inset-0 grid place-items-center text-center">
                     <div>
-                      <p className="display text-xl text-white">{Math.round(todayPct)}%</p>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-cream-100/60">{t(lang, "todayTotal")}</p>
+                      <p className="display text-xl text-white">{bnDigits(Math.round(selectedPct), lang)}%</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-cream-100/60">{selectedDate === today ? t(lang, "todayTotal") : fmtDate(selectedDate, lang)}</p>
                     </div>
                   </div>
                 </div>
-                {[[`🔥 ${streak(goals)}`, t(lang, "streak"), "bg-volt-400 text-ink-900"], [fmtHours(todayMin), t(lang, "todayTotal"), "bg-cream-50 text-ink-900"], [fmtHours(weekMin), t(lang, "thisWeek"), "bg-ember-500 text-white"]].map(([v, l, cls]) => (
+                {[[`🔥 ${bnDigits(streak(goals, restDays), lang)}`, t(lang, "streak"), "bg-volt-400 text-ink-900"], [fmtHours(todayMin, lang), t(lang, "todayTotal"), "bg-cream-50 text-ink-900"], [fmtHours(weekMin, lang), t(lang, "thisWeek"), "bg-ember-500 text-white"]].map(([v, l, cls]) => (
                   <div key={l} className={`relative min-w-28 overflow-hidden rounded-3xl px-5 py-4 text-center ${cls}`}>
                     <p className="display relative text-2xl">{v}</p>
                     <p className="relative mt-0.5 text-[11px] font-extrabold uppercase tracking-widest opacity-70">{l}</p>
@@ -232,28 +675,53 @@ export default function Dashboard() {
             </div>
           </section>
 
+          {loadError && (
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[1.8rem] border border-red-300 bg-red-500/10 px-5 py-4">
+              <p className="min-w-0 flex-1 text-sm font-bold text-red-700">⚠️ {t(lang, "loadFailed")} — {t(lang, "loadFailedHint")}</p>
+              <button onClick={() => user && loadGoals(user)} className="grad-btn shrink-0 rounded-full px-5 py-2.5 font-display text-sm font-black uppercase">{t(lang, "retry")}</button>
+            </div>
+          )}
+          {(isOffline || pendingCount > 0) && (
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[1.8rem] border border-ember-500/50 bg-ember-500/10 px-5 py-4">
+              <p className="min-w-0 flex-1 text-sm font-bold text-ink-900">
+                {isOffline ? `📴 ${t(lang, "offline")}` : `⏳ ${t(lang, "pendingSync")}`}
+                {pendingCount > 0 ? ` · ${t(lang, "pendingSync")}: ${bnDigits(pendingCount, lang)}` : ""}
+              </p>
+              {!isOffline && pendingCount > 0 && (
+                <button onClick={retryFailed} className="grad-btn shrink-0 rounded-full px-5 py-2.5 font-display text-sm font-black uppercase">{t(lang, "retry")}</button>
+              )}
+            </div>
+          )}
+          {saveInfo.kind === "failed" && (
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[1.8rem] border border-red-300 bg-red-500/10 px-5 py-4">
+              <p className="min-w-0 flex-1 text-sm font-bold text-red-700">⚠️ {t(lang, "saveFailed")}</p>
+              <button onClick={retryFailed} className="grad-btn shrink-0 rounded-full px-5 py-2.5 font-display text-sm font-black uppercase">{t(lang, "retry")}</button>
+            </div>
+          )}
+
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <div><p className="text-xs font-extrabold uppercase tracking-[0.3em] text-ember-500">{lang === "bn" ? "আজকের Board" : "Today's board"}</p><h2 className="headline mt-1 text-3xl text-ink-900 sm:text-4xl">{t(lang, "goals")}</h2></div>
-            <span className="rounded-full border border-ink-900/10 bg-volt-400/25 px-3 py-1 text-xs font-black text-ink-900/60">{goals.length}</span>
+            <span className="rounded-full border border-ink-900/10 bg-volt-400/25 px-3 py-1 text-xs font-black text-ink-900/60">{bnDigits(liveGoals.length, lang)}</span>
             <button onClick={() => openCreate()} className="grad-btn ml-auto rounded-full px-6 py-3 font-display text-sm font-black uppercase tracking-wide">
               + {t(lang, "newGoal")}
             </button>
           </div>
           <div className="mt-4 flex gap-4 overflow-x-auto pb-3">
-            {goals.map((g) => {
+            {liveGoals.map((g) => {
               const isActive = active?._id === g._id;
+              const pct = goalProgress(g, restDays);
               return (
                 <button
                   key={g._id}
                   onClick={() => { setActiveId(g._id); setEditingTasks(false); setTaskError(""); }}
-                  className={`group relative w-80 shrink-0 overflow-hidden rounded-[2rem] border bg-cream-50 text-left shadow-[0_24px_50px_-28px_rgba(7,19,13,0.55)] transition duration-300 hover:-translate-y-1.5 ${isActive ? "border-volt-500 ring-4 ring-volt-400/40" : "border-ink-900/10"}`}
+                  className={`group relative w-80 max-w-[85vw] shrink-0 overflow-hidden rounded-[2rem] border bg-cream-50 text-left shadow-[0_24px_50px_-28px_rgba(7,19,13,0.55)] transition duration-300 hover:-translate-y-1.5 ${isActive ? "border-volt-500 ring-4 ring-volt-400/40" : "border-ink-900/10"}`}
                 >
                   <span className="pitch-art relative block h-36 text-white">
                     <span className="absolute -right-3 -top-7 select-none text-[7rem] opacity-20" aria-hidden="true">{g.icon}</span>
                     <span className="relative flex h-full flex-col p-5">
                       <span className="flex items-start justify-between gap-3">
                         <span className="sticker bg-volt-400 text-ink-900">{g.icon} {g.category}</span>
-                        <span className="rounded-full bg-cream-50/95 px-3 py-1 text-xs font-black text-ink-900">★ {goalProgress(g)}%</span>
+                        <span className="rounded-full bg-cream-50/95 px-3 py-1 text-xs font-black text-ink-900">★ {bnDigits(pct, lang)}%</span>
                       </span>
                       <span className="mt-auto flex items-end justify-between gap-3">
                         <span className="min-w-0">
@@ -262,7 +730,7 @@ export default function Dashboard() {
                         </span>
                         {daysLeft(g) !== null && (
                           <span className="shrink-0 rotate-[-2deg] rounded-2xl bg-ember-500 px-3 py-2 text-center leading-none text-white shadow-lg">
-                            <span className="block text-base font-black">{daysLeft(g)}</span>
+                            <span className="block text-base font-black">{bnDigits(daysLeft(g), lang)}</span>
                             <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-widest">{t(lang, "daysLeft")}</span>
                           </span>
                         )}
@@ -271,28 +739,24 @@ export default function Dashboard() {
                   </span>
                   <span className="block p-5">
                     <span className="block h-2.5 overflow-hidden rounded-full bg-ink-900/10">
-                      <span className="block h-full rounded-full bg-gradient-to-r from-ink-800 to-volt-400 transition-all" style={{ width: `${goalProgress(g)}%` }} />
+                      <span className="block h-full rounded-full bg-gradient-to-r from-ink-800 to-volt-400 transition-all" style={{ width: `${pct}%` }} />
                     </span>
                     <span className="mt-2 block text-xs font-bold text-ink-900/60">
-                      {goalProgress(g)}% {t(lang, "progress")}{isActive ? ` · ● ${lang === "bn" ? "চলমান" : "Active"}` : ""}
+                      {bnDigits(pct, lang)}% {t(lang, "progress")}{isActive ? ` · ● ${t(lang, "activeGoal")}` : ""}
                     </span>
                     <span className="btn-dark mt-4 w-full px-5 py-3 text-sm">
-                      <span>{lang === "bn" ? "আজকের কাজ" : "Today's tasks"}</span>
+                      <span>{t(lang, "today")}</span>
                       <span className="flex h-7 w-7 items-center justify-center rounded-full bg-volt-400 font-black text-ink-900 transition group-hover:translate-x-1">→</span>
                     </span>
                   </span>
                 </button>
               );
             })}
-            {!goals.length && (
+            {!goals.length && !loadError && (
               <div className="glass-panel w-full rounded-[1.8rem] p-8 text-center">
                 <p className="text-5xl">🏔️</p>
-                <p className="font-display mt-3 text-2xl font-black uppercase text-ink-900">
-                  {lang === "bn" ? "এখনো কোনো Goal নেই" : "No goals yet"}
-                </p>
-                <p className="mx-auto mt-1 max-w-md text-sm text-ink-900/60">
-                  {lang === "bn" ? "নিচের যেকোনো একটায় Click করলেই সেই Goal তৈরি শুরু হয়ে যাবে।" : "Click any peak below and that goal setup opens right away."}
-                </p>
+                <p className="font-display mt-3 text-2xl font-black uppercase text-ink-900">{t(lang, "noGoals")}</p>
+                <p className="mx-auto mt-1 max-w-md text-sm text-ink-900/60">{t(lang, "noGoalsHint")}</p>
                 <div className="mt-6 flex flex-wrap justify-center gap-2.5">
                   {TEMPLATES.map((tpl) => (
                     <button key={tpl.key} onClick={() => openCreate(tpl.key)}
@@ -305,34 +769,72 @@ export default function Dashboard() {
             )}
           </div>
 
-          {active && (
+          {archivedGoals.length > 0 && (
+            <section className="mt-2 rounded-[1.8rem] border border-ink-900/10 bg-ink-900/5 p-5">
+              <h3 className="font-display text-base font-black uppercase text-ink-900">🗄️ {t(lang, "archivedGoals")} · {bnDigits(archivedGoals.length, lang)}</h3>
+              <div className="mt-3 flex flex-wrap gap-2.5">
+                {archivedGoals.map((g) => (
+                  <button key={g._id} onClick={() => { setActiveId(g._id); setEditingTasks(false); }}
+                    className={`rounded-full px-5 py-2.5 text-sm font-black transition ${active?._id === g._id ? "bg-ink-900 text-volt-300" : "border border-ink-900/15 bg-cream-50 text-ink-900 hover:bg-volt-400"}`}>
+                    {g.icon} {g.title} · {bnDigits(goalProgress(g, restDays), lang)}%
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {active && entry && (
             <div className="mt-3 grid items-start gap-4 lg:grid-cols-[1.55fr_1fr]">
-              <section className="panel rounded-[2rem] p-6">
+              <section className="panel min-w-0 rounded-[2rem] p-6">
                 <div className="flex flex-wrap items-center gap-3">
-                  <h3 className="font-display text-xl font-black uppercase text-ink-900">{active.icon} {active.title}</h3>
+                  <h3 className="font-display min-w-0 text-xl font-black uppercase text-ink-900">{active.icon} {active.title}</h3>
                   <span className="rounded-full bg-volt-400 px-3 py-1 text-xs font-black text-ink-900">
-                    {fmtHours(entry.totalMinutes)} / {fmtHours(active.dailyTargetMinutes)}
+                    {fmtHours(entry.totalMinutes, lang)} / {fmtHours(active.dailyTargetMinutes || 0, lang)}
                   </span>
+                  {active.archived && <span className="rounded-full bg-ink-900 px-3 py-1 text-xs font-black text-volt-300">🗄️ {t(lang, "archived")}</span>}
                   <div className="ml-auto flex flex-wrap items-center gap-2">
+                    <button onClick={() => openEditGoal(active)}
+                      className="rounded-full border border-ink-900/20 bg-cream-50 px-4 py-1.5 text-sm font-bold text-ink-900 transition hover:border-ink-900 hover:bg-volt-400">
+                      ✏️ {t(lang, "editGoal")}
+                    </button>
                     {!editingTasks && (
-                      <button
-                        onClick={() => startEditTasks(active)}
-                        className="rounded-full border border-ink-900/20 bg-cream-50 px-4 py-1.5 text-sm font-bold text-ink-900 transition hover:border-ink-900 hover:bg-volt-400"
-                      >
+                      <button onClick={() => startEditTasks(active)}
+                        className="rounded-full border border-ink-900/20 bg-cream-50 px-4 py-1.5 text-sm font-bold text-ink-900 transition hover:border-ink-900 hover:bg-volt-400">
                         ✏️ {t(lang, "editTasks")}
                       </button>
                     )}
-                    <button
-                      onClick={async () => { if (confirm(lang === "bn" ? "এই Goal মুছে ফেলবেন?" : "Delete this goal?")) { await fetch(`/api/goals/${active._id}`, { method: "DELETE" }); setGoals(goals.filter((g) => g._id !== active._id)); setActiveId(null); setEditingTasks(false); } }}
-                      className="rounded-full border border-red-300 bg-red-500/10 px-4 py-1.5 text-sm font-bold text-red-700 transition hover:bg-red-500/20"
-                    >
+                    <button onClick={() => updateGoal({ ...active, archived: !active.archived })}
+                      className="rounded-full border border-ink-900/20 bg-cream-50 px-4 py-1.5 text-sm font-bold text-ink-900 transition hover:border-ink-900 hover:bg-volt-400">
+                      🗄️ {active.archived ? t(lang, "unarchive") : t(lang, "archive")}
+                    </button>
+                    <button onClick={() => deleteGoal(active)}
+                      className="rounded-full border border-red-300 bg-red-500/10 px-4 py-1.5 text-sm font-bold text-red-700 transition hover:bg-red-500/20">
                       {t(lang, "delete")}
                     </button>
                   </div>
                 </div>
-                <p className="mt-1 text-sm font-bold uppercase tracking-widest text-ember-500">{t(lang, "today")} · {today}</p>
+                {active.description && <p className="mt-2 text-sm font-semibold text-ink-900/60">{active.description}</p>}
+
+                <div className="mt-4 flex flex-wrap items-end gap-3 rounded-3xl border border-ink-900/10 bg-ink-900/5 px-4 py-3">
+                  <div className="min-w-0">
+                    <label htmlFor="pick-date" className="field-label">📅 {selectedDate === today ? t(lang, "pickDate") : t(lang, "backfill")}</label>
+                    <input id="pick-date" type="date" value={selectedDate} max={today} min={active.startDate || undefined}
+                      onChange={(ev) => ev.target.value && setSelectedDate(ev.target.value > today ? today : ev.target.value)}
+                      className="field !w-auto max-w-full" />
+                  </div>
+                  {selectedDate !== today && (
+                    <button onClick={() => setSelectedDate(today)} className="grad-btn rounded-full px-5 py-2.5 font-display text-sm font-black uppercase">
+                      ← {t(lang, "backToToday")}
+                    </button>
+                  )}
+                  <p className="text-sm font-bold text-ink-900/60">
+                    {selectedDate === today ? `${t(lang, "today")} · ${fmtDate(today, lang)}` : `${t(lang, "viewingDay")}: ${fmtDate(selectedDate, lang)}`}
+                    {isRestDay(selectedDate, restDays) ? ` · 🌙 ${t(lang, "restDay")}` : ""}
+                  </p>
+                </div>
+
                 <div className="mt-4 h-3 overflow-hidden rounded-full bg-ink-900/10">
-                  <div className="h-full rounded-full bg-gradient-to-r from-ink-800 via-volt-500 to-volt-400 transition-all" style={{ width: `${todayPct}%` }} />
+                  <div className="h-full rounded-full bg-gradient-to-r from-ink-800 via-volt-500 to-volt-400 transition-all" style={{ width: `${selectedPct}%` }} />
                 </div>
                 {editingTasks ? (
                   <div className="mt-5 rounded-[1.8rem] border border-volt-500/60 bg-volt-400/15 p-4 sm:p-5">
@@ -360,14 +862,10 @@ export default function Dashboard() {
                         </SummitCheck>
                         <div className="ml-auto flex items-center gap-2">
                           <input
-                            type="number"
-                            aria-label="minutes"
-                            value={String(entry.minutes[block.id] ?? block.minutes)}
-                            onChange={(ev) => {
-                              const e = { ...entry, minutes: { ...entry.minutes, [block.id]: Number(ev.target.value) || 0 } };
-                              e.totalMinutes = Object.values(e.minutes).reduce((s, x) => s + (+x || 0), 0);
-                              if (entry.done.includes(block.id)) setToday(active, e);
-                            }}
+                            type="number" min="0" max="1440"
+                            aria-label={t(lang, "minutesForTask")}
+                            value={minuteDrafts[block.id] ?? String(entry.minutes[block.id] || block.minutes)}
+                            onChange={(ev) => setBlockMinutes(active, block, ev.target.value, entry)}
                             className="field !h-11 !w-24 text-center font-bold"
                           />
                           <span className="text-xs font-bold uppercase tracking-wide text-ink-900/60">{t(lang, "minutes")}</span>
@@ -378,86 +876,223 @@ export default function Dashboard() {
                 </div>
                 )}
                 <div className="mt-5 w-full">
-                  <label htmlFor="today-note" className="field-label">{t(lang, "note")}</label>
+                  <label htmlFor="day-note" className="field-label">{t(lang, "note")} · {fmtDate(selectedDate, lang)}</label>
                   <textarea
-                    id="today-note"
+                    id="day-note"
                     value={entry.note || ""}
-                    onChange={(ev) => { localStorage.setItem(`goal-note-${active._id}-${today}`, ev.target.value); setToday(active, { ...entry, note: ev.target.value }); }}
+                    onChange={(ev) => setEntryFor(active, selectedDate, { ...entry, note: ev.target.value })}
                     className="field w-full"
-                    placeholder={lang === "bn" ? "আজ কী শিখলেন, কোথায় আটকালেন…" : "What did you learn today, where did you get stuck…"}
+                    placeholder={lang === "bn" ? "আজ কী শিখলেন, কোথায় আটকালেন…" : "What did you learn today, where did you get stuck…"}
                   />
                 </div>
+
+                <div className="mt-5 grid gap-4 sm:grid-cols-[auto_1fr] sm:items-start">
+                  <div>
+                    <p className="field-label">{t(lang, "mood")}</p>
+                    <div className="flex gap-1.5">
+                      {MOODS.map((mood) => (
+                        <button key={mood} type="button" aria-pressed={entry.mood === mood} aria-label={mood}
+                          onClick={() => setEntryFor(active, selectedDate, { ...entry, mood: entry.mood === mood ? "" : mood })}
+                          className={`grid h-11 w-11 place-items-center rounded-2xl border text-xl transition ${entry.mood === mood ? "border-volt-500 bg-volt-400 shadow-glow" : "border-ink-900/10 bg-ink-900/5 hover:bg-volt-400/40"}`}>
+                          {mood}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="mt-1 text-xs font-semibold text-ink-900/50">{t(lang, "moodHint")}</p>
+                  </div>
+                  <div className="min-w-0">
+                    <label htmlFor="day-diary" className="field-label">📔 {t(lang, "diary")}</label>
+                    <textarea id="day-diary" value={entry.diary || ""}
+                      onChange={(ev) => setEntryFor(active, selectedDate, { ...entry, diary: ev.target.value })}
+                      className="field w-full" placeholder={t(lang, "diaryHint")} />
+                  </div>
+                </div>
+
                 <div className="mt-6 border-t border-ink-900/10 pt-5">
                   <h4 className="font-display text-base font-black uppercase text-ink-900">🏁 {t(lang, "milestones")}</h4>
                   <div className="mt-3 grid gap-2">
                     {(active.milestones || []).map((m) => (
-                      <div key={m.id} className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 ${m.done ? "border-volt-500/60 bg-volt-400/25" : "border-ink-900/10 bg-ink-900/5"}`}>
-                        <SummitCheck checked={m.done}
-                          onChange={(c) => updateGoal({ ...active, milestones: active.milestones.map((x) => x.id === m.id ? { ...x, done: c } : x) })}>
-                          <span className={m.done ? "line-through opacity-60" : ""}>{m.title}{m.date ? ` · ${m.date}` : ""}</span>
-                        </SummitCheck>
+                      <div key={m.id} className={`rounded-2xl border px-4 py-2.5 ${m.done ? "border-volt-500/60 bg-volt-400/25" : "border-ink-900/10 bg-ink-900/5"}`}>
+                        {editingMilestoneId === m.id ? (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <input type="text" aria-label={t(lang, "milestoneTitle")} value={milestoneDraft.title}
+                              onChange={(ev) => setMilestoneDraft({ ...milestoneDraft, title: ev.target.value })}
+                              className="field min-w-0 flex-1" />
+                            <input type="date" aria-label={t(lang, "milestoneDate")} value={milestoneDraft.date}
+                              onChange={(ev) => setMilestoneDraft({ ...milestoneDraft, date: ev.target.value })}
+                              className="field !w-auto max-w-full" />
+                            <button onClick={() => {
+                              updateGoal({ ...active, milestones: active.milestones.map((x) => x.id === m.id ? { ...x, title: milestoneDraft.title.trim() || x.title, date: milestoneDraft.date } : x) });
+                              setEditingMilestoneId(null);
+                            }} className="grad-btn rounded-full px-4 py-2 font-display text-sm font-black uppercase">{t(lang, "saveTasks")}</button>
+                            <button onClick={() => setEditingMilestoneId(null)} className="ghost-btn rounded-full px-4 py-2 font-display text-sm font-black uppercase">{t(lang, "cancel")}</button>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <SummitCheck checked={m.done}
+                              onChange={(c) => updateGoal({ ...active, milestones: active.milestones.map((x) => x.id === m.id ? { ...x, done: c } : x) })}>
+                              <span className={m.done ? "line-through opacity-60" : ""}>{m.title}{m.date ? ` · ${fmtDate(m.date, lang)}` : ""}</span>
+                            </SummitCheck>
+                            <div className="ml-auto flex shrink-0 gap-1.5">
+                              <button onClick={() => { setEditingMilestoneId(m.id); setMilestoneDraft({ title: m.title, date: m.date || "" }); }}
+                                className="rounded-full border border-ink-900/15 bg-cream-50 px-3.5 py-1 text-xs font-bold text-ink-900 transition hover:bg-volt-400">{t(lang, "edit")}</button>
+                              <button onClick={() => updateGoal({ ...active, milestones: active.milestones.filter((x) => x.id !== m.id) })}
+                                className="rounded-full border border-red-300 bg-red-500/10 px-3.5 py-1 text-xs font-bold text-red-700 transition hover:bg-red-500/20">{t(lang, "delete")}</button>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
-                  <div className="mt-3 flex w-full gap-2">
-                    <input
-                      type="text"
-                      placeholder={lang === "bn" ? "নতুন Milestone" : "New milestone"}
-                      value={newMilestone}
-                      onChange={(ev) => setNewMilestone(ev.target.value)}
-                      className="field min-w-0 flex-1"
-                    />
-                    <button
-                      disabled={!newMilestone.trim()}
-                      onClick={() => { updateGoal({ ...active, milestones: [...(active.milestones || []), { id: uid(), title: newMilestone, date: "", done: false }] }); setNewMilestone(""); }}
-                      className="grad-btn h-12 shrink-0 rounded-xl px-5 font-display text-lg font-black disabled:cursor-not-allowed"
-                    >
-                      +
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <input type="text" placeholder={t(lang, "milestoneTitle")} value={newMilestone.title}
+                      onChange={(ev) => setNewMilestone({ ...newMilestone, title: ev.target.value })}
+                      className="field min-w-0 flex-1" />
+                    <input type="date" aria-label={t(lang, "milestoneDate")} value={newMilestone.date}
+                      onChange={(ev) => setNewMilestone({ ...newMilestone, date: ev.target.value })}
+                      className="field !w-auto max-w-full" />
+                    <button disabled={!newMilestone.title.trim()}
+                      onClick={() => { updateGoal({ ...active, milestones: [...(active.milestones || []), { id: uid(), title: newMilestone.title.trim(), date: newMilestone.date, done: false }] }); setNewMilestone({ title: "", date: "" }); }}
+                      className="grad-btn h-12 shrink-0 rounded-xl px-5 font-display text-sm font-black uppercase disabled:cursor-not-allowed">
+                      + {t(lang, "addMilestone")}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-6 border-t border-ink-900/10 pt-5">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h4 className="font-display text-base font-black uppercase text-ink-900">📚 {t(lang, "topics")}</h4>
+                    <span className="rounded-full bg-volt-400 px-3 py-1 text-xs font-black text-ink-900">
+                      {t(lang, "topicsProgress")}: {bnDigits(topicsDone, lang)}/{bnDigits(topics.length, lang)} · {bnDigits(topicsPct, lang)}%
+                    </span>
+                    {!topics.length && seedTopics(active.category).length > 0 && (
+                      <button onClick={() => updateGoal({ ...active, topics: seedTopics(active.category) })}
+                        className="ghost-btn ml-auto rounded-full px-4 py-2 text-sm font-black">{t(lang, "seedTopics")}</button>
+                    )}
+                  </div>
+                  <div className="mt-3 h-3 overflow-hidden rounded-full bg-ink-900/10">
+                    <div className="h-full rounded-full bg-gradient-to-r from-ink-800 via-volt-500 to-volt-400 transition-all" style={{ width: `${topicsPct}%` }} />
+                  </div>
+                  {!topics.length && <p className="mt-3 text-sm font-semibold text-ink-900/60">{t(lang, "noTopics")} — {t(lang, "topicsEmptyHint")}</p>}
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {topics.map((topic) => (
+                      <div key={topic.id} className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 ${topic.done ? "border-volt-500/60 bg-volt-400/25" : "border-ink-900/10 bg-ink-900/5"}`}>
+                        <SummitCheck checked={topic.done}
+                          onChange={(c) => updateGoal({ ...active, topics: topics.map((x) => x.id === topic.id ? { ...x, done: c } : x) })}>
+                          <span className={topic.done ? "line-through opacity-60" : ""}>{topic.title}</span>
+                        </SummitCheck>
+                        <button onClick={() => updateGoal({ ...active, topics: topics.filter((x) => x.id !== topic.id) })}
+                          aria-label={t(lang, "delete")}
+                          className="ml-auto grid h-7 w-7 shrink-0 place-items-center rounded-full border border-red-300 bg-red-500/10 font-bold text-red-700 transition hover:bg-red-500/20">×</button>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-3 flex gap-2">
+                    <input type="text" placeholder={t(lang, "topicName")} value={newTopic}
+                      onChange={(ev) => setNewTopic(ev.target.value)}
+                      onKeyDown={(ev) => { if (ev.key === "Enter" && newTopic.trim()) { updateGoal({ ...active, topics: [...topics, { id: uid(), title: newTopic.trim(), done: false }] }); setNewTopic(""); } }}
+                      className="field min-w-0 flex-1" />
+                    <button disabled={!newTopic.trim()}
+                      onClick={() => { updateGoal({ ...active, topics: [...topics, { id: uid(), title: newTopic.trim(), done: false }] }); setNewTopic(""); }}
+                      className="grad-btn h-12 shrink-0 rounded-xl px-5 font-display text-sm font-black uppercase disabled:cursor-not-allowed">
+                      + {t(lang, "addTopic")}
                     </button>
                   </div>
                 </div>
               </section>
 
-              <div className="grid content-start gap-4">
+              <div className="grid min-w-0 content-start gap-4">
+                {active.endDate && countdown !== null && (
+                  <section className={`rounded-[2rem] p-6 text-center text-white ${countdown <= 7 ? "bg-gradient-to-br from-red-600 to-ember-500" : "pitch-art"}`}>
+                    <h3 className="relative font-display text-base font-black uppercase tracking-wide text-white">⏳ {t(lang, "examCountdown")}</h3>
+                    {countdown > 0 ? (
+                      <>
+                        <p className="display relative mt-2 text-7xl text-volt-400">{bnDigits(countdown, lang)}</p>
+                        <p className="relative text-sm font-black uppercase tracking-widest text-cream-100/85">{t(lang, "daysRemaining")}</p>
+                      </>
+                    ) : countdown === 0 ? (
+                      <p className="display relative mt-3 text-4xl text-volt-400">{t(lang, "examToday")}</p>
+                    ) : (
+                      <p className="display relative mt-3 text-3xl text-volt-400">{t(lang, "examPassed")}</p>
+                    )}
+                    <p className="relative mt-2 text-sm font-bold text-cream-100/80">{t(lang, "examOn")}: {fmtDate(active.endDate, lang)}</p>
+                    {countdown > 0 && countdown <= 7 && <p className="relative mt-1 text-sm font-black text-white">{t(lang, "urgentNote")}</p>}
+                  </section>
+                )}
+
                 <section className="pitch-art rounded-[2rem] p-6 text-center text-white">
                   <h3 className="relative font-display text-base font-black uppercase tracking-wide text-white">⏱️ {t(lang, "focus")}</h3>
                   <p className="display relative mt-3 text-6xl tabular-nums text-volt-400">
-                    {String(Math.floor(timer.seconds / 60)).padStart(2, "0")}:{String(timer.seconds % 60).padStart(2, "0")}
+                    {bnDigits(String(Math.floor(timerSeconds / 60)).padStart(2, "0"), lang)}:{bnDigits(String(timerSeconds % 60).padStart(2, "0"), lang)}
                   </p>
-                  <div className="relative mt-4 flex justify-center gap-2">
-                    <button onClick={() => setTimer((s) => ({ ...s, running: !s.running }))} className="grad-btn rounded-full px-7 py-3 font-display text-sm font-black uppercase tracking-wide">
-                      {timer.running ? t(lang, "pause") : t(lang, "start")}
+                  <div className="relative mx-auto mt-4 max-w-xs text-left">
+                    <label htmlFor="timer-task" className="field-label !text-cream-100/80">{t(lang, "timerTask")}</label>
+                    <select id="timer-task" value={timerTaskId} onChange={(ev) => setTimerTaskId(ev.target.value)} className="field w-full">
+                      {(active.blocks || []).map((b) => <option key={b.id} value={b.id}>{b.title} ({fmtMinutes(b.minutes, lang)})</option>)}
+                    </select>
+                  </div>
+                  <div className="relative mt-4 flex flex-wrap justify-center gap-2">
+                    <button onClick={toggleTimer} className="grad-btn rounded-full px-7 py-3 font-display text-sm font-black uppercase tracking-wide">
+                      {timerRunning ? t(lang, "pause") : timerSeconds > 0 && timerSeconds < timerPlanned * 60 ? t(lang, "resume") : t(lang, "start")}
                     </button>
-                    <button onClick={() => setTimer({ seconds: 25 * 60, running: false })} className="rounded-full border border-white/25 px-6 py-3 font-display text-sm font-black uppercase tracking-wide text-white transition hover:border-volt-400 hover:text-volt-300">
+                    <button onClick={() => setTimerPreset(timerPlanned)} className="rounded-full border border-white/25 px-6 py-3 font-display text-sm font-black uppercase tracking-wide text-white transition hover:border-volt-400 hover:text-volt-300">
                       {t(lang, "reset")}
                     </button>
                   </div>
-                  <div className="relative mt-3 flex justify-center gap-1.5">
+                  <div className="relative mt-3 flex flex-wrap justify-center gap-1.5">
                     {[15, 25, 45, 60].map((m) => (
-                      <button key={m} onClick={() => setTimer({ seconds: m * 60, running: false })} className="relative rounded-full border border-white/20 bg-white/5 px-3.5 py-1.5 text-xs font-black text-cream-100/85 transition hover:bg-volt-400 hover:text-ink-900">
-                        {m}m
+                      <button key={m} onClick={() => setTimerPreset(m)} className={`relative rounded-full border px-3.5 py-1.5 text-xs font-black transition ${timerPlanned === m ? "border-volt-400 bg-volt-400 text-ink-900" : "border-white/20 bg-white/5 text-cream-100/85 hover:bg-volt-400 hover:text-ink-900"}`}>
+                        {bnDigits(m, lang)}m
                       </button>
                     ))}
                   </div>
+                  <div className="relative mx-auto mt-3 flex max-w-xs items-center gap-2">
+                    <input type="number" min="1" max="600" aria-label={t(lang, "customMinutes")} placeholder={t(lang, "customMinutes")}
+                      value={customMinutes} onChange={(ev) => setCustomMinutes(ev.target.value)}
+                      className="field min-w-0 flex-1 text-center font-bold" />
+                    <button disabled={!Number(customMinutes)} onClick={() => setTimerPreset(Number(customMinutes))}
+                      className="grad-btn h-12 shrink-0 rounded-xl px-4 font-display text-sm font-black uppercase disabled:cursor-not-allowed">
+                      {t(lang, "setTimer")}
+                    </button>
+                  </div>
+                  {timerDoneMsg && <p className="relative mt-3 rounded-full bg-volt-400 px-4 py-2 text-sm font-black text-ink-900">🎉 {timerDoneMsg}</p>}
                 </section>
 
                 <section className="panel rounded-[2rem] p-6">
                   <h3 className="font-display text-base font-black uppercase tracking-wide text-ink-900">🗓️ {t(lang, "heatmap")}</h3>
                   <div className="mt-4 grid grid-cols-12 gap-1.5">
                     {heatDays.map((d) => {
-                      const m = minutesBetween(goals, d, d);
+                      const m = minutesBetween(liveGoals, d, d);
                       const bg = m === 0 ? "bg-ink-900/10" : m < 60 ? "bg-volt-300" : m < 180 ? "bg-volt-500" : "bg-ember-500";
-                      return <span key={d} title={`${d}: ${fmtHours(m)}`} className={`aspect-square rounded-md ${bg} ${d === today ? "ring-2 ring-ink-900" : ""}`} />;
+                      return (
+                        <button key={d} type="button" onClick={() => setSelectedDate(d)}
+                          title={`${fmtDate(d, lang)}: ${fmtHours(m, lang)}`} aria-label={`${fmtDate(d, lang)}: ${fmtHours(m, lang)}`}
+                          className={`aspect-square rounded-md transition hover:scale-110 ${bg} ${d === selectedDate ? "ring-2 ring-ember-500" : d === today ? "ring-2 ring-ink-900" : ""}`} />
+                      );
                     })}
                   </div>
                   <h3 className="font-display mt-6 text-base font-black uppercase tracking-wide text-ink-900">🏅 {t(lang, "badges")}</h3>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {badges(goals).map((bd) => (
+                    {badges(goals, restDays).map((bd) => (
                       <span key={bd.en} className={`rounded-full px-3.5 py-1.5 text-xs font-black ${bd.got ? "bg-ink-900 text-volt-300" : "border border-ink-900/15 bg-ink-900/5 text-ink-900/45"}`}>
                         {bd.icon} {lang === "bn" ? bd.bn : bd.en}
                       </span>
                     ))}
                   </div>
+                  <h3 className="font-display mt-6 text-base font-black uppercase tracking-wide text-ink-900">📔 {t(lang, "recentDiary")}</h3>
+                  {recentDiary.length ? (
+                    <div className="mt-3 grid gap-2">
+                      {recentDiary.map((d) => (
+                        <button key={d.date} type="button" onClick={() => setSelectedDate(d.date)}
+                          className="rounded-2xl border border-ink-900/10 bg-ink-900/5 px-4 py-2.5 text-left transition hover:bg-volt-400/25">
+                          <span className="text-xs font-black uppercase tracking-wide text-ember-500">{fmtDate(d.date, lang)}{d.mood ? ` · ${d.mood}` : ""}</span>
+                          {d.diary && <span className="mt-0.5 block truncate text-sm font-semibold text-ink-900/70">{d.diary}</span>}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-sm font-semibold text-ink-900/50">{t(lang, "noDiary")}</p>
+                  )}
                 </section>
               </div>
             </div>
@@ -466,27 +1101,27 @@ export default function Dashboard() {
           <section className="panel mt-5 rounded-[2rem] p-6 sm:p-7">
             <div className="flex flex-wrap items-center gap-3">
               <h3 className="font-display text-xl font-black uppercase text-ink-900">📊 {t(lang, "report")}</h3>
-              <span className="rounded-full border border-ink-900/10 bg-volt-400/25 px-3 py-1 text-xs font-black text-ink-900/60">{week.from} → {week.to}</span>
+              <span className="rounded-full border border-ink-900/10 bg-volt-400/25 px-3 py-1 text-xs font-black text-ink-900/60">{fmtDate(week.from, lang)} → {fmtDate(week.to, lang)}</span>
               <button onClick={copySummary} className="ghost-btn ml-auto rounded-full px-5 py-2.5 text-sm font-black">
                 {copied ? t(lang, "copied") : t(lang, "copySummary")}
               </button>
             </div>
             <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                [t(lang, "thisWeek"), fmtHours(weekMin), true],
-                [t(lang, "lastWeek"), `${fmtHours(prevMin)} (${weekMin >= prevMin ? "+" : ""}${fmtHours(weekMin - prevMin)})`, false],
-                [t(lang, "monthTotal"), fmtHours(monthMin), false],
-                [t(lang, "bestDay"), `${bestDay.date} · ${fmtHours(bestDay.min)}`, false],
+                [t(lang, "thisWeek"), fmtHours(weekMin, lang), true],
+                [t(lang, "lastWeek"), `${fmtHours(prevMin, lang)} (${weekMin >= prevMin ? "+" : ""}${fmtHours(weekMin - prevMin, lang)})`, false],
+                [t(lang, "monthTotal"), fmtHours(monthMin, lang), false],
+                [t(lang, "bestDay"), `${bestDay.date === "-" ? "-" : fmtDate(bestDay.date, lang)} · ${fmtHours(bestDay.min, lang)}`, false],
               ].map(([label, value, hot]) => (
                 <div key={label} className={`rounded-3xl border p-5 ${hot ? "border-transparent bg-volt-400" : "border-ink-900/10 bg-ink-900/5"}`}>
                   <p className="text-[11px] font-black uppercase tracking-[0.2em] text-ember-500">{label}</p>
-                  <p className="font-display mt-1.5 text-3xl font-black text-ink-900">{value}</p>
+                  <p className="font-display mt-1.5 break-words text-3xl font-black text-ink-900">{value}</p>
                 </div>
               ))}
             </div>
             <p className="mt-6 font-display text-sm font-black uppercase tracking-widest text-ink-900">{t(lang, "perGoal")}</p>
             <div className="mt-3 grid gap-3">
-              {goals.map((g) => {
+              {liveGoals.map((g) => {
                 const m = minutesBetween([g], week.from, week.to);
                 return (
                   <div key={g._id} className="grid items-center gap-2 sm:grid-cols-[230px_1fr_72px]">
@@ -494,7 +1129,7 @@ export default function Dashboard() {
                     <div className="h-3 overflow-hidden rounded-full bg-ink-900/10">
                       <div className="h-full rounded-full bg-gradient-to-r from-ink-800 to-volt-400 transition-all" style={{ width: `${weekMin ? (m / weekMin) * 100 : 0}%` }} />
                     </div>
-                    <span className="text-sm font-black text-ember-500 sm:text-right">{fmtHours(m)}</span>
+                    <span className="text-sm font-black text-ember-500 sm:text-right">{fmtHours(m, lang)}</span>
                   </div>
                 );
               })}
@@ -506,6 +1141,9 @@ export default function Dashboard() {
                 {t(lang, "restore")} JSON
                 <input type="file" accept="application/json" className="hidden" onChange={(e) => e.target.files[0] && importBackup(e.target.files[0])} />
               </label>
+              <Link href="/report" className="ghost-btn rounded-full px-5 py-2.5 text-sm font-black">🧾 {t(lang, "monthlyReport")}</Link>
+              <Link href="/settings" className="ghost-btn rounded-full px-5 py-2.5 text-sm font-black">🔗 {t(lang, "shareProgress")}</Link>
+              <span className="text-xs font-semibold text-ink-900/50">{t(lang, "shareInSettings")}</span>
             </div>
           </section>
 
@@ -552,19 +1190,97 @@ export default function Dashboard() {
                 <input id="goal-end" type="date" value={draft.endDate} onChange={(ev) => setDraft({ ...draft, endDate: ev.target.value })} className="field w-full" />
               </div>
             </div>
+            {draft.endDate && <p className="mt-2 text-xs font-bold text-ink-900/60">🏁 {t(lang, "autoPlanHint")}</p>}
             <div className="mt-6 rounded-[1.8rem] border border-volt-500/60 bg-volt-400/15 p-4 sm:p-5">
               <p className="font-display text-sm font-black uppercase tracking-widest text-ink-900">✏️ {t(lang, "dailyTasks")}</p>
               <p className="mt-1 text-sm font-semibold text-ink-900/60">{t(lang, "editTasksHint")}</p>
               <div className="mt-4">
                 <TaskEditor blocks={draftBlocks} onChange={(next) => { setDraftBlocks(next); setCreateError(""); }} lang={lang} />
               </div>
-              {createError && (
-                <p className="mt-3 rounded-2xl border border-red-300 bg-red-500/10 px-4 py-2.5 text-sm font-bold text-red-700">{createError}</p>
+            </div>
+            {createError && (
+              <p className="mt-4 rounded-2xl border border-red-300 bg-red-500/10 px-4 py-2.5 text-sm font-bold text-red-700">{createError}</p>
+            )}
+            <div className="mt-6 flex flex-wrap justify-end gap-2.5">
+              <button onClick={() => setIsOpen(false)} className="ghost-btn rounded-full px-6 py-3 font-display text-sm font-black uppercase">{t(lang, "cancel")}</button>
+              <button disabled={creating} onClick={createGoal} className="grad-btn rounded-full px-7 py-3 font-display text-sm font-black uppercase disabled:cursor-not-allowed">
+                {creating ? t(lang, "creating") : `${t(lang, "create")} →`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {editOpen && editDraft && active && (
+        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm" onClick={() => setEditOpen(false)}>
+          <div className="glass-panel w-full max-w-2xl rounded-[2rem] p-6 sm:p-8" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center gap-3">
+              <h3 className="font-display text-2xl font-black uppercase text-ink-900">✏️ {t(lang, "editGoal")}</h3>
+              <button onClick={() => setEditOpen(false)} aria-label="Close" className="ml-auto grid h-10 w-10 place-items-center rounded-full border border-ink-900/15 bg-cream-50 text-lg font-black text-ink-900 transition hover:bg-volt-400">×</button>
+            </div>
+            <div className="mt-5 w-full">
+              <label htmlFor="edit-title" className="field-label">{t(lang, "title")}</label>
+              <input id="edit-title" type="text" placeholder={t(lang, "goalTitlePh")} value={editDraft.title}
+                onChange={(ev) => setEditDraft({ ...editDraft, title: ev.target.value })} className="field w-full" />
+            </div>
+            <div className="mt-4 w-full">
+              <label htmlFor="edit-description" className="field-label">{t(lang, "description")}</label>
+              <textarea id="edit-description" placeholder={t(lang, "descriptionPh")} value={editDraft.description}
+                onChange={(ev) => setEditDraft({ ...editDraft, description: ev.target.value })} className="field w-full" />
+            </div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div>
+                <p className="field-label">{t(lang, "icon")}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {ICON_CHOICES.map((icon) => (
+                    <button key={icon} type="button" aria-pressed={editDraft.icon === icon} onClick={() => setEditDraft({ ...editDraft, icon })}
+                      className={`grid h-11 w-11 place-items-center rounded-2xl border text-xl transition ${editDraft.icon === icon ? "border-volt-500 bg-volt-400 shadow-glow" : "border-ink-900/10 bg-ink-900/5 hover:bg-volt-400/40"}`}>
+                      {icon}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="field-label">{t(lang, "color")}</p>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {COLOR_CHOICES.map((color) => (
+                    <button key={color} type="button" aria-label={color} aria-pressed={editDraft.color === color}
+                      onClick={() => setEditDraft({ ...editDraft, color })}
+                      className={`h-11 w-11 rounded-2xl border-2 transition ${editDraft.color === color ? "border-ink-900 scale-105" : "border-ink-900/10"}`}
+                      style={{ backgroundColor: color }} />
+                  ))}
+                  <input type="color" aria-label={t(lang, "color")} value={editDraft.color}
+                    onChange={(ev) => setEditDraft({ ...editDraft, color: ev.target.value })}
+                    className="h-11 w-11 cursor-pointer rounded-2xl border border-ink-900/10 bg-cream-50 p-1" />
+                </div>
+              </div>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="w-full">
+                <label htmlFor="edit-start" className="field-label">{t(lang, "startDate")}</label>
+                <input id="edit-start" type="date" value={editDraft.startDate} onChange={(ev) => setEditDraft({ ...editDraft, startDate: ev.target.value })} className="field w-full" />
+              </div>
+              <div className="w-full">
+                <label htmlFor="edit-end" className="field-label">{t(lang, "endDate")}</label>
+                <input id="edit-end" type="date" value={editDraft.endDate} onChange={(ev) => setEditDraft({ ...editDraft, endDate: ev.target.value })} className="field w-full" />
+              </div>
+            </div>
+            <div className="mt-5 rounded-[1.8rem] border border-volt-500/60 bg-volt-400/15 p-4">
+              <button disabled={!editDraft.endDate}
+                onClick={() => setEditDraft({ ...editDraft, milestones: autoPlanMilestones(active.category, editDraft.startDate || today, editDraft.endDate, lang) })}
+                className="grad-btn rounded-full px-6 py-3 font-display text-sm font-black uppercase disabled:cursor-not-allowed">
+                🏁 {t(lang, "autoPlan")}
+              </button>
+              <p className="mt-2 text-xs font-bold text-ink-900/60">{t(lang, "autoPlanHint")}</p>
+              {editDraft.milestones && (
+                <ul className="mt-3 grid gap-1.5 text-sm font-semibold text-ink-900/70">
+                  {editDraft.milestones.map((m) => <li key={m.id}>• {m.title} · {fmtDate(m.date, lang)}</li>)}
+                </ul>
               )}
             </div>
             <div className="mt-6 flex flex-wrap justify-end gap-2.5">
-              <button onClick={() => setIsOpen(false)} className="ghost-btn rounded-full px-6 py-3 font-display text-sm font-black uppercase">{t(lang, "cancel")}</button>
-              <button onClick={() => createGoal(() => setIsOpen(false))} className="grad-btn rounded-full px-7 py-3 font-display text-sm font-black uppercase">{t(lang, "create")} →</button>
+              <button onClick={() => setEditOpen(false)} className="ghost-btn rounded-full px-6 py-3 font-display text-sm font-black uppercase">{t(lang, "cancel")}</button>
+              <button onClick={saveEditGoal} className="grad-btn rounded-full px-7 py-3 font-display text-sm font-black uppercase">{t(lang, "saveTasks")} →</button>
             </div>
           </div>
         </div>
