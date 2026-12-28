@@ -61,7 +61,7 @@ export default function Home() {
                 )}
               </div>
             </div>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-5 text-xs font-bold text-cream-100/70">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-5 text-xs font-bold text-white/90">
               <span><span className="display text-xl text-white">{bnDigits(7, lang)}</span> {lang === "bn" ? "Template" : "templates"}</span>
               <span><span className="display text-xl text-white">{lang === "bn" ? `${bnDigits(24, lang)} ঘণ্টা` : "24 hours"}</span> {lang === "bn" ? "সপ্তাহে" : "per week"}</span>
               <span><span className="display text-xl text-volt-400">{bnDigits(0, lang)}</span> {lang === "bn" ? "দিন বাদ" : "days skipped"}</span>

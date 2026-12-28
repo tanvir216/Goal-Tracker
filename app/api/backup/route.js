@@ -37,7 +37,7 @@ function cleanIncoming(g) {
     title: cap(g.title, 200),
     category: cap(g.category, 60, "custom"),
     description: cap(g.description, 2000),
-    color: cap(g.color, 30, "#a8e61e"),
+    color: cap(g.color, 30, "#FFB25E"),
     icon: cap(g.icon, 16, "🎯"),
     startDate: DATE_RE.test(g.startDate || "") ? g.startDate : "",
     endDate: DATE_RE.test(g.endDate || "") ? g.endDate : "",

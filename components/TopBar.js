@@ -173,7 +173,7 @@ export default function TopBar({ user: userProp }) {
                 <div
                   role="menu"
                   aria-label={bn ? "আপনার মেনু" : "Your menu"}
-                  style={{ animationDuration: "0.18s" }} className="animate-fade-up absolute right-0 top-full z-50 mt-3 w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-3xl border border-ink-900/10 bg-cream-50 shadow-[0_28px_60px_-24px_rgba(7,19,13,0.70)]"
+                  style={{ animationDuration: "0.18s" }} className="animate-fade-up absolute right-0 top-full z-50 mt-3 w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-3xl border border-ink-900/10 bg-cream-50 shadow-[0_28px_60px_-24px_rgba(59,36,21,0.70)]"
                 >
                   <div className="flex items-center gap-3 border-b border-ink-900/10 bg-ink-900/5 px-5 py-4">
                     <Avatar user={user} size={44} textClass="text-lg" />

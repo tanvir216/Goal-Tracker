@@ -132,7 +132,7 @@ export default function OtpForm({ email, initialWait = 60, mailSent = true, onVe
                 event.preventDefault();
                 setDigit(0, event.clipboardData.getData("text"));
               }}
-              className={`h-14 w-full min-w-0 rounded-2xl border-2 bg-white text-center text-2xl font-bold text-ink-900 shadow-sm outline-none transition focus:-translate-y-0.5 focus:border-ink-900 focus:shadow-[0_10px_24px_-12px_rgba(7,19,13,0.55)] focus:ring-4 focus:ring-volt-400/40 sm:h-16 ${digit ? "border-volt-500 bg-volt-400/10" : "border-ink-900/15"}`}
+              className={`h-14 w-full min-w-0 rounded-2xl border-2 bg-white text-center text-2xl font-bold text-ink-900 shadow-sm outline-none transition focus:-translate-y-0.5 focus:border-ink-900 focus:shadow-[0_10px_24px_-12px_rgba(59,36,21,0.55)] focus:ring-4 focus:ring-volt-400/40 sm:h-16 ${digit ? "border-volt-500 bg-volt-400/10" : "border-ink-900/15"}`}
             />
           ))}
         </div>

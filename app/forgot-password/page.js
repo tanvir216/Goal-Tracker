@@ -105,7 +105,7 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen bg-cream-100">
       <TopBar />
       <main className="mx-auto w-full max-w-7xl px-4 pb-20 pt-10 sm:px-6 lg:pt-14">
-        <section className="animate-fade-up grid overflow-hidden rounded-[2.5rem] border border-ink-900/10 bg-cream-50 shadow-[0_34px_70px_-30px_rgba(7,19,13,0.60)] lg:grid-cols-2">
+        <section className="animate-fade-up grid overflow-hidden rounded-[2.5rem] border border-ink-900/10 bg-cream-50 shadow-[0_34px_70px_-30px_rgba(59,36,21,0.60)] lg:grid-cols-2">
           <div className="pitch-art relative p-8 text-white sm:p-12">
             <div className="relative flex h-full flex-col">
               <p className="sticker self-start bg-ember-500 text-white">

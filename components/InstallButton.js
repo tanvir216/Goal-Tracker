@@ -60,7 +60,7 @@ export default function InstallButton({ variant = "nav" }) {
         <span className={variant === "footer" ? "" : "hidden lg:inline"}>{bn ? "App Install" : "Install App"}</span>
       </button>
       {showHelp && (
-        <span className={`animate-fade-up absolute z-50 w-72 max-w-[calc(100vw-2rem)] rounded-3xl border border-ink-900/10 bg-cream-50 p-5 text-left shadow-[0_28px_60px_-24px_rgba(7,19,13,0.70)] ${variant === "footer" ? "bottom-full left-0 mb-3" : "right-0 top-full mt-3"}`}>
+        <span className={`animate-fade-up absolute z-50 w-72 max-w-[calc(100vw-2rem)] rounded-3xl border border-ink-900/10 bg-cream-50 p-5 text-left shadow-[0_28px_60px_-24px_rgba(59,36,21,0.70)] ${variant === "footer" ? "bottom-full left-0 mb-3" : "right-0 top-full mt-3"}`}>
           <span className="flex items-start justify-between gap-3">
             <span className="font-display text-base font-bold text-ink-900">
               📲 {bn ? "App Install করুন" : "Install the app"}

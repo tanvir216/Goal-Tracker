@@ -8,7 +8,7 @@ export default function FocusTimer({ lang, taskTitle, timerSeconds, timerPlanned
   const endTimer = onEnd;
   return (
       <div role="dialog" aria-modal="true" aria-label={t(lang, "focus")} className="fixed inset-0 z-[60] grid place-items-center p-6 text-center text-white"
-        style={{ background: "radial-gradient(120% 90% at 50% 0%, #173D29 0%, #0F1712 70%)" }}>
+        style={{ background: "radial-gradient(120% 90% at 50% 0%, #5C2E0E 0%, #2B1A0E 70%)" }}>
         <div className="w-full max-w-lg">
           <p className="text-sm font-semibold tracking-wide text-cream-100/70">⏱️ {t(lang, "focus")}</p>
           <p className="mt-2 truncate text-lg font-semibold text-cream-100">
@@ -18,15 +18,15 @@ export default function FocusTimer({ lang, taskTitle, timerSeconds, timerPlanned
             {bnDigits(String(Math.floor(timerSeconds / 60)).padStart(2, "0"), lang)}:{bnDigits(String(timerSeconds % 60).padStart(2, "0"), lang)}
           </p>
           <div className="mx-auto mt-6 h-1.5 max-w-sm overflow-hidden rounded-full bg-white/15">
-            <div className="h-full rounded-full bg-[#6FCF97] transition-all duration-500" style={{ width: `${timerPlanned ? Math.min(100, ((timerPlanned * 60 - timerSeconds) / (timerPlanned * 60)) * 100) : 0}%` }} />
+            <div className="h-full rounded-full bg-[#FF9E45] transition-all duration-500" style={{ width: `${timerPlanned ? Math.min(100, ((timerPlanned * 60 - timerSeconds) / (timerPlanned * 60)) * 100) : 0}%` }} />
           </div>
           {timerDoneMsg && !timerRunning && timerSeconds === 0 ? (
-            <p className="mt-6 inline-block rounded-full bg-[#6FCF97] px-5 py-2 font-bold text-ink-900">🎉 {timerDoneMsg}</p>
+            <p className="mt-6 inline-block rounded-full bg-[#FF9E45] px-5 py-2 font-bold text-ink-900">🎉 {timerDoneMsg}</p>
           ) : (
             <p className="mt-6 text-sm font-semibold text-cream-100/60">{lang === "bn" ? "শুধু এই কাজটাই। বাকি সব পরে।" : "Just this one task. Everything else can wait."}</p>
           )}
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <button onClick={toggleTimer} className="rounded-full bg-[#6FCF97] px-8 py-3.5 font-display text-sm font-bold text-ink-900 transition hover:brightness-110">
+            <button onClick={toggleTimer} className="rounded-full bg-[#FF9E45] px-8 py-3.5 font-display text-sm font-bold text-ink-900 transition hover:brightness-110">
               {timerRunning ? t(lang, "pause") : t(lang, "resume")}
             </button>
             <button onClick={endTimer} className="rounded-full border border-white/30 px-8 py-3.5 font-display text-sm font-bold text-white transition hover:border-white">

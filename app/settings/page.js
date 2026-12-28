@@ -344,7 +344,7 @@ export default function SettingsPage() {
                     <h3 className="mt-7 font-display text-sm font-bold text-ink-900">{lang === "bn" ? "Goal অনুযায়ী সময়ের ভাগ" : "Time share by goal"}</h3>
                     <div className="mt-3 flex flex-wrap items-center gap-5">
                       {(() => {
-                        const colors = ["#1F6F4A", "#6FCF97", "#B45309", "#F2B766", "#2F855A", "#94A89B"];
+                        const colors = ["#E85D04", "#FF9E45", "#B45309", "#F2B766", "#8A5A2B", "#C4A582"];
                         const list = (stats.goals || []).filter((g) => g.totalMinutes > 0);
                         const total = list.reduce((a, g) => a + g.totalMinutes, 0) || 1;
                         let acc = 0;
@@ -434,7 +434,7 @@ export default function SettingsPage() {
                   />
                   {avatarStatus === "checking" && <p className="mt-2 text-sm font-bold text-ink-900/70">{t(lang, "photoChecking")}</p>}
                   {avatarStatus === "ok" && avatarInput.trim() && (
-                    <p className="mt-2 text-sm font-bold text-emerald-700">
+                    <p className="mt-2 text-sm font-bold text-orange-700">
                       {avatarInput.trim() === (user.avatarUrl || user.avatar || "")
                         ? (bn ? "এই ছবিটাই এখন saved আছে ✓" : "This photo is already saved ✓")
                         : (bn ? "নতুন ছবি ঠিক আছে ✓ এখন Save করুন।" : "New photo looks good ✓ Now save it.")}

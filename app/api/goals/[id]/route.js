@@ -63,7 +63,7 @@ export async function PUT(req, { params }) {
       if (key === "title") goal.title = body.title.trim().slice(0, 200);
       else if (key === "category") goal.category = String(body.category || "custom").slice(0, 60);
       else if (key === "description") goal.description = String(body.description || "").slice(0, 2000);
-      else if (key === "color") goal.color = String(body.color || "#a8e61e").slice(0, 30);
+      else if (key === "color") goal.color = String(body.color || "#FFB25E").slice(0, 30);
       else if (key === "icon") goal.icon = String(body.icon || "🎯").slice(0, 16);
       else if (key === "startDate") goal.startDate = DATE_RE.test(body.startDate || "") ? body.startDate : "";
       else if (key === "endDate") goal.endDate = DATE_RE.test(body.endDate || "") ? body.endDate : "";

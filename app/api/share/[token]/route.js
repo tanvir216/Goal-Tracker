@@ -57,7 +57,7 @@ function summarizeGoal(goal, today, weekFrom, restDays = []) {
   return {
     title: goal.title,
     icon: goal.icon || "🎯",
-    color: goal.color || "#a8e61e",
+    color: goal.color || "#FFB25E",
     category: goal.category || "custom",
     startDate: goal.startDate || "",
     endDate: goal.endDate || "",

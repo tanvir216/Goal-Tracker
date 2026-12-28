@@ -40,7 +40,7 @@ export async function POST(req) {
       title: body.title.trim().slice(0, 200),
       category: cap(body.category, 60, "custom"),
       description: cap(body.description, 2000),
-      color: cap(body.color, 30, "#a8e61e"),
+      color: cap(body.color, 30, "#FFB25E"),
       icon: cap(body.icon, 16, "🎯"),
       startDate: dateOrEmpty(body.startDate),
       endDate: dateOrEmpty(body.endDate),

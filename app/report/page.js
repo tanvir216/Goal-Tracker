@@ -260,7 +260,7 @@ export default function ReportPage() {
                 <article
                   key={goal._id || goal.id || goal.title}
                   className="panel print-avoid-break overflow-hidden rounded-[2rem]"
-                  style={{ borderTop: `6px solid ${goal.color || "#a8e61e"}` }}
+                  style={{ borderTop: `6px solid ${goal.color || "#FFB25E"}` }}
                 >
                   <div className="p-6 sm:p-7">
                     <div className="flex flex-wrap items-center gap-3">

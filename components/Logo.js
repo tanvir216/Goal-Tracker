@@ -18,17 +18,17 @@ export default function Logo({ size = 40, className = "" }) {
     >
       <defs>
         <linearGradient id={`gt-logo-${gid}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1B6B45" />
-          <stop offset="1" stopColor="#0B2E1D" />
+          <stop offset="0" stopColor="#F47A20" />
+          <stop offset="1" stopColor="#8A3D05" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="18" fill={`url(#gt-logo-${gid})`} />
-      <path d="M4 56 L22 34 L32 46 L40 36 L60 56 Z" fill="#17452F" />
+      <path d="M4 56 L22 34 L32 46 L40 36 L60 56 Z" fill="#B85A14" />
       <circle cx="49" cy="14" r="5.5" fill="#F2B766" />
       <path
         d="M11 37 L25 50 L48 18"
         fill="none"
-        stroke="#F7F6F1"
+        stroke="#F6E8D2"
         strokeWidth="7.5"
         strokeLinecap="round"
         strokeLinejoin="round"

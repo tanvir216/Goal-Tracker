@@ -18,7 +18,7 @@ import { fetchMe } from "@/lib/session";
 
 const MOODS = ["😀", "🙂", "😐", "😔", "😫"];
 const ICON_CHOICES = ["🎓", "🏫", "💻", "🗣️", "🏃", "💼", "🎯", "📚", "🎨", "💰"];
-const COLOR_CHOICES = ["#a8e61e", "#2563eb", "#db2777", "#ea580c", "#ff6b00", "#0f766e", "#7c3aed"];
+const COLOR_CHOICES = ["#FFB25E", "#2563eb", "#db2777", "#ea580c", "#ff6b00", "#0f766e", "#7c3aed"];
 const queueKey = (email) => `goal-tracker-queue-${email}`;
 const cacheKey = (email) => `goal-tracker-cache-${email}`;
 
@@ -600,7 +600,7 @@ export default function Dashboard() {
   function openEditGoal(goal) {
     setEditDraft({
       title: goal.title || "", description: goal.description || "", icon: goal.icon || "🎯",
-      color: goal.color || "#a8e61e", startDate: goal.startDate || "", endDate: goal.endDate || "",
+      color: goal.color || "#FFB25E", startDate: goal.startDate || "", endDate: goal.endDate || "",
       milestones: null,
     });
     setEditOpen(true);
@@ -726,8 +726,8 @@ export default function Dashboard() {
         <TopBar user={user} />
         <main className="mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-6 lg:pb-14">
           <section className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 pt-1">
-            <h1 className="headline text-xl text-ink-900 sm:text-2xl">
-              {lang === "bn" ? <>আজকের ধাপ, <span className="text-volt-400">চূড়ার দিকে</span></> : <>Today&apos;s step <span className="text-volt-400">to the summit</span></>}
+            <h1 className="headline w-full text-4xl uppercase leading-[0.95] text-ink-900 sm:text-6xl">
+              Own your <span className="text-volt-400">day.</span>
             </h1>
             <p className="text-sm font-semibold text-ink-900/55">{t(lang, "welcome")}, {user?.name} 👋 · {saveText}</p>
             {isRestDay(today, restDays) && (
@@ -784,7 +784,7 @@ export default function Dashboard() {
                 <button
                   key={g._id}
                   onClick={() => { setActiveId(g._id); setEditingTasks(false); setTaskError(""); }}
-                  className={`group relative w-80 max-w-[85vw] shrink-0 overflow-hidden rounded-[2rem] border bg-cream-50 text-left shadow-[0_24px_50px_-28px_rgba(7,19,13,0.55)] transition duration-300 hover:-translate-y-1.5 ${isActive ? "border-volt-500 ring-4 ring-volt-400/40" : "border-ink-900/10"}`}
+                  className={`group relative w-80 max-w-[85vw] shrink-0 overflow-hidden rounded-[2rem] border bg-cream-50 text-left shadow-[0_24px_50px_-28px_rgba(59,36,21,0.55)] transition duration-300 hover:-translate-y-1.5 ${isActive ? "border-volt-500 ring-4 ring-volt-400/40" : "border-ink-900/10"}`}
                 >
                   <span className="pitch-art relative block h-36 text-white">
                     <span className="absolute -right-3 -top-7 select-none text-[7rem] opacity-20" aria-hidden="true">{g.icon}</span>

@@ -32,8 +32,8 @@ function ScoreGraph({ scores, target, lang }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="min-w-[320px] w-full" role="img" aria-label={t(lang, "mockGraph")}>
         {[5, 6, 7, 8, 9].map((v) => (
           <g key={v}>
-            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="rgba(7,19,13,0.12)" strokeWidth="1" />
-            <text x={L - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fontWeight="700" fill="rgba(7,19,13,0.55)">{bnDigits(v, lang)}</text>
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="rgba(59,36,21,0.12)" strokeWidth="1" />
+            <text x={L - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fontWeight="700" fill="rgba(59,36,21,0.55)">{bnDigits(v, lang)}</text>
           </g>
         ))}
         {target?.overall ? (
@@ -47,9 +47,9 @@ function ScoreGraph({ scores, target, lang }) {
         <polyline points={points} fill="none" stroke="#5da80e" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
         {sorted.map((s, i) => (
           <g key={s.id || i}>
-            <circle cx={x(i)} cy={y(overallOf(s))} r="5" fill="#a8e61e" stroke="#07130d" strokeWidth="2" />
+            <circle cx={x(i)} cy={y(overallOf(s))} r="5" fill="#FFB25E" stroke="#241408" strokeWidth="2" />
             <text x={x(i)} y={y(overallOf(s)) - 11} textAnchor="middle" fontSize="12" fontWeight="800" fill="#ff6b00">{band(overallOf(s), lang)}</text>
-            <text x={x(i)} y={H - 10} textAnchor="middle" fontSize="10" fontWeight="700" fill="rgba(7,19,13,0.55)">
+            <text x={x(i)} y={H - 10} textAnchor="middle" fontSize="10" fontWeight="700" fill="rgba(59,36,21,0.55)">
               {bnDigits(String(s.date || "").slice(5), lang)}
             </text>
           </g>

@@ -75,7 +75,7 @@ export default function AuthForm({ mode }) {
     <div className="min-h-screen bg-cream-100">
       <TopBar />
       <main className="mx-auto w-full max-w-7xl px-4 pb-20 pt-10 sm:px-6 lg:pt-14">
-        <section className="animate-fade-up grid overflow-hidden rounded-[2.5rem] border border-ink-900/10 bg-cream-50 shadow-[0_34px_70px_-30px_rgba(7,19,13,0.60)] lg:grid-cols-2">
+        <section className="animate-fade-up grid overflow-hidden rounded-[2.5rem] border border-ink-900/10 bg-cream-50 shadow-[0_34px_70px_-30px_rgba(59,36,21,0.60)] lg:grid-cols-2">
           <div className="pitch-art relative p-8 text-white sm:p-12">
             <div className="relative flex h-full flex-col">
               <div className="flex items-center gap-3"><Logo size={52} /><span className="leading-tight"><span className="display block text-xl text-white">Goal <span className="text-volt-400">Tracker</span></span><span className="text-[11px] font-bold uppercase tracking-[0.14em] text-cream-100/50">{lang === "bn" ? "প্রতিদিন এক ধাপ" : "Every day · One step"}</span></span></div>
