@@ -29,10 +29,38 @@ export default function PwaInstall() {
         window.location.reload();
       });
     }
+    // After a deploy, an installed app can hold an old page whose JS chunks
+    // no longer exist (ChunkLoadError -> "Application error"). Clear caches
+    // and reload once so it picks up the fresh version by itself.
+    const recoverFromChunkError = (message) => {
+      if (!/ChunkLoadError|Loading chunk|dynamically imported module|Importing a module script failed/i.test(String(message || ""))) return;
+      try {
+        const last = Number(sessionStorage.getItem("goal-tracker-chunk-reloaded") || 0);
+        if (Date.now() - last < 60000) return;
+        sessionStorage.setItem("goal-tracker-chunk-reloaded", String(Date.now()));
+      } catch {}
+      (async () => {
+        try {
+          if ("caches" in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((key) => caches.delete(key)));
+          }
+        } catch {}
+        window.location.reload();
+      })();
+    };
+    const onError = (ev) => recoverFromChunkError(ev?.message || ev?.error?.message);
+    const onRejection = (ev) => recoverFromChunkError(ev?.reason?.message || ev?.reason);
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
     const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0);
     setDismissed(Boolean(dismissedAt && Date.now() - dismissedAt < RESHOW_MS));
     const timer = setTimeout(() => setReady(true), 2500);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+    };
   }, []);
 
   function dismiss() {
