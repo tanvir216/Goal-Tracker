@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { mergeGoal, sanitizeMilestones, sanitizeDays } from "../lib/merge.js";
 import { streak, goalProgress, dateStrInTimezone } from "../lib/stats.js";
 
@@ -103,7 +104,7 @@ test("logout warns when offline work is still queued", () => {
 });
 
 test("every API route file exports at least one handler", () => {
-  const root = new URL("../app/api", import.meta.url).pathname;
+  const root = fileURLToPath(new URL("../app/api", import.meta.url));
   const files = [];
   const walk = (dir) => {
     for (const name of readdirSync(dir)) {
