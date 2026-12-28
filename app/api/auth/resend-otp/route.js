@@ -8,13 +8,15 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 export async function POST(req) {
   try {
     const body = await req.json().catch(() => ({}));
-    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const email =
+      typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     if (!email) return jsonError("Email is required.");
     const limited = await checkRateLimit(req, "resend-otp", email, 5, 60 * 60);
     if (!limited.ok) return rateLimitResponse(limited.retryAfter);
     const byIp = await checkRateLimit(req, "resend-otp-ip", "", 20, 60 * 60);
     if (!byIp.ok) return rateLimitResponse(byIp.retryAfter);
-    if (!isMailConfigured()) return jsonError("Email sending is not set up yet.", 503);
+    if (!isMailConfigured())
+      return jsonError("Email sending is not set up yet.", 503);
     await connectDB();
     const user = await User.findOne({ email });
     if (!user || hasCompletedEmailCode(user) || user.disabled) {
@@ -24,7 +26,13 @@ export async function POST(req) {
     if (!result.sent && result.wait > 0) {
       return Response.json({ ok: true, resendWait: result.wait });
     }
-    if (!result.sent) return jsonError("Could not send the code. Please try again in a minute.", 502);
+    if (!result.sent)
+      return jsonError(
+        "Could not send the code. Please try again in a minute.",
+        502,
+      );
     return Response.json({ ok: true, resendWait: result.wait });
-  } catch (e) { return serverError(e, "Could not send the code. Please try again."); }
+  } catch (e) {
+    return serverError(e, "Could not send the code. Please try again.");
+  }
 }

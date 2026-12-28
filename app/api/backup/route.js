@@ -66,7 +66,7 @@ export async function POST(req) {
     const user = await getCurrentUser();
     if (!user) return jsonError("Please log in first.", 401);
     const body = await req.json().catch(() => null);
-    const limited = await checkRateLimit(req, "backup-restore", String(user?._id || me?._id || ""), 10, 3600);
+    const limited = await checkRateLimit(req, "backup-restore", String(user._id), 10, 3600);
     if (!limited.ok) return rateLimitResponse(limited.retryAfter);
     const incoming = Array.isArray(body?.goals) ? body.goals : null;
     if (!incoming) return jsonError("Backup file is not valid.");

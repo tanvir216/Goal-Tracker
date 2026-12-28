@@ -3,15 +3,26 @@ import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import Goal from "@/models/Goal";
 import { jsonError, publicPreferences, serverError } from "@/lib/auth";
-import { isMailConfigured, sendReminderEmail, sendWeeklyReportEmail } from "@/lib/mailer";
+import {
+  isMailConfigured,
+  sendReminderEmail,
+  sendWeeklyReportEmail,
+} from "@/lib/mailer";
 
 function localParts(timezone, now) {
   const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: timezone, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    timeZone: timezone,
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
   }).formatToParts(now);
   const get = (type) => parts.find((p) => p.type === type)?.value || "";
   const date = new Intl.DateTimeFormat("en-CA", {
-    timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit",
+    timeZone: timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
   }).format(now);
   const weekdays = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
   return {
@@ -53,7 +64,14 @@ export async function GET(req) {
     if (!secret) return jsonError("Cron is not configured.", 503);
     if (!authorized(req, secret)) return jsonError("Unauthorized.", 401);
     if (!isMailConfigured()) {
-      return Response.json({ ok: true, mailConfigured: false, checked: 0, remindersSent: 0, weeklyReportsSent: 0, skipped: 0 });
+      return Response.json({
+        ok: true,
+        mailConfigured: false,
+        checked: 0,
+        remindersSent: 0,
+        weeklyReportsSent: 0,
+        skipped: 0,
+      });
     }
     await connectDB();
     const users = await User.find({
@@ -78,37 +96,54 @@ export async function GET(req) {
           local = localParts("Asia/Dhaka", now);
         }
         const reminderHour = 20; // দিনে একবার cron: 14:00 UTC = রাত ৮টা ঢাকা
-        const wantReminder = prefs.reminderEnabled
-          && local.hour === reminderHour
-          && user.lastReminderDate !== local.date
-          && !prefs.restDays.includes(local.weekday);
+        const wantReminder =
+          prefs.reminderEnabled &&
+          local.hour === reminderHour &&
+          user.lastReminderDate !== local.date &&
+          !prefs.restDays.includes(local.weekday);
         const weekKey = isoWeekKey(local.date);
-        const wantWeekly = prefs.weeklyReportEnabled
-          && local.weekday === 0
-          && local.hour === reminderHour
-          && user.lastWeeklyReportWeek !== weekKey;
+        const wantWeekly =
+          prefs.weeklyReportEnabled &&
+          local.weekday === 0 &&
+          local.hour === reminderHour &&
+          user.lastWeeklyReportWeek !== weekKey;
         if (!wantReminder && !wantWeekly) {
           skipped++;
           continue;
         }
-        const goals = await Goal.find({ user: user._id, archived: { $ne: true } }).lean();
+        const goals = await Goal.find({
+          user: user._id,
+          archived: { $ne: true },
+        }).lean();
         let changed = false;
         if (wantReminder) {
           const lines = [];
           for (const goal of goals) {
-            const blockIds = new Set((goal.blocks || []).map((b) => String(b.id)));
+            const blockIds = new Set(
+              (goal.blocks || []).map((b) => String(b.id)),
+            );
             const day = (goal.days || []).find((d) => d.date === local.date);
-            const doneCount = (day?.done || []).filter((id) => blockIds.has(String(id))).length;
+            const doneCount = (day?.done || []).filter((id) =>
+              blockIds.has(String(id)),
+            ).length;
             const minutes = day?.totalMinutes || 0;
             if (blockIds.size && doneCount >= blockIds.size) continue;
             if (!blockIds.size && minutes > 0) continue;
-            lines.push(`• ${goal.icon || "🎯"} ${goal.title} — ${doneCount}/${blockIds.size} tasks done (${minutes}/${goal.dailyTargetMinutes || 0} min)`);
+            lines.push(
+              `• ${goal.icon || "🎯"} ${goal.title} — ${doneCount}/${blockIds.size} tasks done (${minutes}/${goal.dailyTargetMinutes || 0} min)`,
+            );
           }
           if (!lines.length) {
             user.lastReminderDate = local.date;
             changed = true;
             skipped++;
-          } else if (await sendReminderEmail({ email: user.email, name: user.name, goalsSummary: lines.join("\n") })) {
+          } else if (
+            await sendReminderEmail({
+              email: user.email,
+              name: user.name,
+              goalsSummary: lines.join("\n"),
+            })
+          ) {
             user.lastReminderDate = local.date;
             changed = true;
             remindersSent++;
@@ -124,12 +159,24 @@ export async function GET(req) {
               .filter((d) => d.date >= from && d.date <= to)
               .reduce((sum, d) => sum + (d.totalMinutes || 0), 0);
             total += minutes;
-            lines.push(`• ${goal.icon || "🎯"} ${goal.title} — ${minutes} min (${(minutes / 60).toFixed(1)} hours)`);
+            lines.push(
+              `• ${goal.icon || "🎯"} ${goal.title} — ${minutes} min (${(minutes / 60).toFixed(1)} hours)`,
+            );
           }
           const reportText = lines.length
-            ? [...lines, "", `Total: ${total} min (${(total / 60).toFixed(1)} hours) from ${from} to ${to}.`].join("\n")
+            ? [
+                ...lines,
+                "",
+                `Total: ${total} min (${(total / 60).toFixed(1)} hours) from ${from} to ${to}.`,
+              ].join("\n")
             : `No active goals from ${from} to ${to}.`;
-          if (await sendWeeklyReportEmail({ email: user.email, name: user.name, reportText })) {
+          if (
+            await sendWeeklyReportEmail({
+              email: user.email,
+              name: user.name,
+              reportText,
+            })
+          ) {
             user.lastWeeklyReportWeek = weekKey;
             changed = true;
             weeklyReportsSent++;
@@ -142,8 +189,14 @@ export async function GET(req) {
       }
     }
     return Response.json({
-      ok: true, mailConfigured: true, checked: users.length,
-      remindersSent, weeklyReportsSent, skipped,
+      ok: true,
+      mailConfigured: true,
+      checked: users.length,
+      remindersSent,
+      weeklyReportsSent,
+      skipped,
     });
-  } catch (e) { return serverError(e, "Cron run failed."); }
+  } catch (e) {
+    return serverError(e, "Cron run failed.");
+  }
 }

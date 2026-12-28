@@ -8,6 +8,7 @@ const DaySchema = new mongoose.Schema({
   date: String,
   done: { type: [String], default: [] },
   minutes: { type: mongoose.Schema.Types.Mixed, default: {} },
+  doneAt: { type: mongoose.Schema.Types.Mixed, default: {} },
   totalMinutes: { type: Number, default: 0 },
   note: { type: String, default: "" },
   mood: { type: String, default: "" },
@@ -15,7 +16,7 @@ const DaySchema = new mongoose.Schema({
 }, { _id: false });
 
 const MilestoneSchema = new mongoose.Schema({
-  id: String, title: String, date: String, done: { type: Boolean, default: false },
+  id: String, title: String, date: String, done: { type: Boolean, default: false }, completedAt: String,
 }, { _id: false });
 
 const TopicSchema = new mongoose.Schema({
@@ -38,6 +39,8 @@ const GoalSchema = new mongoose.Schema({
   topics: { type: [TopicSchema], default: [] },
   ielts: { type: mongoose.Schema.Types.Mixed, default: null },
   archived: { type: Boolean, default: false },
+  removedBlocks: { type: [new mongoose.Schema({ id: String, at: Number }, { _id: false })], default: [] },
+  unticked: { type: [new mongoose.Schema({ date: String, id: String, at: Number }, { _id: false })], default: [] },
 }, { timestamps: true });
 
 export default mongoose.models.Goal || mongoose.model("Goal", GoalSchema);

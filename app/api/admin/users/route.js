@@ -17,12 +17,18 @@ export async function GET() {
       .select("-passwordHash -otpHash -resetOtpHash -shareTokenHash")
       .sort({ createdAt: 1 })
       .lean();
-    const withPassword = await User.find({ passwordHash: { $nin: ["", null] } }).select("_id").lean();
+    const withPassword = await User.find({ passwordHash: { $nin: ["", null] } })
+      .select("_id")
+      .lean();
     const passwordIds = new Set(withPassword.map((u) => String(u._id)));
     const goals = await Goal.find().select("user days").lean();
 
     const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const todayStart = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+    );
     const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     const weekFrom = dateStr(weekAgo);
 
@@ -51,20 +57,27 @@ export async function GET() {
         ...publicUser(u),
         hasPassword: passwordIds.has(String(u._id)),
         goalCount: goalCount[String(u._id)] || 0,
-        hoursThisWeek: Math.round(((weekMinutes[String(u._id)] || 0) / 60) * 10) / 10,
+        hoursThisWeek:
+          Math.round(((weekMinutes[String(u._id)] || 0) / 60) * 10) / 10,
         activeToday: activeSince(u, todayStart),
         activeThisWeek: activeSince(u, weekAgo),
       })),
       stats: {
         totalUsers: users.length,
-        admins: users.filter((u) => u.role === "admin" && u.emailVerified !== false).length,
+        admins: users.filter(
+          (u) => u.role === "admin" && u.emailVerified !== false,
+        ).length,
         disabledUsers: users.filter((u) => u.disabled).length,
         activeToday: users.filter((u) => activeSince(u, todayStart)).length,
         activeThisWeek: users.filter((u) => activeSince(u, weekAgo)).length,
-        newUsersThisWeek: users.filter((u) => u.createdAt && new Date(u.createdAt) >= weekAgo).length,
+        newUsersThisWeek: users.filter(
+          (u) => u.createdAt && new Date(u.createdAt) >= weekAgo,
+        ).length,
         totalGoals: goals.length,
         hoursThisWeek: Math.round((totalWeekMinutes / 60) * 10) / 10,
       },
     });
-  } catch (e) { return serverError(e, "Could not load users. Please try again."); }
+  } catch (e) {
+    return serverError(e, "Could not load users. Please try again.");
+  }
 }

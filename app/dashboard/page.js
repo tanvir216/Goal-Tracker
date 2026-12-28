@@ -6,6 +6,7 @@ import TopBar from "@/components/TopBar";
 import Logo from "@/components/Logo";
 import IeltsPanel from "@/components/IeltsPanel";
 import TaskEditor from "@/components/TaskEditor";
+import FocusTimer from "@/components/FocusTimer";
 import MountainCard from "@/components/MountainCard";
 import { validateBlocks } from "@/lib/blocks";
 import { useLang } from "@/components/Providers";
@@ -117,6 +118,7 @@ export default function Dashboard() {
   const remainingMsRef = useRef(25 * 60 * 1000);
   const plannedRef = useRef(25);
   const timerTaskRef = useRef("");
+  const timerTargetRef = useRef(null); // goal/task/date captured when timer starts
   const timerRunningRef = useRef(false);
   const finishTimerRef = useRef(() => {});
 
@@ -308,9 +310,15 @@ export default function Dashboard() {
       const data = await r.json().catch(() => ({}));
       const serverGoals = sanitizeGoals(data.goals);
       for (const g of serverGoals) baseRef.current[g._id] = g.updatedAt;
-      const queued = readQueue(meUser.email).filter((q) => serverGoals.some((g) => g._id === q._id));
+      const queuedRaw = readQueue(meUser.email).filter((q) => serverGoals.some((g) => g._id === q._id));
+      // Merge offline queue with the server copy so newer work from another
+      // device is never overwritten by an old queued snapshot.
+      const merged = serverGoals.map((g) => {
+        const q = queuedRaw.find((x) => x._id === g._id);
+        return q ? { ...mergeGoal(q, g), updatedAt: g.updatedAt } : g;
+      });
+      const queued = merged.filter((g) => queuedRaw.some((q) => q._id === g._id));
       writeQueue(meUser.email, queued);
-      const merged = serverGoals.map((g) => queued.find((q) => q._id === g._id) || g);
       goalsRef.current = merged;
       setGoals(merged);
       setActiveId((prev) => (merged.some((g) => g._id === prev) ? prev : (merged.find((g) => !g.archived) || merged[0])?._id || null));
@@ -391,6 +399,7 @@ export default function Dashboard() {
       return {
         date, note: "", mood: "", diary: "", ...found,
         done: Array.isArray(found.done) ? found.done : [],
+        doneAt: found.doneAt && typeof found.doneAt === "object" ? found.doneAt : {},
         minutes: found.minutes && typeof found.minutes === "object" ? found.minutes : {},
         totalMinutes: Number(found.totalMinutes) || 0,
       };
@@ -412,7 +421,20 @@ export default function Dashboard() {
     const draftValue = minuteDrafts[block.id];
     const minutesValue = draftValue !== undefined && draftValue !== "" ? Number(draftValue) || 0 : (entry.minutes[block.id] || block.minutes);
     const done = checked ? [...new Set([...entry.done, block.id])] : entry.done.filter((x) => x !== block.id);
-    setEntryFor(goal, selectedDate, withTotal({ ...entry, done, minutes: { ...entry.minutes, [block.id]: minutesValue } }));
+    const now = Date.now();
+    const doneAt = { ...(entry.doneAt || {}) };
+    let unticked = Array.isArray(goal.unticked) ? goal.unticked : [];
+    if (checked) {
+      doneAt[block.id] = now;
+      unticked = unticked.filter((u) => !(u.date === selectedDate && u.id === block.id));
+    } else {
+      unticked = [...unticked.filter((u) => !(u.date === selectedDate && u.id === block.id)),
+        { date: selectedDate, id: block.id, at: now }];
+    }
+    const days = [...(goal.days || []).filter((d) => d.date !== selectedDate),
+      withTotal({ ...entry, done, doneAt, minutes: { ...entry.minutes, [block.id]: minutesValue } })]
+      .sort((a, b) => a.date.localeCompare(b.date));
+    updateGoal({ ...goal, days, unticked });
   }
   function setBlockMinutes(goal, block, value, entry) {
     setMinuteDrafts((prev) => ({ ...prev, [block.id]: value }));
@@ -444,10 +466,13 @@ export default function Dashboard() {
     setTimerSeconds(0);
     remainingMsRef.current = 0;
     beep();
-    const goal = goalsRef.current.find((g) => g._id === activeIdRef.current) || goalsRef.current.find((g) => !g.archived);
-    const block = goal?.blocks?.find((b) => b.id === timerTaskRef.current);
+    const target = timerTargetRef.current;
+    timerTargetRef.current = null;
+    const goal = goalsRef.current.find((g) => g._id === (target?.goalId || activeIdRef.current))
+      || goalsRef.current.find((g) => !g.archived);
+    const block = goal?.blocks?.find((b) => b.id === (target?.taskId || timerTaskRef.current));
     if (goal && block) {
-      const date = selectedDateRef.current;
+      const date = target?.date || selectedDateRef.current;
       const entry = entryFor(goal, date);
       const existing = entry.done.includes(block.id) ? Number(entry.minutes[block.id]) || 0 : 0;
       const done = [...new Set([...entry.done, block.id])];
@@ -473,6 +498,7 @@ export default function Dashboard() {
     setTimerPlanned(m);
     remainingMsRef.current = m * 60 * 1000;
     setTimerSeconds(m * 60);
+    timerTargetRef.current = null;
     setTimerRunning(false);
     setTimerDoneMsg("");
   }
@@ -483,6 +509,13 @@ export default function Dashboard() {
       return;
     }
     if (remainingMsRef.current <= 0) remainingMsRef.current = plannedRef.current * 60 * 1000;
+    if (!timerTargetRef.current) {
+      timerTargetRef.current = {
+        goalId: activeIdRef.current,
+        taskId: timerTaskRef.current,
+        date: selectedDateRef.current,
+      };
+    }
     endsAtRef.current = Date.now() + remainingMsRef.current;
     setTimerDoneMsg("");
     setTimerRunning(true);
@@ -496,6 +529,7 @@ export default function Dashboard() {
   }, [focusOpen]);
 
   function endTimer() {
+    timerTargetRef.current = null;
     setTimerRunning(false);
     timerRunningRef.current = false;
     remainingMsRef.current = plannedRef.current * 60 * 1000;
@@ -553,7 +587,12 @@ export default function Dashboard() {
   function saveTasks(goal) {
     const checked = validateBlocks(taskDraft, lang);
     if (!checked.ok) { setTaskError(checked.error); return; }
-    updateGoal({ ...goal, blocks: checked.blocks, dailyTargetMinutes: checked.totalMinutes });
+    const keptIds = new Set(checked.blocks.map((b) => b.id));
+    const removedNow = (goal.blocks || []).filter((b) => !keptIds.has(b.id))
+      .map((b) => ({ id: b.id, at: Date.now() }));
+    const removedBlocks = [...(Array.isArray(goal.removedBlocks) ? goal.removedBlocks : []), ...removedNow]
+      .filter((r) => !keptIds.has(r.id));
+    updateGoal({ ...goal, blocks: checked.blocks, dailyTargetMinutes: checked.totalMinutes, removedBlocks });
     setTaskError("");
     setEditingTasks(false);
   }
@@ -666,7 +705,6 @@ export default function Dashboard() {
     setCalMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
   };
   const selectedPct = active ? Math.min(100, ((entry?.totalMinutes || 0) / Math.max(1, active.dailyTargetMinutes || 1)) * 100) : 0;
-  const ring = 2 * Math.PI * 34;
   const countdown = active ? daysLeft(active) : null;
   const topics = active?.topics || [];
   const topicsDone = topics.filter((x) => x.done).length;
@@ -846,7 +884,7 @@ export default function Dashboard() {
                         return (
                           <li key={m.id} className="relative pl-8">
                             <button type="button" aria-pressed={m.done}
-                              onClick={() => updateGoal({ ...active, milestones: active.milestones.map((x) => x.id === m.id ? { ...x, done: !x.done } : x) })}
+                              onClick={() => updateGoal({ ...active, milestones: active.milestones.map((x) => x.id === m.id ? { ...x, done: !x.done, completedAt: !x.done ? today : undefined } : x) })}
                               className={`absolute -left-[13px] top-2 grid h-6 w-6 place-items-center rounded-full border-2 text-xs font-bold transition ${m.done ? "border-volt-400 bg-volt-400 text-white" : isNext ? "border-[#ff8a2a] bg-[#ff8a2a] text-white shadow" : "border-ink-900/20 bg-cream-50 text-transparent"}`}>
                               ✓
                             </button>
@@ -1054,7 +1092,7 @@ export default function Dashboard() {
                         ) : (
                           <div className="flex flex-wrap items-center gap-2">
                             <SummitCheck checked={m.done}
-                              onChange={(c) => updateGoal({ ...active, milestones: active.milestones.map((x) => x.id === m.id ? { ...x, done: c } : x) })}>
+                              onChange={(c) => updateGoal({ ...active, milestones: active.milestones.map((x) => x.id === m.id ? { ...x, done: c, completedAt: c ? today : undefined } : x) })}>
                               <span className={m.done ? "line-through opacity-60" : ""}>{m.title}{m.date ? ` · ${fmtDate(m.date, lang)}` : ""}</span>
                             </SummitCheck>
                             <div className="ml-auto flex shrink-0 gap-1.5">
@@ -1384,37 +1422,11 @@ export default function Dashboard() {
       </div>
 
       {focusOpen && active && (
-        <div role="dialog" aria-modal="true" aria-label={t(lang, "focus")} className="fixed inset-0 z-[60] grid place-items-center p-6 text-center text-white"
-          style={{ background: "radial-gradient(120% 90% at 50% 0%, #173D29 0%, #0F1712 70%)" }}>
-          <div className="w-full max-w-lg">
-            <p className="text-sm font-semibold tracking-wide text-cream-100/70">⏱️ {t(lang, "focus")}</p>
-            <p className="mt-2 truncate text-lg font-semibold text-cream-100">
-              {(active.blocks || []).find((b) => b.id === timerTaskId)?.title || active.title}
-            </p>
-            <p className="display mt-4 text-[5.5rem] leading-none tabular-nums text-white sm:text-[8rem]">
-              {bnDigits(String(Math.floor(timerSeconds / 60)).padStart(2, "0"), lang)}:{bnDigits(String(timerSeconds % 60).padStart(2, "0"), lang)}
-            </p>
-            <div className="mx-auto mt-6 h-1.5 max-w-sm overflow-hidden rounded-full bg-white/15">
-              <div className="h-full rounded-full bg-[#6FCF97] transition-all duration-500" style={{ width: `${timerPlanned ? Math.min(100, ((timerPlanned * 60 - timerSeconds) / (timerPlanned * 60)) * 100) : 0}%` }} />
-            </div>
-            {timerDoneMsg && !timerRunning && timerSeconds === 0 ? (
-              <p className="mt-6 inline-block rounded-full bg-[#6FCF97] px-5 py-2 font-bold text-ink-900">🎉 {timerDoneMsg}</p>
-            ) : (
-              <p className="mt-6 text-sm font-semibold text-cream-100/60">{lang === "bn" ? "শুধু এই কাজটাই। বাকি সব পরে।" : "Just this one task. Everything else can wait."}</p>
-            )}
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <button onClick={toggleTimer} className="rounded-full bg-[#6FCF97] px-8 py-3.5 font-display text-sm font-bold text-ink-900 transition hover:brightness-110">
-                {timerRunning ? t(lang, "pause") : t(lang, "resume")}
-              </button>
-              <button onClick={endTimer} className="rounded-full border border-white/30 px-8 py-3.5 font-display text-sm font-bold text-white transition hover:border-white">
-                {lang === "bn" ? "শেষ করুন" : "End"}
-              </button>
-              <button onClick={() => setFocusOpen(false)} className="rounded-full px-6 py-3.5 font-display text-sm font-bold text-cream-100/75 transition hover:text-white">
-                {lang === "bn" ? "বন্ধ করুন (Esc)" : "Close (Esc)"}
-              </button>
-            </div>
-          </div>
-        </div>
+        <FocusTimer lang={lang}
+          taskTitle={(active.blocks || []).find((b) => b.id === timerTaskId)?.title || active.title}
+          timerSeconds={timerSeconds} timerPlanned={timerPlanned} timerRunning={timerRunning}
+          timerDoneMsg={timerDoneMsg} onToggle={toggleTimer} onEnd={endTimer}
+          onClose={() => setFocusOpen(false)} />
       )}
 
       {isOpen && (

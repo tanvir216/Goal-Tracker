@@ -24,7 +24,6 @@ export default function Avatar({ user, size = 32, textClass = "text-sm", ringCla
       {showPhoto ? (
         // Plain img on purpose: the photo is an external link the user pasted,
         // so it must not go through any upload/storage pipeline.
-        // eslint-disable-next-line @next/next/no-img-element
         <img
           src={src}
           alt=""

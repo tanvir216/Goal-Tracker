@@ -3,7 +3,7 @@ import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import { setAuthCookie, publicUser, roleForEmail, jsonError, serverError } from "@/lib/auth";
 import { isMailConfigured } from "@/lib/mailer";
-import { issueOtp, isEmailVerified, clearResetFields } from "@/lib/otp";
+import { issueOtp, isEmailVerified } from "@/lib/otp";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function POST(req) {

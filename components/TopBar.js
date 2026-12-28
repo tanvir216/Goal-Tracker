@@ -83,6 +83,21 @@ export default function TopBar({ user: userProp }) {
 
   async function logout() {
     setMenuOpen(false);
+    // Unsaved offline work lives in the browser queue and would be lost on logout.
+    let pending = 0;
+    try {
+      for (const key of Object.keys(localStorage)) {
+        if (!key.startsWith("goal-tracker-queue-")) continue;
+        const queue = JSON.parse(localStorage.getItem(key) || "[]");
+        if (Array.isArray(queue)) pending += queue.length;
+      }
+    } catch {}
+    if (pending > 0) {
+      const msg = lang === "bn"
+        ? "কিছু কাজ এখনো server-এ save হয়নি (offline-এ জমে আছে)। Logout করলে সেগুলো হারিয়ে যাবে। তবু logout করবেন?"
+        : "Some work has not saved to the server yet (waiting offline). Logging out will lose it. Log out anyway?";
+      if (!window.confirm(msg)) return;
+    }
     clearBrowserData();
     try { await fetch("/api/auth/logout", { method: "POST" }); } catch {}
     router.push("/login");

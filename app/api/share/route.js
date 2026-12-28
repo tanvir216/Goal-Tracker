@@ -19,7 +19,7 @@ export async function POST(req) {
     const user = await getCurrentUser();
     if (!user) return jsonError("Please log in first.", 401);
     const body = await req.json().catch(() => ({}));
-    const limited = await checkRateLimit(req, "share-update", String(user?._id || me?._id || ""), 20, 3600);
+    const limited = await checkRateLimit(req, "share-update", String(user._id), 20, 3600);
     if (!limited.ok) return rateLimitResponse(limited.retryAfter);
     if (body.action === "enable") {
       const token = crypto.randomBytes(32).toString("base64url");

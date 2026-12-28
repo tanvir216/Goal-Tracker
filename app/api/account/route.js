@@ -11,8 +11,6 @@ export async function GET() {
   try {
     const me = await getCurrentUser();
     if (!me) return jsonError("Please log in first.", 401);
-    const limited = await checkRateLimit(req, "account-delete", String(me._id), 5, 3600);
-    if (!limited.ok) return rateLimitResponse(limited.retryAfter);
     await connectDB();
     const goals = await Goal.find({ user: me._id }).lean();
     const restDays = publicPreferences(me).restDays;
@@ -91,16 +89,8 @@ export async function PATCH(req) {
         }
         next.reminderTime = "20:00";
       }
-      if (prefs.timezone !== undefined) {
-        const timezone = typeof prefs.timezone === "string" ? prefs.timezone.trim() : "";
-        if (!timezone || timezone.length > 64) return jsonError("Timezone is not valid.");
-        try {
-          new Intl.DateTimeFormat("en-US", { timeZone: timezone });
-        } catch {
-          return jsonError("Timezone is not valid.");
-        }
-        next.timezone = timezone;
-      }
+      // Reminder cron runs once daily at 20:00 Asia/Dhaka, so timezone is fixed.
+      next.timezone = "Asia/Dhaka";
       if (prefs.restDays !== undefined) {
         if (!Array.isArray(prefs.restDays) || prefs.restDays.length > 7
           || prefs.restDays.some((d) => !Number.isInteger(d) || d < 0 || d > 6)) {
@@ -120,6 +110,8 @@ export async function DELETE(req) {
   try {
     const me = await getCurrentUser();
     if (!me) return jsonError("Please log in first.", 401);
+    const limited = await checkRateLimit(req, "account-delete", String(me._id), 5, 3600);
+    if (!limited.ok) return rateLimitResponse(limited.retryAfter);
     const body = await req.json().catch(() => ({}));
     if (me.passwordHash) {
       if (!body.password) return jsonError("Enter your password to delete your account.");

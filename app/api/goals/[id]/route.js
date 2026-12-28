@@ -2,10 +2,10 @@ import { connectDB } from "@/lib/db";
 import Goal from "@/models/Goal";
 import { getCurrentUser, jsonError, serverError } from "@/lib/auth";
 import { validateBlocks } from "@/lib/blocks";
-import { sanitizeDays, sanitizeMilestones, sanitizeTopics, sanitizeIelts } from "@/lib/merge";
+import { sanitizeDays, sanitizeMilestones, sanitizeTopics, sanitizeIelts, sanitizeTombstones } from "@/lib/merge";
 
 const ALLOWED = ["title", "category", "description", "color", "icon", "startDate", "endDate",
-  "dailyTargetMinutes", "blocks", "days", "milestones", "topics", "ielts", "archived"];
+  "dailyTargetMinutes", "blocks", "days", "milestones", "topics", "ielts", "archived", "removedBlocks", "unticked"];
 const ID_RE = /^[a-f\d]{24}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -59,7 +59,7 @@ export async function PUT(req, { params }) {
     }
     for (const key of ALLOWED) {
       if (!(key in body)) continue;
-      if (key === "blocks" || key === "days" || key === "milestones" || key === "topics" || key === "ielts") continue;
+      if (key === "blocks" || key === "days" || key === "milestones" || key === "topics" || key === "ielts" || key === "removedBlocks" || key === "unticked") continue;
       if (key === "title") goal.title = body.title.trim().slice(0, 200);
       else if (key === "category") goal.category = String(body.category || "custom").slice(0, 60);
       else if (key === "description") goal.description = String(body.description || "").slice(0, 2000);
@@ -77,6 +77,11 @@ export async function PUT(req, { params }) {
       goal.dailyTargetMinutes = checked.totalMinutes;
     }
     if (days) goal.days = days.days;
+    if ("removedBlocks" in body || "unticked" in body) {
+      const tomb = sanitizeTombstones(body.removedBlocks, body.unticked);
+      goal.removedBlocks = tomb.removedBlocks;
+      goal.unticked = tomb.unticked;
+    }
     if (milestones) goal.milestones = milestones.milestones;
     if (topics) goal.topics = topics.topics;
     if (ielts) {

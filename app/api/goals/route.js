@@ -24,7 +24,7 @@ export async function POST(req) {
     if (!user) return jsonError("Please log in first.", 401);
     const body = await req.json().catch(() => ({}));
     if (!body.title?.trim()) return jsonError("Goal title is required.");
-    const limited = await checkRateLimit(req, "goal-create", String(user?._id || me?._id || ""), 30, 3600);
+    const limited = await checkRateLimit(req, "goal-create", String(user._id), 30, 3600);
     if (!limited.ok) return rateLimitResponse(limited.retryAfter);
     const checked = validateBlocks(body.blocks || []);
     if (!checked.ok) return jsonError(checked.error);

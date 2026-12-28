@@ -30,7 +30,9 @@ export default function ErrorPage({ error, reset }) {
   return (
     <main className="summit-bg grid min-h-screen place-items-center px-4">
       <div className="panel w-full max-w-md rounded-[2rem] p-8 text-center">
-        <p className="text-5xl" aria-hidden="true">🏔️</p>
+        <p className="text-5xl" aria-hidden="true">
+          🏔️
+        </p>
         <h1 className="headline mt-4 text-2xl text-ink-900">
           {bn ? "কিছু একটা আটকে গেছে" : "Something got stuck"}
         </h1>
@@ -40,10 +42,16 @@ export default function ErrorPage({ error, reset }) {
             : "No worries, your data is safe on the server. Try again, or clear the cache and reopen."}
         </p>
         <div className="mt-6 grid gap-2.5">
-          <button onClick={() => reset()} className="grad-btn rounded-full px-6 py-3.5 font-display text-sm font-bold">
+          <button
+            onClick={() => reset()}
+            className="grad-btn rounded-full px-6 py-3.5 font-display text-sm font-bold"
+          >
             {bn ? "আবার চেষ্টা করুন" : "Try again"}
           </button>
-          <button onClick={clearCacheAndReload} className="ghost-btn rounded-full px-6 py-3.5 text-sm font-bold">
+          <button
+            onClick={clearCacheAndReload}
+            className="ghost-btn rounded-full px-6 py-3.5 text-sm font-bold"
+          >
             {bn ? "Cache পরিষ্কার করে খুলুন" : "Clear cache and reopen"}
           </button>
           <a href="/" className="px-6 py-2 text-sm font-bold text-volt-400">

@@ -15,11 +15,6 @@ function dateInTimezone(timezone, date = new Date()) {
   }
 }
 
-function addDays(dateStr, n) {
-  const d = new Date(`${dateStr}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
 
 function dayMinutes(day, blockIds) {
   const minutes = day.minutes && typeof day.minutes === "object" ? day.minutes : {};
@@ -56,8 +51,8 @@ function summarizeGoal(goal, today, weekFrom, restDays = []) {
     byDate.set(day.date, minutes > 0 || doneCount > 0);
     return { date: day.date, doneCount, totalBlocks: blockIds.length, minutes };
   });
-  const streak = statsStreak([goal], restDays);
-  const progress = goalProgress(goal, restDays);
+  const streak = statsStreak([goal], restDays, today);
+  const progress = goalProgress(goal, restDays, today);
   const recentDays = daysSummary.slice(-60);
   return {
     title: goal.title,
@@ -107,7 +102,7 @@ export async function GET(req, { params }) {
         if (day.minutes > 0 || day.doneCount > 0) activeDates.add(day.date);
       }
     }
-    const streak = statsStreak(goals, restDays);
+    const streak = statsStreak(goals, restDays, today);
     return Response.json({
       name: String(user.name || "").trim().split(/\s+/)[0] || "Goal Tracker user",
       shareEnabled: true,

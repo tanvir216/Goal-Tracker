@@ -1,10 +1,13 @@
 import bcrypt from "bcryptjs";
 import { getCurrentUser, jsonError, serverError, setAuthCookie } from "@/lib/auth";
+import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
 export async function POST(req) {
   try {
     const me = await getCurrentUser();
     if (!me) return jsonError("Please log in first.", 401);
+    const limited = await checkRateLimit(req, "password-change", String(me._id), 10, 3600);
+    if (!limited.ok) return rateLimitResponse(limited.retryAfter);
     const body = await req.json().catch(() => ({}));
     const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
     if (newPassword.length < 8) return jsonError("New password must be at least 8 characters.");

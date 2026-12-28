@@ -57,7 +57,6 @@ function PasswordField({ id, label, value, onChange, autoComplete }) {
   );
 }
 
-const TIMEZONES = ["Asia/Dhaka", "Asia/Kolkata", "Asia/Dubai", "Asia/Singapore", "Europe/London", "Europe/Berlin", "America/New_York", "America/Chicago", "America/Los_Angeles", "Australia/Sydney", "UTC"];
 const REST_DAY_ORDER = [6, 0, 1, 2, 3, 4, 5];
 const REST_DAY_LABELS = {
   bn: { 0: "রবি", 1: "সোম", 2: "মঙ্গল", 3: "বুধ", 4: "বৃহস্পতি", 5: "শুক্র", 6: "শনি" },
@@ -402,7 +401,6 @@ export default function SettingsPage() {
                 <div className="flex flex-wrap items-center gap-4">
                   <span className="relative shrink-0">
                     {avatarInput.trim() && avatarStatus !== "bad" ? (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={avatarInput.trim()}
                         alt=""
@@ -538,14 +536,6 @@ export default function SettingsPage() {
                   <span className="text-sm font-bold text-ink-900">{bn ? "সাপ্তাহিক Report Email" : "Weekly report email"}</span>
                   <input type="checkbox" checked={prefs.weeklyReportEnabled} onChange={(e) => setPrefs({ ...prefs, weeklyReportEnabled: e.target.checked })} className="h-5 w-5 shrink-0" />
                 </label>
-                <div className="w-full">
-                  <label htmlFor="settings-timezone" className="field-label">{bn ? "Timezone" : "Timezone"}</label>
-                  <select id="settings-timezone" value={prefs.timezone || "Asia/Dhaka"} onChange={(e) => setPrefs({ ...prefs, timezone: e.target.value })} className="field w-full">
-                    {(TIMEZONES.includes(prefs.timezone) ? TIMEZONES : [prefs.timezone, ...TIMEZONES]).filter(Boolean).map((tz) => (
-                      <option key={tz} value={tz}>{tz}</option>
-                    ))}
-                  </select>
-                </div>
                 <div>
                   <span className="field-label">{bn ? "সাপ্তাহিক ছুটির দিন" : "Weekly rest days"}</span>
                   <div className="flex flex-wrap gap-2">
