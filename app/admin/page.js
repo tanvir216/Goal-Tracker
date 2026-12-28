@@ -43,13 +43,14 @@ export default function AdminPage() {
   const [busyId, setBusyId] = useState("");
 
   async function load() {
+    const usersPromise = fetch("/api/admin/users").catch(() => null);
     const meUser = await fetchMe();
     if (!meUser) {
       router.push("/login");
       return;
     }
     setUser(meUser);
-    const r = await fetch("/api/admin/users").catch(() => null);
+    const r = await usersPromise;
     const data = r ? await r.json().catch(() => ({})) : {};
     if (!r) {
       setError(

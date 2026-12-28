@@ -8,11 +8,12 @@ import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
 import { TEMPLATES } from "@/lib/templates";
 import { bnDigits } from "@/lib/stats";
+import { fetchMe, peekMe } from "@/lib/session";
 
 export default function Home() {
   const { lang } = useLang();
   const [user, setUser] = useState(null);
-  useEffect(() => { fetch("/api/auth/me").then((r) => r.json()).then((d) => setUser(d.user)).catch(() => {}); }, []);
+  useEffect(() => { const known = peekMe(); if (known) setUser(known); fetchMe().then((u) => setUser(u)).catch(() => {}); }, []);
 
   const marquee = ["IELTS BAND 8.0", "UNIVERSITY EXAM", "NEW SKILL", "LANGUAGE", "FITNESS", "JOB PREPARATION", "CUSTOM GOAL"];
   const steps = lang === "bn"

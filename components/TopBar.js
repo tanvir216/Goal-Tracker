@@ -49,6 +49,17 @@ export default function TopBar({ user: userProp }) {
 
   useEffect(() => { setUser(userProp || null); }, [userProp]);
 
+  // পরের পেজগুলো আগেই তৈরি রাখো, click-এ সঙ্গে সঙ্গে খুলবে।
+  useEffect(() => {
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 300));
+    const id = idle(() => {
+      for (const href of ["/dashboard", "/settings", "/report", "/"]) {
+        if (href !== pathname) router.prefetch(href);
+      }
+    });
+    return () => { if (window.cancelIdleCallback) window.cancelIdleCallback(id); };
+  }, [pathname, router]);
+
   useEffect(() => {
     function onUserUpdated(event) {
       if (event.detail) setUser((prev) => ({ ...(prev || {}), ...event.detail }));

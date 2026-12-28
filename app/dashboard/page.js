@@ -14,7 +14,7 @@ import { t } from "@/lib/i18n";
 import { TEMPLATES, emptyIelts, seedTopics, uid } from "@/lib/templates";
 import { dateStr, addDays, minutesBetween, weekRange, streak, fmtHours, goalProgress, daysLeft, badges, bnDigits, fmtDate, fmtMonth, fmtMinutes, autoPlanMilestones, isRestDay } from "@/lib/stats";
 import { mergeGoal } from "@/lib/merge";
-import { fetchMe } from "@/lib/session";
+import { fetchMe, peekMe } from "@/lib/session";
 
 const MOODS = ["😀", "🙂", "😐", "😔", "😫"];
 const ICON_CHOICES = ["🎓", "🏫", "💻", "🗣️", "🏃", "💼", "🎯", "📚", "🎨", "💰"];
@@ -58,6 +58,33 @@ function SummitCheck({ checked, onChange, children }) {
   );
 }
 
+
+function GoalMenu({ goal, lang, onEdit, onArchive, onDelete, light = false }) {
+  const [open, setOpen] = useState(false);
+  const bn = lang === "bn";
+  return (
+    <span className="relative shrink-0">
+      <button type="button" aria-haspopup="menu" aria-expanded={open}
+        aria-label={bn ? `${goal.title} — আরও কাজ` : `${goal.title} — more actions`}
+        onClick={(e) => { e.stopPropagation(); setOpen((v) => !v); }} onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
+        className={`grid h-10 w-10 place-items-center rounded-full text-lg font-extrabold transition ${light ? "bg-white/90 text-[#0B362A] shadow hover:bg-white" : "bg-[#F4F2E5] text-[#0B362A] hover:bg-[#E9F4C4]"}`}>⋯</button>
+      {open && (
+        <>
+          <span className="fixed inset-0 z-40" onClick={(e) => { e.stopPropagation(); setOpen(false); }} aria-hidden="true" />
+          <span role="menu" className="absolute right-0 top-full z-50 mt-2 block w-52 overflow-hidden rounded-2xl border border-[#D9D8D1] bg-white p-1.5 text-left shadow-xl">
+            <button type="button" role="menuitem" onClick={(e) => { e.stopPropagation(); setOpen(false); onEdit(goal); }}
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-[#101412] transition hover:bg-[#F4F2E5]">✏️ {t(lang, "editGoal")}</button>
+            <button type="button" role="menuitem" onClick={(e) => { e.stopPropagation(); setOpen(false); onArchive(goal); }}
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-[#101412] transition hover:bg-[#F4F2E5]">🗄️ {goal.archived ? t(lang, "unarchive") : t(lang, "archive")}</button>
+            <button type="button" role="menuitem" onClick={(e) => { e.stopPropagation(); setOpen(false); onDelete(goal); }}
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-red-700 transition hover:bg-red-50">🗑️ {t(lang, "delete")}</button>
+          </span>
+        </>
+      )}
+    </span>
+  );
+}
+
 export default function Dashboard() {
   const router = useRouter();
   const { lang } = useLang();
@@ -83,6 +110,7 @@ export default function Dashboard() {
   const [taskDraft, setTaskDraft] = useState([]);
   const [taskError, setTaskError] = useState("");
   const [editOpen, setEditOpen] = useState(false);
+  const [editGoalId, setEditGoalId] = useState(null);
   const [editDraft, setEditDraft] = useState(null);
   const [newMilestone, setNewMilestone] = useState({ title: "", date: "" });
   const [editingMilestoneId, setEditingMilestoneId] = useState(null);
@@ -305,9 +333,10 @@ export default function Dashboard() {
     for (const id of [...unsavedRef.current]) flushSave(id, 0);
   }
 
-  async function loadGoals(meUser) {
+  async function loadGoals(meUser, prefetched) {
     try {
-      const r = await fetch("/api/goals", { cache: "no-store" });
+      const r = prefetched ? await prefetched : await fetch("/api/goals", { cache: "no-store" });
+      if (!r) throw new Error("load failed");
       if (!r.ok) throw new Error("load failed");
       const data = await r.json().catch(() => ({}));
       const serverGoals = sanitizeGoals(data.goals);
@@ -336,22 +365,31 @@ export default function Dashboard() {
 
   useEffect(() => {
     (async () => {
+      // Cached data আগে দেখাও, network পেছনে।
+      const known = peekMe();
+      if (known) {
+        userRef.current = known;
+        setUser(known);
+        try {
+          const cached = sanitizeGoals(JSON.parse(localStorage.getItem(cacheKey(known.email)) || "[]"));
+          if (cached.length) {
+            goalsRef.current = cached;
+            setGoals(cached);
+            setActiveId((cached.find((g) => !g.archived) || cached[0])?._id || null);
+            for (const g of cached) baseRef.current[g._id] = g.updatedAt;
+            setLoading(false);
+          }
+        } catch {}
+      }
+      setIsOffline(typeof navigator !== "undefined" && !navigator.onLine);
+      // me আর goals একসাথে, একটার পর একটা নয়।
+      const goalsPromise = fetch("/api/goals", { cache: "no-store" }).catch(() => null);
       const meUser = await fetchMe();
       if (!meUser) { router.push("/login"); return; }
       userRef.current = meUser;
       setUser(meUser);
-      setIsOffline(typeof navigator !== "undefined" && !navigator.onLine);
-      try {
-        const cached = sanitizeGoals(JSON.parse(localStorage.getItem(cacheKey(meUser.email)) || "[]"));
-        if (cached.length) {
-          goalsRef.current = cached;
-          setGoals(cached);
-          setActiveId((cached.find((g) => !g.archived) || cached[0])?._id || null);
-          for (const g of cached) baseRef.current[g._id] = g.updatedAt;
-        }
-      } catch {}
       syncPending();
-      await loadGoals(meUser);
+      await loadGoals(meUser, goalsPromise);
     })();
   }, [router]);
 
@@ -636,7 +674,13 @@ export default function Dashboard() {
     setEditingTasks(false);
   }
 
+  function archiveGoal(goal) {
+    if (!goal.archived && !window.confirm(lang === "bn" ? "এই Goal-টা Archive করবেন? পরে ফেরত আনা যাবে।" : "Archive this goal? You can bring it back later.")) return;
+    updateGoal({ ...goal, archived: !goal.archived });
+  }
   function openEditGoal(goal) {
+    setActiveId(goal._id);
+    setEditGoalId(goal._id);
     setEditDraft({
       title: goal.title || "", description: goal.description || "", icon: goal.icon || "🎯",
       color: goal.color || "#DDF491", startDate: goal.startDate || "", endDate: goal.endDate || "",
@@ -645,16 +689,17 @@ export default function Dashboard() {
     setEditOpen(true);
   }
   function saveEditGoal() {
-    if (!active || !editDraft) return;
+    const target = goalsRef.current.find((g) => g._id === editGoalId) || active;
+    if (!target || !editDraft) return;
     updateGoal({
-      ...active,
-      title: editDraft.title.trim() || active.title,
+      ...target,
+      title: editDraft.title.trim() || target.title,
       description: editDraft.description,
       icon: editDraft.icon,
       color: editDraft.color,
       startDate: editDraft.startDate,
       endDate: editDraft.endDate,
-      milestones: editDraft.milestones || active.milestones,
+      milestones: editDraft.milestones || target.milestones,
     });
     setEditOpen(false);
   }
@@ -722,7 +767,7 @@ export default function Dashboard() {
     navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000);
   }
 
-  if (loading) {
+  if (loading && !goals.length && !user) {
     return (
       <div className="summit-bg grid min-h-screen place-items-center">
         <div className="text-center">
@@ -870,7 +915,7 @@ export default function Dashboard() {
                             <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#E3E2DB]"><span className="block h-full rounded-full bg-[#0B362A]" style={{ width: `${pct}%` }} /></span>
                           </span>
                           <span className="text-sm font-extrabold text-[#101412] sm:hidden">{bnDigits(pct, lang)}%</span>
-                          <button type="button" aria-label={bn ? "Goal-এর বিস্তারিত" : "Goal details"} onClick={() => { setActiveId(g._id); setTab("goals"); }} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#F4F2E5] font-bold text-[#0B362A]">···</button>
+                          <GoalMenu goal={g} lang={lang} onEdit={openEditGoal} onArchive={archiveGoal} onDelete={deleteGoal} />
                         </div>
                       );
                     })}
@@ -993,17 +1038,20 @@ export default function Dashboard() {
               const isActive = active?._id === g._id;
               const pct = goalProgress(g, restDays);
               return (
-                <button
+                <div
                   key={g._id}
                   onClick={() => { setActiveId(g._id); setEditingTasks(false); setTaskError(""); }}
-                  className={`group relative w-80 max-w-[85vw] shrink-0 overflow-hidden rounded-[2rem] border bg-cream-50 text-left shadow-[0_24px_50px_-28px_rgba(16,20,18,0.55)] transition duration-300 hover:-translate-y-1.5 ${isActive ? "border-volt-500 ring-4 ring-volt-400/40" : "border-ink-900/10"}`}
+                  className={`group relative w-80 max-w-[85vw] shrink-0 cursor-pointer overflow-hidden rounded-[2rem] border bg-cream-50 text-left shadow-[0_24px_50px_-28px_rgba(16,20,18,0.55)] transition duration-300 hover:-translate-y-1.5 ${isActive ? "border-volt-500 ring-4 ring-volt-400/40" : "border-ink-900/10"}`}
                 >
+                  <span className="absolute right-3 top-3 z-20">
+                    <GoalMenu goal={g} lang={lang} light onEdit={openEditGoal} onArchive={archiveGoal} onDelete={deleteGoal} />
+                  </span>
                   <span className="pitch-art relative block h-36 text-white">
                     <span className="absolute -right-3 -top-7 select-none text-[7rem] opacity-20" aria-hidden="true">{g.icon}</span>
                     <span className="relative flex h-full flex-col p-5">
                       <span className="flex items-start justify-between gap-3">
                         <span className="sticker bg-volt-400 text-[#DDF491]">{g.icon} {g.category}</span>
-                        <span className="rounded-full bg-cream-50/95 px-3 py-1 text-xs font-bold text-ink-900">★ {bnDigits(pct, lang)}%</span>
+                        <span className="mr-11 rounded-full bg-cream-50/95 px-3 py-1 text-xs font-bold text-ink-900">★ {bnDigits(pct, lang)}%</span>
                       </span>
                       <span className="mt-auto flex items-end justify-between gap-3">
                         <span className="min-w-0">
@@ -1031,7 +1079,7 @@ export default function Dashboard() {
                       <span className="flex h-7 w-7 items-center justify-center rounded-full bg-volt-400 font-bold text-ink-900 transition group-hover:translate-x-1">→</span>
                     </span>
                   </span>
-                </button>
+                </div>
               );
             })}
             {!goals.length && !loadError && (

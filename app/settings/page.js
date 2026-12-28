@@ -7,7 +7,7 @@ import Avatar from "@/components/Avatar";
 import { validateAvatarUrl } from "@/lib/avatar";
 import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
-import { fetchAccount } from "@/lib/session";
+import { fetchAccount, clearSessionCache } from "@/lib/session";
 import { bnDigits, fmtHours, daysLeft } from "@/lib/stats";
 
 function EyeIcon({ open }) {
@@ -254,6 +254,7 @@ export default function SettingsPage() {
     }
     clearBrowserData();
     try { await fetch("/api/auth/logout", { method: "POST" }); } catch {}
+    clearSessionCache();
     router.push("/login");
     router.refresh();
   }

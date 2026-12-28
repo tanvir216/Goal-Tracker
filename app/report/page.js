@@ -77,15 +77,14 @@ export default function ReportPage() {
   async function load() {
     setLoading(true);
     setError("");
+    const goalsPromise = fetch("/api/goals", { cache: "no-store" }).catch(() => null);
     const me = await fetchMe();
     if (!me) {
       router.push("/login");
       return;
     }
     setUser(me);
-    const r = await fetch("/api/goals", { cache: "no-store" }).catch(
-      () => null,
-    );
+    const r = await goalsPromise;
     const data = r ? await r.json().catch(() => ({})) : {};
     setLoading(false);
     if (!r || !r.ok) {
