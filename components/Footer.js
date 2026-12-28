@@ -19,7 +19,7 @@ export default function Footer() {
       <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
           <div>
-            <Link href="/" aria-label="Goal Tracker home" className="group inline-flex items-center gap-2.5 rounded-2xl outline-none transition focus-visible:ring-2 focus-visible:ring-volt-400">
+            <Link href="/" aria-label="Goal Tracker home" className="group inline-flex cursor-pointer items-center gap-2.5 rounded-2xl outline-none transition focus-visible:ring-2 focus-visible:ring-volt-400">
               <Logo size={34} className="transition duration-300 group-hover:scale-105" />
               <span className="display text-base text-white transition group-hover:text-volt-300">
                 Goal <span className="text-volt-400">Tracker</span>

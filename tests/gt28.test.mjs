@@ -20,5 +20,5 @@ test("gt28 top bar has search, bell and avatar", () => {
     assert.ok(t.includes(marker), marker);
   }
   assert.ok(t.includes("goal-tracker-queue-")); // logout warning kept
-  assert.ok(read("public/sw.js").includes("goal-tracker-v12"));
+  assert.ok(read("public/sw.js").includes("goal-tracker-v13"));
 });

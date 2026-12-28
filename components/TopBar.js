@@ -94,8 +94,8 @@ export default function TopBar({ user: userProp }) {
   return (
     <>
       {user && (
-        <aside className="gt-sidebar fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-[#3A2415]/10 bg-[#FBF1DE]/90 px-4 py-5 backdrop-blur lg:flex" aria-label={bn ? "মূল মেনু" : "Main menu"}>
-          <Link href="/" aria-label="Goal Tracker home" className="flex items-center gap-2.5 rounded-2xl px-2 outline-none focus-visible:ring-2 focus-visible:ring-[#F26B1D]">
+        <aside className="gt-sidebar fixed inset-y-0 left-0 z-50 hidden w-64 flex-col border-r border-[#3A2415]/10 bg-[#FBF1DE]/90 px-4 py-5 backdrop-blur lg:flex" aria-label={bn ? "মূল মেনু" : "Main menu"}>
+          <Link href="/" aria-label="Goal Tracker home" className="flex cursor-pointer items-center gap-2.5 rounded-2xl px-2 outline-none focus-visible:ring-2 focus-visible:ring-[#F26B1D]">
             <Logo size={38} />
             <span className="font-display text-xl font-extrabold tracking-tight text-[#241408]">Goal Tracker</span>
           </Link>
@@ -142,16 +142,16 @@ export default function TopBar({ user: userProp }) {
         </aside>
       )}
 
-      <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6 lg:pl-[17.5rem]">
-        <div className="ordi-panel mx-auto flex w-full max-w-7xl flex-nowrap items-center gap-2 rounded-[1.6rem] px-3 py-2.5 shadow-[0_24px_50px_-30px_rgba(90,50,10,0.6)] sm:gap-3 sm:px-5">
+      <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-6 lg:pl-[17.5rem]">
+        <div className="ordi-panel pointer-events-auto mx-auto flex w-full max-w-7xl flex-nowrap items-center gap-2 rounded-[1.6rem] px-3 py-2.5 shadow-[0_24px_50px_-30px_rgba(90,50,10,0.6)] sm:gap-3 sm:px-5">
           {!user && (
-            <Link href="/" aria-label="Goal Tracker home" className="flex shrink-0 items-center gap-2.5 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#F26B1D]">
+            <Link href="/" aria-label="Goal Tracker home" className="flex shrink-0 cursor-pointer items-center gap-2.5 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#F26B1D]">
               <Logo size={36} />
               <span className="font-display hidden text-lg font-extrabold uppercase tracking-wide text-white drop-shadow-sm min-[420px]:block">Goal Tracker</span>
             </Link>
           )}
           {user && (
-            <Link href="/" aria-label="Goal Tracker home" className="shrink-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#F26B1D] lg:hidden">
+            <Link href="/" aria-label="Goal Tracker home" className="shrink-0 cursor-pointer rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#F26B1D] lg:hidden">
               <Logo size={36} />
             </Link>
           )}

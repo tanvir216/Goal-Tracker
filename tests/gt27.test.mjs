@@ -25,7 +25,7 @@ test("gt27 ORDI palette: no old green brand colours remain", () => {
 
 test("gt27 dashboard headline and cache bump", () => {
   assert.ok(read("app/dashboard/page.js").includes("Own"));
-  assert.ok(read("public/sw.js").includes("goal-tracker-v12"));
+  assert.ok(read("public/sw.js").includes("goal-tracker-v13"));
   assert.ok(read("app/manifest.js").includes('"#E85D04"'));
   assert.ok(read("app/manifest.js").includes('start_url: "/"'));
 });
