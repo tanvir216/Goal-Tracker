@@ -126,7 +126,7 @@ export default function Home() {
               </div>
               <div className="mt-3.5 flex flex-wrap gap-2.5 px-1">
                 <Link href={user ? "/dashboard" : "/signup"} className="grad-btn rounded-full px-6 py-2.5 text-sm font-bold tracking-wide">
-                  {user ? t(lang, "goals") : t(lang, "signup")} →
+                  {user ? t(lang, "dashboard") : t(lang, "signup")} →
                 </Link>
                 {!user && (
                   <Link href="/login" className="rounded-full border border-ink-900/20 bg-cream-50 px-6 py-2.5 text-sm font-bold text-ink-900 transition hover:border-ink-900">
@@ -224,7 +224,7 @@ export default function Home() {
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-cream-100/75 md:text-base">{t(lang, "guestNote")}</p>
             <Link href={user ? "/dashboard" : "/signup"} className="grad-btn mt-8 inline-flex rounded-full px-8 py-3.5 text-base font-bold tracking-wide">
-              {user ? t(lang, "goals") : t(lang, "signup")} →
+              {user ? t(lang, "dashboard") : t(lang, "signup")} →
             </Link>
           </div>
         </div>
