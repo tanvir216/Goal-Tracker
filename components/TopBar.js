@@ -130,7 +130,11 @@ export default function TopBar({ user: userProp }) {
             <p className="mt-2 font-display text-[15px] font-bold leading-snug text-[#0B362A]">
               {bn ? "বড় স্বপ্ন দেখুন।" : "Dream bigger."}<br />{bn ? "আরও এগিয়ে যান।" : "Achieve more."}
             </p>
-            <button type="button" onClick={() => goTab("goals")}
+            <button type="button" onClick={() => {
+                try { sessionStorage.setItem("goal-tracker-create", "1"); } catch {}
+                window.dispatchEvent(new CustomEvent("goal-tracker-create"));
+                if (pathname !== "/dashboard") router.push("/dashboard");
+              }}
               className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0B362A] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#101412]">
               {bn ? "নতুন Goal যোগ করুন" : "Add New Goal"} <span aria-hidden="true">+</span>
             </button>

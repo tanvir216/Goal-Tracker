@@ -63,11 +63,11 @@ function GoalMenu({ goal, lang, onEdit, onArchive, onDelete, light = false }) {
   const [open, setOpen] = useState(false);
   const bn = lang === "bn";
   return (
-    <span className="relative shrink-0">
+    <span className="relative block shrink-0">
       <button type="button" aria-haspopup="menu" aria-expanded={open}
         aria-label={bn ? `${goal.title} — আরও কাজ` : `${goal.title} — more actions`}
         onClick={(e) => { e.stopPropagation(); setOpen((v) => !v); }} onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
-        className={`grid h-10 w-10 place-items-center rounded-full text-lg font-extrabold transition ${light ? "bg-white/90 text-[#0B362A] shadow hover:bg-white" : "bg-[#F4F2E5] text-[#0B362A] hover:bg-[#E9F4C4]"}`}>⋯</button>
+        className={`relative z-10 grid h-10 w-10 place-items-center rounded-full text-lg font-extrabold transition ${light ? "bg-white/90 text-[#0B362A] shadow hover:bg-white" : "bg-[#F4F2E5] text-[#0B362A] hover:bg-[#E9F4C4]"}`}>⋯</button>
       {open && (
         <>
           <span className="fixed inset-0 z-40" onClick={(e) => { e.stopPropagation(); setOpen(false); }} aria-hidden="true" />
@@ -335,7 +335,11 @@ export default function Dashboard() {
 
   async function loadGoals(meUser, prefetched) {
     try {
-      const r = prefetched ? await prefetched : await fetch("/api/goals", { cache: "no-store" });
+      const request = prefetched || fetch("/api/goals", { cache: "no-store" }).catch(() => null);
+      const r = await Promise.race([
+        request,
+        new Promise((resolve) => setTimeout(() => resolve(null), 12000)),
+      ]);
       if (!r) throw new Error("load failed");
       if (!r.ok) throw new Error("load failed");
       const data = await r.json().catch(() => ({}));
@@ -594,9 +598,18 @@ export default function Dashboard() {
       const saved = sessionStorage.getItem("goal-tracker-tab");
       if (["today", "goals", "report", "more"].includes(saved)) setTab(saved);
     } catch {}
+    const onCreate = () => { try { sessionStorage.removeItem("goal-tracker-create"); } catch {} openCreate(); };
+    try {
+      if (sessionStorage.getItem("goal-tracker-create") === "1") {
+        sessionStorage.removeItem("goal-tracker-create");
+        setTimeout(() => openCreate(), 0);
+      }
+    } catch {}
+    window.addEventListener("goal-tracker-create", onCreate);
     window.addEventListener("goal-tracker-search", onSearch);
     window.addEventListener("goal-tracker-tab", onTab);
     return () => {
+      window.removeEventListener("goal-tracker-create", onCreate);
       window.removeEventListener("goal-tracker-search", onSearch);
       window.removeEventListener("goal-tracker-tab", onTab);
     };
@@ -649,6 +662,7 @@ export default function Dashboard() {
       applyLocalGoal(data.goal);
       setActiveId(data.goal._id);
       setIsOpen(false);
+      setTab("today");
     } catch {
       setCreateError(t(lang, "networkError"));
     } finally {
@@ -846,6 +860,61 @@ export default function Dashboard() {
               <p className="min-w-0 flex-1 text-sm font-bold text-red-700">⚠️ {t(lang, "saveFailed")}</p>
               <button onClick={retryFailed} className="grad-btn shrink-0 rounded-full px-5 py-2.5 font-display text-sm font-bold">{t(lang, "retry")}</button>
             </div>
+          )}
+
+          {loading && !goals.length && (
+            <section aria-busy="true" aria-label={t(lang, "loading")} className="mt-2">
+              <div className="grid animate-pulse gap-5">
+                <div className="h-10 w-72 max-w-full rounded-2xl bg-[#E9F4C4]" />
+                <div className="h-44 rounded-3xl bg-[#0B362A]/10" />
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="h-24 rounded-2xl bg-white/70" />
+                  <div className="h-24 rounded-2xl bg-white/70" />
+                  <div className="h-24 rounded-2xl bg-white/70" />
+                </div>
+                <div className="h-56 rounded-3xl bg-white/70" />
+              </div>
+              <p className="mt-4 text-center text-sm font-bold text-[#0B362A]">{t(lang, "loading")}</p>
+            </section>
+          )}
+
+          {!loading && loadError && !goals.length && (
+            <section className="panel mt-5 rounded-3xl p-8 text-center">
+              <p className="text-4xl" aria-hidden="true">🏔️</p>
+              <h2 className="font-display mt-3 text-2xl font-bold text-ink-900">{t(lang, "loadFailed")}</h2>
+              <p className="mx-auto mt-1 max-w-md text-sm font-semibold text-ink-900/60">{t(lang, "loadFailedHint")}</p>
+              <button onClick={() => user && loadGoals(user)} className="grad-btn mt-5 rounded-full px-7 py-3 font-display text-sm font-bold">{t(lang, "retry")}</button>
+            </section>
+          )}
+
+          {!loading && !loadError && !liveGoals.length && (tab === "today" || tab === "more") && (
+            <section className="panel mt-5 rounded-3xl p-8 text-center">
+              <Logo size={72} className="mx-auto" />
+              <h2 className="font-display mt-3 text-2xl font-bold text-ink-900">{t(lang, "noGoals")}</h2>
+              <p className="mx-auto mt-1 max-w-md text-sm font-semibold text-ink-900/60">
+                {archivedGoals.length
+                  ? (lang === "bn" ? "সব Goal Archive করা আছে। My Goals থেকে ফেরত আনুন, বা নতুন Goal বানান।" : "All your goals are archived. Bring one back from My Goals, or create a new goal.")
+                  : t(lang, "noGoalsHint")}
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+                <button onClick={() => openCreate()} className="grad-btn rounded-full px-7 py-3 font-display text-sm font-bold">
+                  + {t(lang, "newGoal")}
+                </button>
+                {archivedGoals.length > 0 && (
+                  <button onClick={() => setTab("goals")} className="ghost-btn rounded-full px-6 py-3 font-display text-sm font-bold">
+                    {t(lang, "goals")}
+                  </button>
+                )}
+              </div>
+              <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+                {TEMPLATES.map((tpl) => (
+                  <button key={tpl.key} onClick={() => openCreate(tpl.key)}
+                    className="ghost-btn rounded-full px-5 py-3 font-display text-sm font-bold">
+                    {tpl.icon} {lang === "bn" ? tpl.titleBn : tpl.titleEn}
+                  </button>
+                ))}
+              </div>
+            </section>
           )}
 
           {tab === "today" && active && entry && (

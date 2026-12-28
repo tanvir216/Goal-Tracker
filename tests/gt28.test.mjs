@@ -17,5 +17,5 @@ test("gt32 top bar has search, bell and avatar", () => {
   const t = read("components/TopBar.js");
   for (const marker of ["goal-tracker-search", "🔔", "#DDF491", "Avatar"]) assert.ok(t.includes(marker), marker);
   assert.ok(t.includes("goal-tracker-queue-"));
-  assert.ok(read("public/sw.js").includes("goal-tracker-v16"));
+  assert.ok(read("public/sw.js").includes("goal-tracker-v17"));
 });

@@ -12,5 +12,5 @@ test("gt32 left sidebar holds all nav items, Orbit green", () => {
   assert.ok(d.includes("goal-tracker-tab"));
   assert.ok(d.includes("Make today"));
   assert.ok(read("app/globals.css").includes("body:has(.gt-sidebar)"));
-  assert.ok(read("public/sw.js").includes("goal-tracker-v16"));
+  assert.ok(read("public/sw.js").includes("goal-tracker-v17"));
 });
