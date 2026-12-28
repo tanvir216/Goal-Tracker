@@ -85,6 +85,12 @@ export default function SettingsPage() {
   const [avatarInput, setAvatarInput] = useState("");
   const [avatarStatus, setAvatarStatus] = useState("idle"); // idle|checking|ok|bad
   const [section, setSection] = useState("productivity");
+  useEffect(() => {
+    try {
+      const wanted = new URLSearchParams(window.location.search).get("section");
+      if (wanted) setSection(wanted);
+    } catch {}
+  }, []);
 
   async function load() {
     const { ok, data } = await fetchAccount();
@@ -228,6 +234,28 @@ export default function SettingsPage() {
       const input = document.getElementById("settings-share-url");
       if (input) { input.focus(); input.select(); }
     }
+  }
+
+
+  async function logout() {
+    let pending = 0;
+    try {
+      for (const key of Object.keys(localStorage)) {
+        if (!key.startsWith("goal-tracker-queue-")) continue;
+        const queue = JSON.parse(localStorage.getItem(key) || "[]");
+        if (Array.isArray(queue)) pending += queue.length;
+      }
+    } catch {}
+    if (pending > 0) {
+      const msg = bn
+        ? "কিছু কাজ এখনো server-এ save হয়নি (offline-এ জমে আছে)। Logout করলে সেগুলো হারিয়ে যাবে। তবু logout করবেন?"
+        : "Some work has not saved to the server yet (waiting offline). Logging out will lose it. Log out anyway?";
+      if (!window.confirm(msg)) return;
+    }
+    clearBrowserData();
+    try { await fetch("/api/auth/logout", { method: "POST" }); } catch {}
+    router.push("/login");
+    router.refresh();
   }
 
   async function deleteAccount(e) {
@@ -478,6 +506,12 @@ export default function SettingsPage() {
                   {busy === "name" ? "..." : lang === "bn" ? "নাম Save করুন" : "Save name"}
                 </button>
               </form>
+              <div className="mt-6 border-t border-ink-900/10 pt-5">
+                <button type="button" onClick={logout}
+                  className="h-12 w-full rounded-full border border-red-300 bg-red-500/10 font-display text-sm font-bold text-red-700 transition hover:bg-red-500/20">
+                  {t(lang, "logout")}
+                </button>
+              </div>
             </section>
 
             )}

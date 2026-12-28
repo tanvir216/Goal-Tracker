@@ -64,26 +64,6 @@ export default function TopBar({ user: userProp }) {
     };
   }, []);
 
-  async function logout() {
-    let pending = 0;
-    try {
-      for (const key of Object.keys(localStorage)) {
-        if (!key.startsWith("goal-tracker-queue-")) continue;
-        const queue = JSON.parse(localStorage.getItem(key) || "[]");
-        if (Array.isArray(queue)) pending += queue.length;
-      }
-    } catch {}
-    if (pending > 0) {
-      const msg = bn
-        ? "কিছু কাজ এখনো server-এ save হয়নি (offline-এ জমে আছে)। Logout করলে সেগুলো হারিয়ে যাবে। তবু logout করবেন?"
-        : "Some work has not saved to the server yet (waiting offline). Logging out will lose it. Log out anyway?";
-      if (!window.confirm(msg)) return;
-    }
-    clearBrowserData();
-    try { await fetch("/api/auth/logout", { method: "POST" }); } catch {}
-    router.push("/login");
-    router.refresh();
-  }
 
   function goTab(key) {
     setTab(key);
@@ -147,7 +127,7 @@ export default function TopBar({ user: userProp }) {
           </div>
 
           <div className="mt-auto border-t border-[#3A2415]/10 pt-4">
-            <div className="flex items-center gap-3 px-2">
+            <Link href="/settings?section=profile" aria-label={bn ? "Account" : "Account"} className="flex items-center gap-3 rounded-2xl px-2 py-2 transition hover:bg-white/70">
               <Avatar user={user} size={42} textClass="text-base" />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
@@ -156,11 +136,8 @@ export default function TopBar({ user: userProp }) {
                 </span>
                 {user.email && <span className="block truncate text-xs font-semibold text-[#3A2415]/55">{user.email}</span>}
               </span>
-            </div>
-            <button type="button" onClick={logout}
-              className="mt-3 flex w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-left text-sm font-bold text-[#C44E02] transition hover:bg-white/70">
-              <NavIcon d={ICONS.logout} />{t(lang, "logout")}
-            </button>
+              <span aria-hidden="true" className="shrink-0 text-[#3A2415]/40">›</span>
+            </Link>
           </div>
         </aside>
       )}
@@ -238,10 +215,10 @@ export default function TopBar({ user: userProp }) {
               </button>
             )
           )}
-          <button type="button" onClick={logout} aria-label={t(lang, "logout")}
-            className="flex flex-col items-center gap-0.5 rounded-full px-1 py-2 text-[11px] font-bold text-[#C44E02]">
-            <Avatar user={user} size={22} textClass="text-[10px]" />{bn ? "বের হন" : "Log out"}
-          </button>
+          <Link href="/settings?section=profile" aria-label="Account" aria-current={pathname === "/settings" ? "page" : undefined}
+            className={`flex flex-col items-center gap-0.5 rounded-full px-1 py-2 text-[11px] font-bold ${pathname === "/settings" ? "bg-[#F26B1D] text-white" : "text-[#3A2415]/70"}`}>
+            <Avatar user={user} size={22} textClass="text-[10px]" />Account
+          </Link>
         </nav>
       )}
     </>

@@ -98,7 +98,7 @@ test("timer captures goal/task/date at start", () => {
 });
 
 test("logout warns when offline work is still queued", () => {
-  const src = read("components/TopBar.js");
+  const src = read("app/settings/page.js");
   assert.ok(src.includes("goal-tracker-queue-"));
   assert.ok(src.includes("window.confirm"));
 });

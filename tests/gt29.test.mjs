@@ -16,5 +16,5 @@ test("gt29 left sidebar holds all nav items, ORDI orange kept", () => {
   assert.ok(!d.includes("pt-44"), "narrow icon rail removed");
   assert.ok(d.includes("Own<br/>Your<br/>Time")); // gt28 board kept
   assert.ok(read("app/globals.css").includes("body:has(.gt-sidebar)"));
-  assert.ok(read("public/sw.js").includes("goal-tracker-v11"));
+  assert.ok(read("public/sw.js").includes("goal-tracker-v12"));
 });

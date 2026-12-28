@@ -22,53 +22,54 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-cream-100">
       <TopBar user={user} />
-      <section className="pitch-art text-white">
-        
-        <div className="relative mx-auto w-full max-w-3xl px-4 pb-10 pt-8 text-center sm:px-6 md:pb-12 md:pt-10">
-          <div className="min-w-0">
-            <p className="sticker animate-fade-up bg-ember-500 text-white">● {lang === "bn" ? "Floodlights on · প্রতিদিন" : "Floodlights on · Every day"}</p>
-            <h1 className={`headline animate-fade-up mx-auto mt-4 max-w-3xl leading-[1.04] text-white ${lang === "bn" ? "text-[2.3rem] sm:text-5xl lg:text-[3.15rem]" : "text-[2.55rem] sm:text-6xl lg:text-[3.7rem] xl:text-[4rem]"}`}>
+      <section className="pitch-art text-white" data-hero="compact">
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-3.5 px-4 py-4 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:py-7">
+          <div className="min-w-0 text-center md:text-left">
+            <p className="sticker animate-fade-up hidden bg-ember-500 text-white sm:inline-flex">● {lang === "bn" ? "Floodlights on · প্রতিদিন" : "Floodlights on · Every day"}</p>
+            <h1 className={`headline animate-fade-up mt-3 leading-[1.08] text-white ${lang === "bn" ? "text-[1.65rem] sm:text-4xl lg:text-[2.5rem]" : "text-[1.75rem] sm:text-4xl lg:text-[2.6rem]"}`}>
               {lang === "bn" ? (
                 <>লক্ষ্য <span className="volt">Fixed.</span> <span className="volt">প্রতিদিন</span> টিক।<br />চূড়া <span className="volt">আপনার।</span></>
               ) : (
                 <>Fix it. <span className="volt">Tick it.</span><br /><span className="outline-text">Climb daily.</span></>
               )}
             </h1>
-            <p className="animate-fade-up-delay mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-cream-100/80">
+            <p className="animate-fade-up-delay mx-auto mt-1.5 max-w-md text-[13px] sm:text-sm leading-snug text-cream-100/85 md:mx-0">
               {lang === "bn"
-                ? "একটা নির্দিষ্ট Goal Fixed করুন, তারপর Day by Day টিক দিন। সপ্তাহে কত ঘণ্টা কাজ করলেন, কোন Goal-এ কতটা এগোলেন — Report-এ সব চোখের সামনে।"
-                : "Fix one goal, tick it off day by day, and see exactly how many hours you worked each week and how far each goal has climbed."}
+                ? "একটা Goal Fixed করুন, প্রতিদিন টিক দিন — সপ্তাহের ঘণ্টা আর অগ্রগতি Report-এ দেখুন।"
+                : "Fix one goal, tick it daily — see your weekly hours and progress in the report."}
             </p>
-            <div className="animate-fade-up-delay mx-auto mt-6 max-w-xl rounded-[1.75rem] border border-white/15 bg-cream-50 p-4 shadow-2xl">
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-[11px] font-bold text-white/90 md:justify-start">
+              <span><span className="display text-base text-white">{bnDigits(7, lang)}</span> {lang === "bn" ? "Template" : "templates"}</span>
+              <span><span className="display text-base text-white">{lang === "bn" ? `${bnDigits(24, lang)} ঘণ্টা` : "24 hours"}</span> {lang === "bn" ? "সপ্তাহে" : "per week"}</span>
+              <span><span className="display text-base text-volt-400">{bnDigits(0, lang)}</span> {lang === "bn" ? "দিন বাদ" : "days skipped"}</span>
+            </div>
+          </div>
+          <div className="min-w-0">
+            <div className="animate-fade-up-delay mx-auto w-full max-w-xl rounded-3xl border border-white/15 bg-cream-50 p-3 shadow-2xl">
               <p className="px-1 text-xs font-bold uppercase tracking-[0.14em] text-ink-900/50">
                 {lang === "bn" ? "Quick Goal Finder" : "Quick goal finder"}
               </p>
-              <div className="mt-2.5 flex flex-wrap justify-center gap-1.5 px-1">
+              <div className="mt-2 flex flex-wrap justify-center gap-1.5 px-1">
                 {TEMPLATES.map((tpl) => (
-                  <Link key={tpl.key} href={user ? "/dashboard" : "/signup"} className="rounded-full bg-ink-900/5 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-ink-900/70 transition hover:bg-volt-400 hover:text-ink-900">
+                  <Link key={tpl.key} href={user ? "/dashboard" : "/signup"} className="rounded-full bg-ink-900/5 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-ink-900/70 transition hover:bg-volt-400 hover:text-ink-900">
                     {tpl.icon} {lang === "bn" ? tpl.titleBn : tpl.titleEn}
                   </Link>
                 ))}
               </div>
-              <div className="mt-3.5 flex flex-wrap justify-center gap-2.5 px-1">
-                <Link href={user ? "/dashboard" : "/signup"} className="grad-btn rounded-full px-6 py-2.5 text-sm font-bold tracking-wide">
+              <div className="mt-3 flex flex-wrap justify-center gap-2.5 px-1">
+                <Link href={user ? "/dashboard" : "/signup"} className="grad-btn rounded-full px-5 py-2 text-[13px] font-bold tracking-wide">
                   {user ? t(lang, "dashboard") : t(lang, "signup")} →
                 </Link>
                 {!user && (
-                  <Link href="/login" className="rounded-full border border-ink-900/20 bg-cream-50 px-6 py-2.5 text-sm font-bold text-ink-900 transition hover:border-ink-900">
+                  <Link href="/login" className="rounded-full border border-ink-900/20 bg-cream-50 px-5 py-2 text-[13px] font-bold text-ink-900 transition hover:border-ink-900">
                     {t(lang, "login")}
                   </Link>
                 )}
               </div>
             </div>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-5 text-xs font-bold text-white/90">
-              <span><span className="display text-xl text-white">{bnDigits(7, lang)}</span> {lang === "bn" ? "Template" : "templates"}</span>
-              <span><span className="display text-xl text-white">{lang === "bn" ? `${bnDigits(24, lang)} ঘণ্টা` : "24 hours"}</span> {lang === "bn" ? "সপ্তাহে" : "per week"}</span>
-              <span><span className="display text-xl text-volt-400">{bnDigits(0, lang)}</span> {lang === "bn" ? "দিন বাদ" : "days skipped"}</span>
-            </div>
           </div>
         </div>
-        <div className="relative overflow-hidden border-t border-white/10 bg-ink-950/60 py-2">
+        <div className="relative overflow-hidden border-t border-white/10 bg-ink-950/60 py-1.5">
           <div className="marquee-track">
             {[0, 1].map((copy) => (
               <div key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
@@ -83,11 +84,11 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      <section className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember-500">{lang === "bn" ? "আজকের Board" : "Today's board"}</p>
-            <h2 className="headline mt-2 text-4xl text-ink-900 sm:text-5xl">
+            <h2 className="headline mt-1.5 text-3xl text-ink-900 sm:text-4xl">
               {lang === "bn" ? "কোন পাহাড় জয় করবেন?" : "Which peak is yours?"}
             </h2>
           </div>
@@ -95,7 +96,7 @@ export default function Home() {
             {lang === "bn" ? "সব Goal দেখুন" : "View all goals"} →
           </Link>
         </div>
-        <div className="mt-6">
+        <div className="mt-4">
           <GoalStrip lang={lang} user={user} />
         </div>
       </section>

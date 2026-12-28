@@ -118,6 +118,7 @@ export default function Dashboard() {
   const endsAtRef = useRef(0);
   const remainingMsRef = useRef(25 * 60 * 1000);
   const plannedRef = useRef(25);
+  const timerBaseRef = useRef(25); // preset the stop/reset button returns to
   const timerTaskRef = useRef("");
   const timerTargetRef = useRef(null); // goal/task/date captured when timer starts
   const timerRunningRef = useRef(false);
@@ -496,6 +497,7 @@ export default function Dashboard() {
   function setTimerPreset(minutes) {
     const m = Math.max(1, Math.min(600, Math.round(Number(minutes) || 25)));
     plannedRef.current = m;
+    timerBaseRef.current = m;
     setTimerPlanned(m);
     remainingMsRef.current = m * 60 * 1000;
     setTimerSeconds(m * 60);
@@ -522,6 +524,31 @@ export default function Dashboard() {
     setTimerRunning(true);
   }
 
+  function adjustTimer(deltaMinutes) {
+    const currentMs = timerRunningRef.current && endsAtRef.current
+      ? Math.max(0, endsAtRef.current - Date.now())
+      : remainingMsRef.current;
+    const nextMs = Math.max(60 * 1000, Math.min(600 * 60 * 1000, currentMs + deltaMinutes * 60 * 1000));
+    remainingMsRef.current = nextMs;
+    if (timerRunningRef.current) endsAtRef.current = Date.now() + nextMs;
+    plannedRef.current = Math.max(1, Math.round(nextMs / 60000));
+    setTimerPlanned(plannedRef.current);
+    setTimerSeconds(Math.ceil(nextMs / 1000));
+    setTimerDoneMsg("");
+  }
+
+  function stopTimer() {
+    timerTargetRef.current = null;
+    setTimerRunning(false);
+    timerRunningRef.current = false;
+    endsAtRef.current = 0;
+    plannedRef.current = timerBaseRef.current;
+    setTimerPlanned(timerBaseRef.current);
+    remainingMsRef.current = timerBaseRef.current * 60 * 1000;
+    setTimerSeconds(timerBaseRef.current * 60);
+    setTimerDoneMsg("");
+  }
+
   useEffect(() => {
     const onSearch = (ev) => { setGoalQuery(String(ev.detail || "")); setTab("goals"); };
     const onTab = (ev) => { if (["today", "goals", "report", "more"].includes(ev.detail)) setTab(ev.detail); };
@@ -545,11 +572,7 @@ export default function Dashboard() {
   }, [focusOpen]);
 
   function endTimer() {
-    timerTargetRef.current = null;
-    setTimerRunning(false);
-    timerRunningRef.current = false;
-    remainingMsRef.current = plannedRef.current * 60 * 1000;
-    setTimerSeconds(plannedRef.current * 60);
+    stopTimer();
     setFocusOpen(false);
   }
 
@@ -947,13 +970,14 @@ export default function Dashboard() {
                   <div className="flex items-end justify-between">
                     <div className="grid gap-2">
                       <button type="button" onClick={toggleTimer} aria-label={timerRunning ? (bn?"থামান":"Pause") : (bn?"শুরু করুন":"Start")} className="grid h-11 w-11 place-items-center rounded-2xl bg-white/70 text-base font-bold text-[#241408] shadow-sm">{timerRunning ? "❚❚" : "▶"}</button>
-                      <button type="button" onClick={endTimer} aria-label={bn?"বন্ধ করুন":"Stop"} className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-sm font-bold text-[#241408] shadow-sm">■</button>
+                      <button type="button" onClick={stopTimer} aria-label={bn?"বন্ধ করে আগের সময়ে ফেরান":"Stop and reset"} title={bn?"বন্ধ করে আগের সময়ে ফেরান":"Stop and reset"} className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-sm font-bold text-[#241408] shadow-sm">■</button>
                     </div>
                     <select aria-label={t(lang,"timerTask")} value={timerTaskId} onChange={(ev) => setTimerTaskId(ev.target.value)}
                       className="mx-2 min-w-0 flex-1 truncate rounded-full bg-white/80 px-3 py-2 text-xs font-bold text-[#241408] outline-none">
                       {(active.blocks || []).map((b) => <option key={b.id} value={b.id}>{b.title || b.name}</option>)}
                     </select>
-                    <button type="button" onClick={() => setTimerPreset(timerPlanned + 5)} aria-label={bn?"৫ মিনিট বাড়ান":"Add 5 minutes"} className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-xl font-bold text-[#241408] shadow-sm">+</button>
+                    <button type="button" onClick={() => adjustTimer(-5)} aria-label={bn?"৫ মিনিট কমান":"Subtract 5 minutes"} className="grid h-11 w-10 shrink-0 place-items-center rounded-2xl bg-white text-xl font-bold text-[#241408] shadow-sm">−</button>
+                    <button type="button" onClick={() => adjustTimer(5)} aria-label={bn?"৫ মিনিট বাড়ান":"Add 5 minutes"} className="grid h-11 w-10 shrink-0 place-items-center rounded-2xl bg-white text-xl font-bold text-[#241408] shadow-sm">+</button>
                   </div>
                   {timerDoneMsg && <p className="mt-3 text-center text-sm font-bold text-[#B45309]">{timerDoneMsg}</p>}
                 </div>
@@ -1399,7 +1423,7 @@ export default function Dashboard() {
                         {t(lang, "pause")}
                       </button>
                     )}
-                    <button onClick={() => setTimerPreset(timerPlanned)} className="rounded-full border border-white/25 px-6 py-3 font-display text-sm font-bold tracking-wide text-white transition hover:border-volt-400 hover:text-volt-300">
+                    <button onClick={stopTimer} className="rounded-full border border-white/25 px-6 py-3 font-display text-sm font-bold tracking-wide text-white transition hover:border-volt-400 hover:text-volt-300">
                       {t(lang, "reset")}
                     </button>
                   </div>
