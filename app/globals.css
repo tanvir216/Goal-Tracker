@@ -289,3 +289,35 @@ html[data-theme="dark"] .text-ink-900\/70, html[data-theme="dark"] .text-ink-900
 html[data-theme="dark"] .text-ink-900\/60, html[data-theme="dark"] .text-ink-900\/55 { color: rgba(247, 233, 215, 0.66) !important; }
 html[data-theme="dark"] .text-ink-900\/50, html[data-theme="dark"] .text-ink-900\/45 { color: rgba(247, 233, 215, 0.58) !important; }
 html[lang="bn"] body, html[lang="bn"] .headline, html[lang="bn"] .display { letter-spacing: 0; word-spacing: 0.07em; }
+
+/* gt28 exact ORDI board */
+.ordi-panel { background: linear-gradient(140deg,#EBD9B8 0%,#F2E3C6 55%,#EFDDBE 100%); }
+html[data-theme="dark"] .ordi-panel { background: linear-gradient(140deg,#3A2415 0%,#4A2C14 55%,#3A2415 100%); }
+html[data-theme="dark"] .ordi-panel .bg-white\/55, html[data-theme="dark"] .ordi-panel .bg-white\/60,
+html[data-theme="dark"] .ordi-panel .bg-white\/65, html[data-theme="dark"] .ordi-panel .bg-white\/45 { background-color: rgba(43,26,14,0.55) !important; }
+html[data-theme="dark"] .ordi-panel .bg-white { background-color: #2B1A0E !important; }
+html[data-theme="dark"] .ordi-panel .text-\[\#241408\] { color: #F7E9D7 !important; }
+html[data-theme="dark"] .ordi-panel .text-\[\#3A2415\]\/70, html[data-theme="dark"] .ordi-panel .text-\[\#3A2415\]\/65,
+html[data-theme="dark"] .ordi-panel .text-\[\#3A2415\]\/60, html[data-theme="dark"] .ordi-panel .text-\[\#3A2415\]\/55,
+html[data-theme="dark"] .ordi-panel .text-\[\#3A2415\]\/50 { color: rgba(247,233,215,0.7) !important; }
+
+/* gt29: left sidebar (Orbit layout, ORDI orange design) */
+@media (min-width: 1024px) {
+  body:has(.gt-sidebar) main,
+  body:has(.gt-sidebar) footer,
+  body:has(.gt-sidebar) section:not(main section) {
+    margin-left: 16rem;
+    max-width: calc(100% - 16rem);
+  }
+  body:has(.gt-sidebar) main { width: auto; }
+}
+@media (max-width: 1023.5px) {
+  body:has(.gt-bottombar) main { padding-bottom: 7rem; }
+}
+html[data-theme="dark"] .gt-sidebar { background-color: rgba(43, 26, 14, 0.92); border-color: rgba(247, 233, 215, 0.12); }
+html[data-theme="dark"] .gt-sidebar .text-\[\#241408\] { color: #F7E9D7 !important; }
+html[data-theme="dark"] .gt-sidebar .text-\[\#3A2415\]\/80 { color: rgba(247, 233, 215, 0.82) !important; }
+html[data-theme="dark"] .gt-sidebar .text-\[\#3A2415\]\/55 { color: rgba(247, 233, 215, 0.6) !important; }
+html[data-theme="dark"] .gt-sidebar .bg-\[\#FFE8D1\] { background-color: #4A2C14 !important; }
+html[data-theme="dark"] .gt-bottombar { background-color: rgba(43, 26, 14, 0.95); border-color: rgba(247, 233, 215, 0.14); }
+html[data-theme="dark"] .gt-bottombar .text-\[\#3A2415\]\/70 { color: rgba(247, 233, 215, 0.75) !important; }
