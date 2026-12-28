@@ -42,7 +42,7 @@ export default function GoogleButton({ onNeedsVerification }) {
             setMsg(data.error || (lang === "bn" ? "Google দিয়ে Login করা যায়নি। আবার চেষ্টা করুন।" : "Google sign-in failed. Please try again."));
             return;
           }
-          router.push("/dashboard"); router.refresh();
+          router.push("/"); router.refresh();
         },
       });
       if (ref.current) {

@@ -323,7 +323,7 @@ export default function SettingsPage() {
             </nav>
             <div className="min-w-0">
               {section === "productivity" && (
-                <section className="panel rounded-[2rem] p-5 sm:p-7">
+                <section className="panel rounded-3xl p-5 sm:p-7">
                   <h2 className="font-display text-lg font-bold text-ink-900">📈 Productivity</h2>
                   {stats ? (<>
                     <div className="mt-4 grid grid-cols-2 gap-3">
@@ -354,7 +354,7 @@ export default function SettingsPage() {
                 </section>
               )}
               {section === "charts" && (
-                <section className="panel rounded-[2rem] p-5 sm:p-7">
+                <section className="panel rounded-3xl p-5 sm:p-7">
                   <h2 className="font-display text-lg font-bold text-ink-900">📊 Graph / Chart</h2>
                   {stats && (stats.goals || []).some((g) => g.totalMinutes > 0) ? (<>
                     <h3 className="mt-5 font-display text-sm font-bold text-ink-900">{lang === "bn" ? "সপ্তাহের দিন অনুযায়ী কাজ" : "Work by weekday"}</h3>
@@ -405,7 +405,7 @@ export default function SettingsPage() {
                 </section>
               )}
               {section === "countdown" && (
-                <section className="panel rounded-[2rem] p-5 sm:p-7">
+                <section className="panel rounded-3xl p-5 sm:p-7">
                   <h2 className="font-display text-lg font-bold text-ink-900">⏳ Countdown</h2>
                   <div className="mt-4 grid gap-3">
                     {(stats?.goals || []).filter((g) => !g.archived && g.endDate).map((g) => {
@@ -424,7 +424,7 @@ export default function SettingsPage() {
                 </section>
               )}
           {section === "profile" && (
-            <section className="panel rounded-[2rem] p-5 sm:p-7">
+            <section className="panel rounded-3xl p-5 sm:p-7">
               <h2 className="font-display text-lg font-bold text-ink-900">👤 {lang === "bn" ? "Profile" : "Profile"}</h2>
               <form onSubmit={saveAvatar} className="mt-4 grid gap-4 rounded-3xl bg-ink-900/5 p-4 sm:p-5">
                 <div className="flex flex-wrap items-center gap-4">
@@ -507,6 +507,11 @@ export default function SettingsPage() {
                   {busy === "name" ? "..." : lang === "bn" ? "নাম Save করুন" : "Save name"}
                 </button>
               </form>
+              {user.role === "admin" && (
+                <a href="/admin" className="grad-btn mt-6 flex h-12 w-full items-center justify-center rounded-full font-display text-sm font-bold shadow-lg">
+                  🛡️ {lang === "bn" ? "Admin Panel খুলুন" : "Open Admin Panel"}
+                </a>
+              )}
               <div className="mt-6 border-t border-ink-900/10 pt-5">
                 <button type="button" onClick={logout}
                   className="h-12 w-full rounded-full border border-red-300 bg-red-500/10 font-display text-sm font-bold text-red-700 transition hover:bg-red-500/20">
@@ -517,7 +522,7 @@ export default function SettingsPage() {
 
             )}
             {section === "password" && (
-            <section className="panel rounded-[2rem] p-5 sm:p-7">
+            <section className="panel rounded-3xl p-5 sm:p-7">
               <h2 className="font-display text-lg font-bold text-ink-900">
                 🔐 {user.hasPassword ? (lang === "bn" ? "Password বদলান" : "Change password") : (lang === "bn" ? "Password বসান" : "Set a password")}
               </h2>
@@ -557,7 +562,7 @@ export default function SettingsPage() {
             </section>
             )}
             {section === "prefs" && (<div className="grid gap-5">
-            <section className="panel rounded-[2rem] p-6 sm:p-7">
+            <section className="panel rounded-3xl p-6 sm:p-7">
               <h2 className="font-display text-lg font-bold text-ink-900">🔔 {bn ? "Reminder ও Preferences" : "Reminders & preferences"}</h2>
               <form onSubmit={savePreferences} className="mt-4 grid gap-5">
                 <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-ink-900/5 px-4 py-3">
@@ -595,7 +600,7 @@ export default function SettingsPage() {
             </section>
 
             <div className="grid gap-5">
-              <section className="panel rounded-[2rem] p-6 sm:p-7">
+              <section className="panel rounded-3xl p-6 sm:p-7">
                 <h2 className="font-display text-lg font-bold text-ink-900">🌙 {bn ? "Dark Mode" : "Dark mode"}</h2>
                 <p className="mt-1.5 text-sm text-ink-900/60">
                   {bn ? "রাতে চোখের জন্য আরামদায়ক। পছন্দ এই Browser-এ Save থাকে।" : "Easier on the eyes at night. Your choice is saved in this browser."}
@@ -608,7 +613,7 @@ export default function SettingsPage() {
                 </Link>
               </section>
 
-              <section className="panel rounded-[2rem] p-6 sm:p-7">
+              <section className="panel rounded-3xl p-6 sm:p-7">
                 <h2 className="font-display text-lg font-bold text-ink-900">🔗 {bn ? "অগ্রগতি Share করুন" : "Share your progress"}</h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-900/60">
                   {bn
@@ -650,7 +655,7 @@ export default function SettingsPage() {
             </div>
             </div>)}
           {section === "danger" && (
-          <section className="rounded-[2rem] border border-red-200 bg-red-50 p-5 sm:p-7">
+          <section className="rounded-3xl border border-red-200 bg-red-50 p-5 sm:p-7">
             <h2 className="font-display text-lg font-bold text-red-700">⚠️ {lang === "bn" ? "Danger Zone" : "Danger zone"}</h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-red-800/80">
               {lang === "bn"

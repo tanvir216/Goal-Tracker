@@ -166,7 +166,7 @@ export default function AdminPage() {
               ? "শুধু Admin-এর জন্য · Full Control"
               : "Admin only · Full control"}
           </span>
-          <h1 className="headline mt-3 text-4xl text-ink-900 sm:text-6xl">
+          <h1 className="headline mt-3 text-3xl text-ink-900 sm:text-3xl">
             {lang === "bn" ? (
               <>
                 Admin <span className="text-ember-500">Basecamp</span>
@@ -220,7 +220,7 @@ export default function AdminPage() {
                     className={`relative overflow-hidden rounded-[1.8rem] p-5 transition duration-300 hover:-translate-y-1.5 ${styles[i % styles.length]}`}
                   >
                     <p className="relative text-2xl">{icon}</p>
-                    <p className="display relative mt-2 text-4xl">
+                    <p className="display relative mt-2 text-3xl">
                       {bnDigits(value, lang)}
                     </p>
                     <p className="relative mt-1 text-[11px] font-bold uppercase tracking-[0.16em] opacity-70">
@@ -232,7 +232,7 @@ export default function AdminPage() {
             </div>
           )}
 
-          <section className="panel mt-5 rounded-[2rem] p-6 sm:p-7">
+          <section className="panel mt-5 rounded-3xl p-6 sm:p-7">
             <div className="flex flex-wrap items-center gap-3">
               <h2 className="font-display text-xl font-bold text-ink-900">
                 {t(lang, "users")} · {bnDigits(filtered.length, lang)}
@@ -391,7 +391,7 @@ export default function AdminPage() {
           </section>
 
           {detail && (
-            <section className="panel mt-5 rounded-[2rem] p-6 sm:p-7">
+            <section className="panel mt-5 rounded-3xl p-6 sm:p-7">
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className="font-display text-xl font-bold text-ink-900">
                   {detail.user.icon || "🎯"} {detail.user.name}

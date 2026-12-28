@@ -63,7 +63,7 @@ export default function AuthForm({ mode }) {
       setError(data.error || "Something went wrong.");
       return;
     }
-    router.push("/dashboard");
+    router.push("/");
     router.refresh();
   }
 
@@ -75,11 +75,11 @@ export default function AuthForm({ mode }) {
     <div className="min-h-screen bg-cream-100">
       <TopBar />
       <main className="mx-auto w-full max-w-7xl px-4 pb-20 pt-10 sm:px-6 lg:pt-14">
-        <section className="animate-fade-up grid overflow-hidden rounded-[2.5rem] border border-ink-900/10 bg-cream-50 shadow-[0_34px_70px_-30px_rgba(16,20,18,0.60)] lg:grid-cols-2">
-          <div className="pitch-art relative p-8 text-white sm:p-12">
+        <section className="animate-fade-up grid overflow-hidden rounded-[1.75rem] border border-ink-900/10 bg-cream-50 shadow-[0_34px_70px_-30px_rgba(16,20,18,0.60)] lg:grid-cols-2">
+          <div className="pitch-art relative p-5 text-white sm:p-12">
             <div className="relative flex h-full flex-col">
               <Link href="/" aria-label="Goal Tracker home" className="flex w-fit cursor-pointer items-center gap-3 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-volt-400"><Logo size={52} /><span className="leading-tight"><span className="display block text-xl text-white">Goal <span className="text-volt-400">Tracker</span></span><span className="text-[11px] font-bold uppercase tracking-[0.14em] text-cream-100/50">{lang === "bn" ? "প্রতিদিন এক ধাপ" : "Every day · One step"}</span></span></Link>
-              <h1 className="headline mt-8 text-5xl text-white sm:text-6xl">
+              <h1 className="headline mt-8 text-3xl text-white sm:text-3xl">
                 {isSignup
                   ? (lang === "bn" ? <>নতুন<br /><span className="volt">অভিযান</span><br />শুরু।</> : <>Start the<br /><span className="volt">climb.</span></>)
                   : (lang === "bn" ? <>আবার<br /><span className="volt">Board-এ</span><br />ফিরুন।</> : <>Back to<br /><span className="volt">the board.</span></>)}
@@ -101,7 +101,7 @@ export default function AuthForm({ mode }) {
             </div>
           </div>
 
-          <div className="p-6 sm:p-10 lg:p-12">
+          <div className="p-6 sm:p-6 lg:p-12">
             {otp ? (
               <OtpForm
                 email={otp.email}
@@ -109,12 +109,12 @@ export default function AuthForm({ mode }) {
                 mailSent={otp.mailSent}
                 backLabel={otp.source === "google" ? (lang === "bn" ? "← ফিরে যান" : "← Back") : undefined}
                 onBack={() => { setOtp(null); setError(""); }}
-                onVerified={() => { router.push("/dashboard"); router.refresh(); }}
+                onVerified={() => { router.push("/"); router.refresh(); }}
               />
             ) : (
               <>
             <p className="sticker bg-ink-900 text-volt-300">● {isSignup ? (lang === "bn" ? "নতুন অভিযান শুরু" : "Start the expedition") : (lang === "bn" ? "আবার স্বাগতম" : "Welcome back")}</p>
-            <h2 className="headline mt-4 text-4xl text-ink-900">
+            <h2 className="headline mt-4 text-3xl text-ink-900">
               {isSignup ? t(lang, "signup") : (lang === "bn" ? "Welcome back" : "Welcome back")}
             </h2>
             <p className="mt-2 text-sm font-semibold text-ink-900/60">

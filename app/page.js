@@ -27,7 +27,7 @@ export default function Home() {
         <div className="relative mx-auto grid w-full max-w-6xl items-center gap-3.5 px-4 py-4 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:py-7">
           <div className="min-w-0 text-center md:text-left">
             <p className="sticker animate-fade-up hidden bg-[#E9F4C4] text-[#0B362A] sm:inline-flex">● {lang === "bn" ? "Floodlights on · প্রতিদিন" : "Floodlights on · Every day"}</p>
-            <h1 className={`headline animate-fade-up mt-3 leading-[1.08] text-[#101412] ${lang === "bn" ? "text-[1.65rem] sm:text-4xl lg:text-[2.5rem]" : "text-[1.75rem] sm:text-4xl lg:text-[2.6rem]"}`}>
+            <h1 className={`headline animate-fade-up mt-3 leading-[1.08] text-[#101412] ${lang === "bn" ? "text-[1.65rem] sm:text-3xl lg:text-[2.5rem]" : "text-[1.75rem] sm:text-3xl lg:text-[2.6rem]"}`}>
               {lang === "bn" ? (
                 <>লক্ষ্য <span className="volt">Fixed.</span> <span className="volt">প্রতিদিন</span> টিক।<br />চূড়া <span className="volt">আপনার।</span></>
               ) : (
@@ -89,7 +89,7 @@ export default function Home() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember-500">{lang === "bn" ? "আজকের Board" : "Today's board"}</p>
-            <h2 className="headline mt-1.5 text-3xl text-ink-900 sm:text-4xl">
+            <h2 className="headline mt-1.5 text-3xl text-ink-900 sm:text-3xl">
               {lang === "bn" ? "কোন পাহাড় জয় করবেন?" : "Which peak is yours?"}
             </h2>
           </div>
@@ -104,7 +104,7 @@ export default function Home() {
 
 
       <section className="mx-auto w-full max-w-7xl px-4 pb-14 sm:px-6">
-        <div className="pitch-art rounded-[2rem] px-6 py-8 text-white sm:px-10">
+        <div className="pitch-art rounded-3xl px-6 py-8 text-white sm:px-10">
           <div className="relative flex flex-wrap items-center justify-between gap-6">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember-500">VersityReport · {lang === "bn" ? "ফ্রি, Sign-up লাগবে না" : "Free, no sign-up"}</p>
@@ -124,7 +124,7 @@ export default function Home() {
 
       <section className="mx-auto w-full max-w-7xl px-4 pb-14 sm:px-6">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember-500">{lang === "bn" ? "কেন Goal Tracker" : "Why Goal Tracker"}</p>
-        <h2 className="headline mt-2 text-4xl text-ink-900 sm:text-5xl">{lang === "bn" ? "Match Board-এর মতো সাজানো" : "Built like a match board"}</h2>
+        <h2 className="headline mt-2 text-3xl text-ink-900 sm:text-3xl">{lang === "bn" ? "Match Board-এর মতো সাজানো" : "Built like a match board"}</h2>
         <div className="mt-6">
           <FeatureStrip lang={lang} />
         </div>
@@ -133,7 +133,7 @@ export default function Home() {
       <section className="mx-auto w-full max-w-7xl px-4 pb-20 sm:px-6">
         <div className="grid gap-5 md:grid-cols-3">
           {steps.map(([num, title, sub]) => (
-            <div key={num} className="relative overflow-hidden rounded-[2rem] border border-ink-900/10 bg-cream-50 p-8">
+            <div key={num} className="relative overflow-hidden rounded-3xl border border-ink-900/10 bg-cream-50 p-5">
               <span className="display absolute -right-2 -top-4 text-8xl text-ink-900/5">{bnDigits(num, lang)}</span>
               <span className="sticker relative bg-ink-900 text-volt-300">Step {bnDigits(num, lang)}</span>
               <h3 className="headline relative mt-5 text-2xl text-ink-900">{title}</h3>
@@ -141,10 +141,10 @@ export default function Home() {
             </div>
           ))}
         </div>
-        <div className="pitch-art mt-14 rounded-[2.5rem] px-6 py-14 text-center text-white sm:px-12">
+        <div className="pitch-art mt-14 rounded-[1.75rem] px-6 py-14 text-center text-white sm:px-12">
           <div className="relative">
             <p className="sticker bg-ember-500 text-white">{lang === "bn" ? "আজই প্রথম ধাপ" : "First step today"}</p>
-            <h2 className="headline mx-auto mt-6 max-w-2xl text-4xl sm:text-6xl">
+            <h2 className="headline mx-auto mt-6 max-w-2xl text-3xl sm:text-3xl">
               {lang === "bn" ? <>খালি দিন? <span className="volt">Board ভরুন।</span></> : <>Empty days? <span className="volt">Fill the board.</span></>}
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-cream-100/75 md:text-base">{t(lang, "guestNote")}</p>

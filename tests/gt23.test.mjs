@@ -17,9 +17,10 @@ test("homepage never redirects a logged-in user to the dashboard", () => {
   assert.ok(page.includes('href={user ? "/dashboard" : "/signup"}'));
 });
 
-test("logo goes home and login still lands on the dashboard", () => {
+test("logo goes home and login lands on the homepage", () => {
   const topbar = readFileSync(new URL("../components/TopBar.js", import.meta.url), "utf8");
   assert.ok(topbar.includes('<Link href="/" aria-label="Goal Tracker home"'));
   const auth = readFileSync(new URL("../components/AuthForm.js", import.meta.url), "utf8");
-  assert.ok(auth.includes('router.push("/dashboard")'));
+  assert.ok(auth.includes('router.push("/")'));
+  assert.ok(!auth.includes('router.push("/dashboard")'));
 });

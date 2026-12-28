@@ -96,7 +96,7 @@ export default function TopBar({ user: userProp }) {
   ];
 
   const itemClass = (active) =>
-    `flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-[15px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B362A] ${
+    `flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B362A] ${
       active
         ? "bg-[#DDF491] text-[#0B362A]"
         : "text-[#101412]/80 hover:bg-white/70 hover:text-[#0B362A]"
@@ -111,7 +111,7 @@ export default function TopBar({ user: userProp }) {
             <span className="font-display text-xl font-extrabold tracking-tight text-[#0B362A]">Goal Tracker</span>
           </Link>
 
-          <nav className="mt-8 grid gap-1.5">
+          <nav className="mt-5 grid gap-1">
             {navItems.map((item) =>
               item.href ? (
                 <Link key={item.key} href={item.href} aria-current={item.active ? "page" : undefined} className={itemClass(item.active)}>
@@ -125,7 +125,7 @@ export default function TopBar({ user: userProp }) {
             )}
           </nav>
 
-          <div className="mt-8 rounded-3xl bg-[#E9F4C4] p-4">
+          <div className="mt-5 rounded-3xl bg-[#E9F4C4] p-3.5">
             <span className="text-[#0B362A]"><NavIcon d={ICONS.rocket} /></span>
             <p className="mt-2 font-display text-[15px] font-bold leading-snug text-[#0B362A]">
               {bn ? "বড় স্বপ্ন দেখুন।" : "Dream bigger."}<br />{bn ? "আরও এগিয়ে যান।" : "Achieve more."}
@@ -207,11 +207,12 @@ export default function TopBar({ user: userProp }) {
       </header>
 
       {user && (
-        <nav className="gt-bottombar fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 gap-1 rounded-full border border-[#101412]/10 bg-[#FCF6EF]/95 p-1 shadow-[0_20px_45px_-20px_rgba(11,54,42,0.7)] backdrop-blur lg:hidden" aria-label={bn ? "মূল মেনু" : "Main menu"}>
+        <nav className={`gt-bottombar fixed inset-x-3 bottom-3 z-40 grid ${isAdmin ? "grid-cols-6" : "grid-cols-5"} gap-1 rounded-full border border-[#101412]/10 bg-[#FCF6EF]/95 p-1 shadow-[0_20px_45px_-20px_rgba(11,54,42,0.7)] backdrop-blur lg:hidden`} aria-label={bn ? "মূল মেনু" : "Main menu"}>
           {[
             { key: "today", label: bn ? "আজ" : "Today", icon: ICONS.overview, active: onDashboard && tab === "today", onClick: () => goTab("today") },
             { key: "goals", label: bn ? "লক্ষ্য" : "Goals", icon: ICONS.goals, active: onDashboard && tab === "goals", onClick: () => goTab("goals") },
             { key: "report", label: bn ? "রিপোর্ট" : "Report", icon: ICONS.calendar, active: onDashboard && tab === "report", onClick: () => goTab("report") },
+            ...(isAdmin ? [{ key: "admin", label: "Admin", icon: ICONS.admin, href: "/admin", active: pathname === "/admin" }] : []),
             { key: "settings", label: t(lang, "settings"), icon: ICONS.settings, href: "/settings", active: pathname === "/settings" },
           ].map((item) =>
             item.href ? (

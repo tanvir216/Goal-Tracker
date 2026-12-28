@@ -129,7 +129,7 @@ export default function ReportPage() {
             <span className="kicker">
               📊 {bn ? "মাসিক Report" : "Monthly report"}
             </span>
-            <h1 className="headline mt-3 text-4xl text-ink-900 sm:text-6xl">
+            <h1 className="headline mt-3 text-3xl text-ink-900 sm:text-3xl">
               {bn ? (
                 <>
                   মাসের <span className="text-ember-500">হিসাব</span>
@@ -165,7 +165,7 @@ export default function ReportPage() {
         </div>
 
         <div className="mt-4 hidden print:block">
-          <h1 className="headline text-4xl">
+          <h1 className="headline text-3xl">
             {bn ? "মাসিক Report" : "Monthly report"} — {monthLabel(month, lang)}
           </h1>
           {user && <p className="mt-1 font-bold">{user.name}</p>}
@@ -180,8 +180,8 @@ export default function ReportPage() {
             {bn ? "লোড হচ্ছে…" : "Loading…"}
           </p>
         ) : error ? (
-          <section className="panel mx-auto mt-8 max-w-xl rounded-[2rem] p-8 text-center">
-            <p className="text-5xl" aria-hidden="true">
+          <section className="panel mx-auto mt-8 max-w-xl rounded-3xl p-5 text-center">
+            <p className="text-3xl" aria-hidden="true">
               ⚠️
             </p>
             <h2 className="headline mt-4 text-3xl text-ink-900">
@@ -203,7 +203,7 @@ export default function ReportPage() {
           </section>
         ) : (
           <>
-            <section className="pitch-art print-avoid-break mt-6 rounded-[2rem] p-6 text-white sm:p-8">
+            <section className="pitch-art print-avoid-break mt-6 rounded-3xl p-6 text-white sm:p-5">
               <div className="relative grid grid-cols-3 gap-3">
                 {[
                   [
@@ -239,7 +239,7 @@ export default function ReportPage() {
             </section>
 
             {!rows.length && (
-              <section className="panel mt-5 rounded-[2rem] p-8 text-center">
+              <section className="panel mt-5 rounded-3xl p-5 text-center">
                 <p className="font-semibold text-ink-900/65">
                   {bn
                     ? "এখনো কোনো Goal নেই, তাই Report-ও খালি।"
@@ -258,7 +258,7 @@ export default function ReportPage() {
               {rows.map(({ goal, stats }) => (
                 <article
                   key={goal._id || goal.id || goal.title}
-                  className="panel print-avoid-break overflow-hidden rounded-[2rem]"
+                  className="panel print-avoid-break overflow-hidden rounded-3xl"
                   style={{ borderTop: `6px solid ${goal.color || "#DDF491"}` }}
                 >
                   <div className="p-6 sm:p-7">

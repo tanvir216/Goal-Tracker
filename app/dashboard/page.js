@@ -850,7 +850,7 @@ export default function Dashboard() {
 
           {tab === "today" && active && entry && (
           <section aria-label={bn ? "আজকের বোর্ড" : "Today board"} className="mt-2">
-            <h1 className="font-display text-4xl font-extrabold tracking-tight text-[#101412] sm:text-5xl">
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#101412] sm:text-3xl">
               {bn ? <>আজকের দিনটা <span className="relative text-[#0B362A]">কাজে লাগান।<svg viewBox="0 0 200 12" className="absolute -bottom-1 left-0 w-full" aria-hidden="true"><path d="M2 9 Q100 2 198 7" fill="none" stroke="#DDF491" strokeWidth="5" strokeLinecap="round"/></svg></span></>
                   : <>Make today <span className="relative text-[#0B362A]">count.<svg viewBox="0 0 200 12" className="absolute -bottom-1 left-0 w-full" aria-hidden="true"><path d="M2 9 Q100 2 198 7" fill="none" stroke="#DDF491" strokeWidth="5" strokeLinecap="round"/></svg></span></>}
             </h1>
@@ -868,7 +868,7 @@ export default function Dashboard() {
                     <path d="M282 34l2.4 6.4 6.4 2.4-6.4 2.4-2.4 6.4-2.4-6.4-6.4-2.4 6.4-2.4z" fill="#E9F4C4"/>
                   </svg>
                   <div className="relative">
-                    <h2 className="font-display text-3xl font-extrabold leading-[1.08] sm:text-4xl">{bn ? "ছোট ছোট ধাপ।" : "Small steps."}<br/><span className="text-[#DDF491]">{bn ? "বড় পরিবর্তন।" : "Big changes."}</span></h2>
+                    <h2 className="font-display text-3xl font-extrabold leading-[1.08] sm:text-3xl">{bn ? "ছোট ছোট ধাপ।" : "Small steps."}<br/><span className="text-[#DDF491]">{bn ? "বড় পরিবর্তন।" : "Big changes."}</span></h2>
                     <div className="mt-5 flex flex-wrap items-center gap-3">
                       <span className="relative grid h-12 w-12 place-items-center">
                         <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90"><circle cx="24" cy="24" r="20" fill="none" stroke="#174B3B" strokeWidth="5"/><circle cx="24" cy="24" r="20" fill="none" stroke="#DDF491" strokeWidth="5" strokeLinecap="round" strokeDasharray={2*Math.PI*20} strokeDashoffset={2*Math.PI*20*(1-weeklyPct/100)}/></svg>
@@ -1001,7 +1001,7 @@ export default function Dashboard() {
                     </svg>
                     <div className="absolute inset-0 grid place-items-center text-center">
                       <div>
-                        <p className="font-display text-4xl font-extrabold tabular-nums text-[#101412]">{bnDigits(`${timerMm}:${timerSs}`, lang)}</p>
+                        <p className="font-display text-3xl font-extrabold tabular-nums text-[#101412]">{bnDigits(`${timerMm}:${timerSs}`, lang)}</p>
                         <p className="text-[11px] font-bold uppercase tracking-widest text-[#686D68]">{timerRunning ? (bn?"চলছে":"Running") : (bn?"মিনিট":"Minutes")}</p>
                       </div>
                     </div>
@@ -1027,7 +1027,7 @@ export default function Dashboard() {
 
           <div className={tab === "goals" ? "" : "hidden"}>
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-ember-500">{lang === "bn" ? "আজকের Board" : "Today's board"}</p><h2 className="headline mt-1 text-3xl text-ink-900 sm:text-4xl">{t(lang, "goals")}</h2></div>
+            <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-ember-500">{lang === "bn" ? "আজকের Board" : "Today's board"}</p><h2 className="headline mt-1 text-3xl text-ink-900 sm:text-3xl">{t(lang, "goals")}</h2></div>
             <span className="rounded-full border border-ink-900/10 bg-volt-400/25 px-3 py-1 text-xs font-bold text-ink-900/60">{bnDigits(liveGoals.length, lang)}</span>
             <button onClick={() => openCreate()} className="grad-btn ml-auto rounded-full px-6 py-3 font-display text-sm font-bold tracking-wide">
               + {t(lang, "newGoal")}
@@ -1041,7 +1041,7 @@ export default function Dashboard() {
                 <div
                   key={g._id}
                   onClick={() => { setActiveId(g._id); setEditingTasks(false); setTaskError(""); }}
-                  className={`group relative w-80 max-w-[85vw] shrink-0 cursor-pointer overflow-hidden rounded-[2rem] border bg-cream-50 text-left shadow-[0_24px_50px_-28px_rgba(16,20,18,0.55)] transition duration-300 hover:-translate-y-1.5 ${isActive ? "border-volt-500 ring-4 ring-volt-400/40" : "border-ink-900/10"}`}
+                  className={`group relative w-80 max-w-[85vw] shrink-0 cursor-pointer overflow-hidden rounded-3xl border bg-cream-50 text-left shadow-[0_24px_50px_-28px_rgba(16,20,18,0.55)] transition duration-300 hover:-translate-y-1.5 ${isActive ? "border-volt-500 ring-4 ring-volt-400/40" : "border-ink-900/10"}`}
                 >
                   <span className="absolute right-3 top-3 z-20">
                     <GoalMenu goal={g} lang={lang} light onEdit={openEditGoal} onArchive={archiveGoal} onDelete={deleteGoal} />
@@ -1083,7 +1083,7 @@ export default function Dashboard() {
               );
             })}
             {!goals.length && !loadError && (
-              <div className="glass-panel w-full rounded-[1.8rem] p-8 text-center">
+              <div className="glass-panel w-full rounded-[1.8rem] p-5 text-center">
                 <Logo size={72} className="mx-auto" />
                 <p className="font-display mt-3 text-2xl font-bold text-ink-900">{t(lang, "noGoals")}</p>
                 <p className="mx-auto mt-1 max-w-md text-sm text-ink-900/60">{t(lang, "noGoalsHint")}</p>
@@ -1114,7 +1114,7 @@ export default function Dashboard() {
           )}
 
           {active && (
-            <section className="panel mt-5 rounded-[2rem] p-5 sm:p-7">
+            <section className="panel mt-5 rounded-3xl p-5 sm:p-7">
               <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.4fr]">
                 <div className="text-center lg:text-left">
                   <p className="text-xs font-bold uppercase tracking-[0.14em] text-ember-500">⏳ {t(lang, "examCountdown")} · {active.icon} {active.title}</p>
@@ -1123,7 +1123,7 @@ export default function Dashboard() {
                       <p className="display mt-2 text-7xl leading-none text-ink-900">{bnDigits(countdown, lang)}</p>
                       <p className="mt-1 text-sm font-semibold text-ink-900/60">{t(lang, "daysRemaining")} · {t(lang, "examOn")}: {fmtDate(active.endDate, lang)}</p>
                     </>) : countdown === 0 ? (
-                      <p className="display mt-3 text-4xl text-volt-400">{t(lang, "examToday")}</p>
+                      <p className="display mt-3 text-3xl text-volt-400">{t(lang, "examToday")}</p>
                     ) : (
                       <p className="display mt-3 text-3xl text-ink-900/60">{t(lang, "examPassed")}</p>
                     )
@@ -1184,13 +1184,13 @@ export default function Dashboard() {
                   <button type="button" onClick={() => setTab("goals")} className="panel hidden rounded-[1.6rem] px-5 py-4 text-left lg:block">
                     <span className="text-xs font-bold uppercase tracking-[0.14em] text-ember-500">⏳ {t(lang, "examCountdown")}</span>
                     <span className="mt-1 flex items-baseline gap-2">
-                      <span className="display text-4xl text-ink-900">{bnDigits(countdown, lang)}</span>
+                      <span className="display text-3xl text-ink-900">{bnDigits(countdown, lang)}</span>
                       <span className="text-sm font-semibold text-ink-900/60">{t(lang, "daysRemaining")} · {fmtDate(active.endDate, lang)}</span>
                     </span>
                   </button>
                 )}
               </div>
-              <section className={`panel min-w-0 rounded-[2rem] p-5 sm:p-6 ${tab === "today" ? "" : "hidden"}`}>
+              <section className={`panel min-w-0 rounded-3xl p-5 sm:p-6 ${tab === "today" ? "" : "hidden"}`}>
                 <div className="flex flex-wrap items-center gap-3">
                   <h3 className="font-display min-w-0 text-xl font-bold text-ink-900">{active.icon} {active.title}</h3>
                   <span className="rounded-full bg-volt-400 px-3 py-1 text-xs font-bold text-ink-900">
@@ -1428,7 +1428,7 @@ export default function Dashboard() {
 
               <div className={`grid min-w-0 content-start gap-4 ${tab === "more" ? "lg:col-span-2 lg:grid-cols-2" : "hidden"}`}>
                 {active.endDate && countdown !== null && (
-                  <section className={`rounded-[2rem] p-6 text-center text-white ${countdown <= 7 ? "bg-gradient-to-br from-red-600 to-ember-500" : "pitch-art"}`}>
+                  <section className={`rounded-3xl p-6 text-center text-white ${countdown <= 7 ? "bg-gradient-to-br from-red-600 to-ember-500" : "pitch-art"}`}>
                     <h3 className="relative font-display text-base font-bold tracking-wide text-white">⏳ {t(lang, "examCountdown")}</h3>
                     {countdown > 0 ? (
                       <>
@@ -1436,7 +1436,7 @@ export default function Dashboard() {
                         <p className="relative text-sm font-bold tracking-widest text-cream-100/85">{t(lang, "daysRemaining")}</p>
                       </>
                     ) : countdown === 0 ? (
-                      <p className="display relative mt-3 text-4xl text-volt-400">{t(lang, "examToday")}</p>
+                      <p className="display relative mt-3 text-3xl text-volt-400">{t(lang, "examToday")}</p>
                     ) : (
                       <p className="display relative mt-3 text-3xl text-volt-400">{t(lang, "examPassed")}</p>
                     )}
@@ -1445,9 +1445,9 @@ export default function Dashboard() {
                   </section>
                 )}
 
-                <section className="pitch-art rounded-[2rem] p-6 text-center text-white">
+                <section className="pitch-art rounded-3xl p-6 text-center text-white">
                   <h3 className="relative font-display text-base font-bold tracking-wide text-white">⏱️ {t(lang, "focus")}</h3>
-                  <p className="display relative mt-3 text-6xl tabular-nums text-volt-400">
+                  <p className="display relative mt-3 text-3xl tabular-nums text-volt-400">
                     {bnDigits(String(Math.floor(timerSeconds / 60)).padStart(2, "0"), lang)}:{bnDigits(String(timerSeconds % 60).padStart(2, "0"), lang)}
                   </p>
                   <div className="relative mx-auto mt-4 max-w-xs text-left">
@@ -1488,7 +1488,7 @@ export default function Dashboard() {
                   {timerDoneMsg && <p className="relative mt-3 rounded-full bg-volt-400 px-4 py-2 text-sm font-bold text-ink-900">🎉 {timerDoneMsg}</p>}
                 </section>
 
-                <section className="panel rounded-[2rem] p-6">
+                <section className="panel rounded-3xl p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="font-display text-base font-bold tracking-wide text-ink-900">🗓️ {t(lang, "heatmap")}</h3>
                     <div className="flex items-center gap-1.5">
@@ -1501,7 +1501,7 @@ export default function Dashboard() {
                     </div>
                   </div>
                   <p className="mt-2 text-center font-display text-lg font-bold text-ink-900">{fmtMonth(calFirst, lang)} {bnDigits(calMonth.slice(0, 4), lang)}</p>
-                  <div className="mt-2 grid grid-cols-7 gap-1.5">
+                  <div className="mx-auto mt-2 grid w-full max-w-sm grid-cols-7 gap-1">
                     {(lang === "bn" ? ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]).map((w) => (
                       <div key={w} className="py-1 text-center text-[11px] font-bold uppercase tracking-wide text-ink-900/55">{w}</div>
                     ))}
@@ -1519,7 +1519,7 @@ export default function Dashboard() {
                       return (
                         <button key={d} type="button" onClick={() => { setSelectedDate(d); if (!inMonth) setCalMonth(d.slice(0, 7)); }}
                           title={`${fmtDate(d, lang)}: ${fmtHours(m, lang)}${rest ? ` · ${t(lang, "restDay")}` : ""}`} aria-label={`${fmtDate(d, lang)}: ${fmtHours(m, lang)}`}
-                          className={`relative grid aspect-square place-items-center rounded-xl text-sm font-bold transition hover:scale-105 ${cls} ${inMonth ? "" : "opacity-35"} ${d === selectedDate ? "ring-[3px] ring-ember-500" : d === today ? "ring-[3px] ring-ink-900" : ""}`}>
+                          className={`relative grid aspect-square place-items-center rounded-lg text-xs font-bold transition hover:scale-105 ${cls} ${inMonth ? "" : "opacity-35"} ${d === selectedDate ? "ring-[3px] ring-ember-500" : d === today ? "ring-[3px] ring-ink-900" : ""}`}>
                           {bnDigits(Number(d.slice(8, 10)), lang)}
                           {rest && <span className="absolute bottom-0.5 right-1 text-[8px] leading-none">🌙</span>}
                         </button>
@@ -1562,7 +1562,7 @@ export default function Dashboard() {
           )}
 
           <div className={tab === "report" ? "" : "hidden"}>
-          <section className="panel mt-5 rounded-[2rem] p-6 sm:p-7">
+          <section className="panel mt-5 rounded-3xl p-6 sm:p-7">
             <div className="flex flex-wrap items-center gap-3">
               <h3 className="font-display text-xl font-bold text-ink-900">📊 {t(lang, "report")}</h3>
               <span className="rounded-full border border-ink-900/10 bg-volt-400/25 px-3 py-1 text-xs font-bold text-ink-900/60">{fmtDate(week.from, lang)} → {fmtDate(week.to, lang)}</span>
@@ -1612,7 +1612,7 @@ export default function Dashboard() {
                     <button type="button" onClick={() => shiftMonth(1)} aria-label={t(lang, "nextMonth")} className="grid h-8 w-8 place-items-center rounded-full border border-ink-900/15 bg-ink-900/5 text-sm font-bold text-ink-900 transition hover:bg-volt-400">›</button>
                   </div>
                 </div>
-                <div className="mt-3 grid grid-cols-7 gap-1.5">
+                <div className="mx-auto mt-3 grid w-full max-w-sm grid-cols-7 gap-1">
                   {(lang === "bn" ? ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]).map((w) => (
                     <div key={w} className="py-1 text-center text-[11px] font-bold uppercase tracking-wide text-ink-900/55">{w}</div>
                   ))}
@@ -1630,7 +1630,7 @@ export default function Dashboard() {
                     return (
                       <button key={d} type="button" onClick={() => { setSelectedDate(d); if (!inMonth) setCalMonth(d.slice(0, 7)); setTab("today"); }}
                         title={`${fmtDate(d, lang)}: ${fmtHours(m, lang)}${rest ? ` · ${t(lang, "restDay")}` : ""}`} aria-label={`${fmtDate(d, lang)}: ${fmtHours(m, lang)}`}
-                        className={`relative grid aspect-square place-items-center rounded-xl text-sm font-bold transition hover:scale-105 ${cls} ${inMonth ? "" : "opacity-35"} ${d === selectedDate ? "ring-[3px] ring-ember-500" : d === today ? "ring-[3px] ring-ink-900" : ""}`}>
+                        className={`relative grid aspect-square place-items-center rounded-lg text-xs font-bold transition hover:scale-105 ${cls} ${inMonth ? "" : "opacity-35"} ${d === selectedDate ? "ring-[3px] ring-ember-500" : d === today ? "ring-[3px] ring-ink-900" : ""}`}>
                         {bnDigits(Number(d.slice(8, 10)), lang)}
                         {rest && <span className="absolute bottom-0.5 right-1 text-[8px] leading-none">🌙</span>}
                       </button>
@@ -1691,7 +1691,7 @@ export default function Dashboard() {
 
       {isOpen && (
         <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm" onClick={() => setIsOpen(false)}>
-          <div className="glass-panel w-full max-w-2xl rounded-[2rem] p-6 sm:p-8" onClick={(e) => e.stopPropagation()}>
+          <div className="glass-panel w-full max-w-2xl rounded-3xl p-6 sm:p-5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-3">
               <h3 className="font-display text-2xl font-bold text-ink-900">{t(lang, "newGoal")}</h3>
               <button onClick={() => setIsOpen(false)} aria-label="Close" className="ml-auto grid h-10 w-10 place-items-center rounded-full border border-ink-900/15 bg-cream-50 text-lg font-bold text-ink-900 transition hover:bg-volt-400">×</button>
@@ -1751,7 +1751,7 @@ export default function Dashboard() {
 
       {editOpen && editDraft && active && (
         <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm" onClick={() => setEditOpen(false)}>
-          <div className="glass-panel w-full max-w-2xl rounded-[2rem] p-6 sm:p-8" onClick={(e) => e.stopPropagation()}>
+          <div className="glass-panel w-full max-w-2xl rounded-3xl p-6 sm:p-5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-3">
               <h3 className="font-display text-2xl font-bold text-ink-900">✏️ {t(lang, "editGoal")}</h3>
               <button onClick={() => setEditOpen(false)} aria-label="Close" className="ml-auto grid h-10 w-10 place-items-center rounded-full border border-ink-900/15 bg-cream-50 text-lg font-bold text-ink-900 transition hover:bg-volt-400">×</button>
