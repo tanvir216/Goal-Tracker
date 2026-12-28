@@ -32,14 +32,14 @@ function ScoreGraph({ scores, target, lang }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="min-w-[320px] w-full" role="img" aria-label={t(lang, "mockGraph")}>
         {[5, 6, 7, 8, 9].map((v) => (
           <g key={v}>
-            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="rgba(59,36,21,0.12)" strokeWidth="1" />
-            <text x={L - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fontWeight="700" fill="rgba(59,36,21,0.55)">{bnDigits(v, lang)}</text>
+            <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="rgba(16,20,18,0.12)" strokeWidth="1" />
+            <text x={L - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fontWeight="700" fill="rgba(16,20,18,0.55)">{bnDigits(v, lang)}</text>
           </g>
         ))}
         {target?.overall ? (
           <g>
-            <line x1={L} x2={W - R} y1={targetY} y2={targetY} stroke="#ff6b00" strokeWidth="2" strokeDasharray="6 5" />
-            <text x={W - R} y={targetY - 6} textAnchor="end" fontSize="11" fontWeight="800" fill="#ff6b00">
+            <line x1={L} x2={W - R} y1={targetY} y2={targetY} stroke="#0B362A" strokeWidth="2" strokeDasharray="6 5" />
+            <text x={W - R} y={targetY - 6} textAnchor="end" fontSize="11" fontWeight="800" fill="#0B362A">
               {t(lang, "target")} {band(target.overall, lang)}
             </text>
           </g>
@@ -47,9 +47,9 @@ function ScoreGraph({ scores, target, lang }) {
         <polyline points={points} fill="none" stroke="#5da80e" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
         {sorted.map((s, i) => (
           <g key={s.id || i}>
-            <circle cx={x(i)} cy={y(overallOf(s))} r="5" fill="#FFB25E" stroke="#241408" strokeWidth="2" />
-            <text x={x(i)} y={y(overallOf(s)) - 11} textAnchor="middle" fontSize="12" fontWeight="800" fill="#ff6b00">{band(overallOf(s), lang)}</text>
-            <text x={x(i)} y={H - 10} textAnchor="middle" fontSize="10" fontWeight="700" fill="rgba(59,36,21,0.55)">
+            <circle cx={x(i)} cy={y(overallOf(s))} r="5" fill="#DDF491" stroke="#0B362A" strokeWidth="2" />
+            <text x={x(i)} y={y(overallOf(s)) - 11} textAnchor="middle" fontSize="12" fontWeight="800" fill="#0B362A">{band(overallOf(s), lang)}</text>
+            <text x={x(i)} y={H - 10} textAnchor="middle" fontSize="10" fontWeight="700" fill="rgba(16,20,18,0.55)">
               {bnDigits(String(s.date || "").slice(5), lang)}
             </text>
           </g>

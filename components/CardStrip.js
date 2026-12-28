@@ -160,7 +160,7 @@ export default function CardStrip({
           <article
             key={item.key}
             data-testid={`${testId}-card`}
-            className={`shrink-0 snap-start rounded-[1.75rem] shadow-[0_20px_44px_-26px_rgba(59,36,21,0.55)] ${cardClassName} ${item.className || ""}`}
+            className={`shrink-0 snap-start rounded-[1.75rem] shadow-[0_20px_44px_-26px_rgba(16,20,18,0.55)] ${cardClassName} ${item.className || ""}`}
           >
             {item.content}
           </article>

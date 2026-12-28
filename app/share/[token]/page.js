@@ -123,7 +123,7 @@ export default function SharePage({ params }) {
                 <article
                   key={`${g.title}-${i}`}
                   className="panel overflow-hidden rounded-[2rem]"
-                  style={{ borderTop: `6px solid ${g.color || "#FFB25E"}` }}
+                  style={{ borderTop: `6px solid ${g.color || "#DDF491"}` }}
                 >
                   <div className="p-6">
                     <div className="flex flex-wrap items-center gap-2">

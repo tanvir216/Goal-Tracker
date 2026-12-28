@@ -85,19 +85,19 @@ export default function TopBar({ user: userProp }) {
   ];
 
   const itemClass = (active) =>
-    `flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-[15px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F26B1D] ${
+    `flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-[15px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B362A] ${
       active
-        ? "bg-[#F26B1D] text-white shadow-[0_14px_30px_-14px_rgba(200,80,0,0.9)]"
-        : "text-[#3A2415]/80 hover:bg-white/70 hover:text-[#241408]"
+        ? "bg-[#DDF491] text-[#0B362A]"
+        : "text-[#101412]/80 hover:bg-white/70 hover:text-[#0B362A]"
     }`;
 
   return (
     <>
       {user && (
-        <aside className="gt-sidebar fixed inset-y-0 left-0 z-50 hidden w-64 flex-col border-r border-[#3A2415]/10 bg-[#FBF1DE]/90 px-4 py-5 backdrop-blur lg:flex" aria-label={bn ? "মূল মেনু" : "Main menu"}>
-          <Link href="/" aria-label="Goal Tracker home" className="flex cursor-pointer items-center gap-2.5 rounded-2xl px-2 outline-none focus-visible:ring-2 focus-visible:ring-[#F26B1D]">
+        <aside className="gt-sidebar fixed inset-y-0 left-0 z-50 hidden w-60 flex-col border-r border-[#101412]/10 bg-[#FCF6EF]/90 px-4 py-5 backdrop-blur lg:flex" aria-label={bn ? "মূল মেনু" : "Main menu"}>
+          <Link href="/" aria-label="Goal Tracker home" className="flex cursor-pointer items-center gap-2.5 rounded-2xl px-2 outline-none focus-visible:ring-2 focus-visible:ring-[#0B362A]">
             <Logo size={38} />
-            <span className="font-display text-xl font-extrabold tracking-tight text-[#241408]">Goal Tracker</span>
+            <span className="font-display text-xl font-extrabold tracking-tight text-[#0B362A]">Goal Tracker</span>
           </Link>
 
           <nav className="mt-8 grid gap-1.5">
@@ -114,44 +114,44 @@ export default function TopBar({ user: userProp }) {
             )}
           </nav>
 
-          <div className="mt-8 rounded-3xl bg-[#FFE8D1] p-4">
-            <span className="text-[#E85D04]"><NavIcon d={ICONS.rocket} /></span>
-            <p className="mt-2 font-display text-[15px] font-bold leading-snug text-[#241408]">
+          <div className="mt-8 rounded-3xl bg-[#E9F4C4] p-4">
+            <span className="text-[#0B362A]"><NavIcon d={ICONS.rocket} /></span>
+            <p className="mt-2 font-display text-[15px] font-bold leading-snug text-[#0B362A]">
               {bn ? "বড় স্বপ্ন দেখুন।" : "Dream bigger."}<br />{bn ? "আরও এগিয়ে যান।" : "Achieve more."}
             </p>
             <button type="button" onClick={() => goTab("goals")}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#241408] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#3A2415]">
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0B362A] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#101412]">
               {bn ? "নতুন Goal যোগ করুন" : "Add New Goal"} <span aria-hidden="true">+</span>
             </button>
             <div className="mt-3 flex justify-center"><InstallButton /></div>
           </div>
 
-          <div className="mt-auto border-t border-[#3A2415]/10 pt-4">
+          <div className="mt-auto border-t border-[#101412]/10 pt-4">
             <Link href="/settings?section=profile" aria-label={bn ? "Account" : "Account"} className="flex items-center gap-3 rounded-2xl px-2 py-2 transition hover:bg-white/70">
               <Avatar user={user} size={42} textClass="text-base" />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
-                  <span className="truncate font-display text-[15px] font-bold text-[#241408]">{user.name}</span>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${isAdmin ? "bg-[#F26B1D] text-white" : "bg-[#3A2415]/10 text-[#3A2415]/70"}`}>{user.role}</span>
+                  <span className="truncate font-display text-[15px] font-bold text-[#0B362A]">{user.name}</span>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${isAdmin ? "bg-[#0B362A] text-white" : "bg-[#101412]/10 text-[#101412]/70"}`}>{user.role}</span>
                 </span>
-                {user.email && <span className="block truncate text-xs font-semibold text-[#3A2415]/55">{user.email}</span>}
+                {user.email && <span className="block truncate text-xs font-semibold text-[#101412]/55">{user.email}</span>}
               </span>
-              <span aria-hidden="true" className="shrink-0 text-[#3A2415]/40">›</span>
+              <span aria-hidden="true" className="shrink-0 text-[#101412]/40">›</span>
             </Link>
           </div>
         </aside>
       )}
 
-      <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-6 lg:pl-[17.5rem]">
-        <div className="ordi-panel pointer-events-auto mx-auto flex w-full max-w-7xl flex-nowrap items-center gap-2 rounded-[1.6rem] px-3 py-2.5 shadow-[0_24px_50px_-30px_rgba(90,50,10,0.6)] sm:gap-3 sm:px-5">
+      <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-6 lg:pl-[16.5rem]">
+        <div className="pointer-events-auto mx-auto flex w-full max-w-7xl flex-nowrap items-center gap-2 px-1 py-2 sm:gap-3">
           {!user && (
-            <Link href="/" aria-label="Goal Tracker home" className="flex shrink-0 cursor-pointer items-center gap-2.5 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#F26B1D]">
+            <Link href="/" aria-label="Goal Tracker home" className="flex shrink-0 cursor-pointer items-center gap-2.5 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#0B362A]">
               <Logo size={36} />
-              <span className="font-display hidden text-lg font-extrabold uppercase tracking-wide text-white drop-shadow-sm min-[420px]:block">Goal Tracker</span>
+              <span className="font-display hidden text-lg font-extrabold uppercase tracking-wide text-[#0B362A] min-[420px]:block">Goal Tracker</span>
             </Link>
           )}
           {user && (
-            <Link href="/" aria-label="Goal Tracker home" className="shrink-0 cursor-pointer rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#F26B1D] lg:hidden">
+            <Link href="/" aria-label="Goal Tracker home" className="shrink-0 cursor-pointer rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#0B362A] lg:hidden">
               <Logo size={36} />
             </Link>
           )}
@@ -164,31 +164,31 @@ export default function TopBar({ user: userProp }) {
               if (pathname !== "/dashboard") router.push("/dashboard");
             }}
           >
-            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#3A2415]/50" aria-hidden="true">🔍</span>
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#101412]/50" aria-hidden="true">🔍</span>
             <input name="q" type="search" aria-label={bn ? "Goal খুঁজুন" : "Search goals"}
               placeholder={bn ? "আপনার Goal খুঁজুন..." : "Search your goals..."}
-              className="h-11 w-full rounded-full border border-white/50 bg-white/55 pl-10 pr-3 text-sm font-semibold text-[#241408] outline-none placeholder:text-[#3A2415]/45 focus:bg-white/85" />
+              className="h-11 w-full rounded-full border border-[#101412]/15 bg-white/60 pl-10 pr-3 text-sm font-semibold text-[#0B362A] outline-none placeholder:text-[#101412]/45 focus:bg-white/85" />
           </form>
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             {user && (
               <Link href="/settings" aria-label={bn ? "Reminder ও Settings" : "Reminders and settings"}
-                className="relative grid h-11 w-11 place-items-center rounded-full bg-white text-base shadow-sm transition hover:bg-[#FFF3E2]">
-                🔔<span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[#F26B1D]" aria-hidden="true" />
+                className="relative grid h-11 w-11 place-items-center rounded-full bg-white text-base shadow-sm transition hover:bg-[#E9F4C4]">
+                🔔<span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[#0B362A]" aria-hidden="true" />
               </Link>
             )}
             <button type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
               aria-label={theme === "dark" ? "Light mode" : "Dark mode"}
-              className="grid h-11 w-11 place-items-center rounded-full bg-white text-base shadow-sm transition hover:bg-[#FFF3E2]">
+              className="grid h-11 w-11 place-items-center rounded-full bg-white text-base shadow-sm transition hover:bg-[#E9F4C4]">
               <span aria-hidden="true">{theme === "dark" ? "☀" : "🌙"}</span>
             </button>
             <div className="hidden overflow-hidden rounded-full bg-white/60 p-0.5 text-sm font-bold min-[420px]:flex">
-              <button onClick={() => setLang("bn")} aria-pressed={lang === "bn"} className={`rounded-full px-2.5 py-1.5 text-[13px] ${lang === "bn" ? "bg-[#F26B1D] text-white" : "text-[#3A2415]/70"}`}>বাংলা</button>
-              <button onClick={() => setLang("en")} aria-pressed={lang === "en"} className={`rounded-full px-2.5 py-1.5 text-[13px] ${lang === "en" ? "bg-[#F26B1D] text-white" : "text-[#3A2415]/70"}`}>English</button>
+              <button onClick={() => setLang("bn")} aria-pressed={lang === "bn"} className={`rounded-full px-2.5 py-1.5 text-[13px] ${lang === "bn" ? "bg-[#DDF491] text-[#0B362A]" : "text-[#101412]/70"}`}>বাংলা</button>
+              <button onClick={() => setLang("en")} aria-pressed={lang === "en"} className={`rounded-full px-2.5 py-1.5 text-[13px] ${lang === "en" ? "bg-[#DDF491] text-[#0B362A]" : "text-[#101412]/70"}`}>English</button>
             </div>
             {!user && (
               <>
-                <Link href="/login" className="shrink-0 rounded-2xl bg-white px-4 py-3 text-sm font-bold text-[#241408] shadow-sm">{t(lang, "login")}</Link>
-                <Link href="/signup" className="hidden shrink-0 rounded-2xl bg-[#F26B1D] px-4 py-3 text-sm font-bold text-white shadow-sm min-[420px]:block">{t(lang, "signup")}</Link>
+                <Link href="/login" className="shrink-0 rounded-2xl bg-white px-4 py-3 text-sm font-bold text-[#0B362A] shadow-sm">{t(lang, "login")}</Link>
+                <Link href="/signup" className="hidden shrink-0 rounded-2xl bg-[#0B362A] px-4 py-3 text-sm font-bold text-white shadow-sm min-[420px]:block">{t(lang, "signup")}</Link>
               </>
             )}
           </div>
@@ -196,7 +196,7 @@ export default function TopBar({ user: userProp }) {
       </header>
 
       {user && (
-        <nav className="gt-bottombar fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 gap-1 rounded-full border border-[#3A2415]/10 bg-[#FBF1DE]/95 p-1 shadow-[0_20px_45px_-20px_rgba(90,50,10,0.7)] backdrop-blur lg:hidden" aria-label={bn ? "মূল মেনু" : "Main menu"}>
+        <nav className="gt-bottombar fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 gap-1 rounded-full border border-[#101412]/10 bg-[#FCF6EF]/95 p-1 shadow-[0_20px_45px_-20px_rgba(11,54,42,0.7)] backdrop-blur lg:hidden" aria-label={bn ? "মূল মেনু" : "Main menu"}>
           {[
             { key: "today", label: bn ? "আজ" : "Today", icon: ICONS.overview, active: onDashboard && tab === "today", onClick: () => goTab("today") },
             { key: "goals", label: bn ? "লক্ষ্য" : "Goals", icon: ICONS.goals, active: onDashboard && tab === "goals", onClick: () => goTab("goals") },
@@ -205,18 +205,18 @@ export default function TopBar({ user: userProp }) {
           ].map((item) =>
             item.href ? (
               <Link key={item.key} href={item.href} aria-current={item.active ? "page" : undefined}
-                className={`flex flex-col items-center gap-0.5 rounded-full px-1 py-2 text-[11px] font-bold ${item.active ? "bg-[#F26B1D] text-white" : "text-[#3A2415]/70"}`}>
+                className={`flex flex-col items-center gap-0.5 rounded-full px-1 py-2 text-[11px] font-bold ${item.active ? "bg-[#DDF491] text-[#0B362A]" : "text-[#101412]/70"}`}>
                 <NavIcon d={item.icon} />{item.label}
               </Link>
             ) : (
               <button key={item.key} type="button" onClick={item.onClick} aria-current={item.active ? "page" : undefined}
-                className={`flex flex-col items-center gap-0.5 rounded-full px-1 py-2 text-[11px] font-bold ${item.active ? "bg-[#F26B1D] text-white" : "text-[#3A2415]/70"}`}>
+                className={`flex flex-col items-center gap-0.5 rounded-full px-1 py-2 text-[11px] font-bold ${item.active ? "bg-[#DDF491] text-[#0B362A]" : "text-[#101412]/70"}`}>
                 <NavIcon d={item.icon} />{item.label}
               </button>
             )
           )}
           <Link href="/settings?section=profile" aria-label="Account" aria-current={pathname === "/settings" ? "page" : undefined}
-            className={`flex flex-col items-center gap-0.5 rounded-full px-1 py-2 text-[11px] font-bold ${pathname === "/settings" ? "bg-[#F26B1D] text-white" : "text-[#3A2415]/70"}`}>
+            className={`flex flex-col items-center gap-0.5 rounded-full px-1 py-2 text-[11px] font-bold ${pathname === "/settings" ? "bg-[#DDF491] text-[#0B362A]" : "text-[#101412]/70"}`}>
             <Avatar user={user} size={22} textClass="text-[10px]" />Account
           </Link>
         </nav>

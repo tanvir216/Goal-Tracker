@@ -13,7 +13,7 @@ test("sidebar logo links home and sits above the sticky header", () => {
 });
 test("sticky header does not block clicks outside its panel", () => {
   assert.match(topbar, /<header className="pointer-events-none sticky/);
-  assert.match(topbar, /ordi-panel pointer-events-auto/);
+  assert.match(topbar, /pointer-events-auto mx-auto/);
 });
 test("phone top bar, footer and login logo all link home with pointer cursor", () => {
   assert.equal((topbar.match(/aria-label="Goal Tracker home" className="[^"]*cursor-pointer/g) || []).length, 3);

@@ -78,7 +78,7 @@ export default function PwaInstall() {
 
   return (
     <div className="animate-fade-up fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md sm:inset-x-auto sm:bottom-5 sm:right-5 sm:mx-0 sm:w-[380px]">
-      <div className="overflow-hidden rounded-[2rem] border border-ink-900/10 bg-cream-50 shadow-[0_28px_60px_-24px_rgba(59,36,21,0.70)]">
+      <div className="overflow-hidden rounded-[2rem] border border-ink-900/10 bg-cream-50 shadow-[0_28px_60px_-24px_rgba(16,20,18,0.70)]">
         <div className="h-1.5 bg-gradient-to-r from-volt-400 via-volt-500 to-ember-500" />
         <div className="p-4">
           <div className="flex items-start gap-3">

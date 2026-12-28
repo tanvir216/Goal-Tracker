@@ -41,8 +41,8 @@ export default function GlobalError({ error, reset }) {
       <body
         style={{
           margin: 0,
-          background: "#F6E8D2",
-          color: "#3A2415",
+          background: "#FCF6EF",
+          color: "#101412",
           fontFamily: "system-ui, sans-serif",
         }}
       >
@@ -62,7 +62,7 @@ export default function GlobalError({ error, reset }) {
               borderRadius: 32,
               padding: 32,
               textAlign: "center",
-              boxShadow: "0 24px 50px -28px rgba(59,36,21,.45)",
+              boxShadow: "0 24px 50px -28px rgba(16,20,18,.45)",
             }}
           >
             <p style={{ fontSize: 48, margin: 0 }} aria-hidden="true">
@@ -89,7 +89,7 @@ export default function GlobalError({ error, reset }) {
                 style={{
                   ...btn,
                   border: "none",
-                  background: "#E85D04",
+                  background: "#0B362A",
                   color: "#fff",
                 }}
               >
@@ -101,7 +101,7 @@ export default function GlobalError({ error, reset }) {
                   ...btn,
                   border: "1px solid rgba(30,43,35,.2)",
                   background: "#fff",
-                  color: "#3A2415",
+                  color: "#101412",
                 }}
               >
                 {bn ? "Cache পরিষ্কার করে খুলুন" : "Clear cache and reopen"}

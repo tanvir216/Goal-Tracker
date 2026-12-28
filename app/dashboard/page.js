@@ -18,7 +18,7 @@ import { fetchMe } from "@/lib/session";
 
 const MOODS = ["😀", "🙂", "😐", "😔", "😫"];
 const ICON_CHOICES = ["🎓", "🏫", "💻", "🗣️", "🏃", "💼", "🎯", "📚", "🎨", "💰"];
-const COLOR_CHOICES = ["#FFB25E", "#2563eb", "#db2777", "#ea580c", "#ff6b00", "#0f766e", "#7c3aed"];
+const COLOR_CHOICES = ["#DDF491", "#2563eb", "#db2777", "#0B362A", "#0B362A", "#0f766e", "#7c3aed"];
 const queueKey = (email) => `goal-tracker-queue-${email}`;
 const cacheKey = (email) => `goal-tracker-cache-${email}`;
 
@@ -639,7 +639,7 @@ export default function Dashboard() {
   function openEditGoal(goal) {
     setEditDraft({
       title: goal.title || "", description: goal.description || "", icon: goal.icon || "🎯",
-      color: goal.color || "#FFB25E", startDate: goal.startDate || "", endDate: goal.endDate || "",
+      color: goal.color || "#DDF491", startDate: goal.startDate || "", endDate: goal.endDate || "",
       milestones: null,
     });
     setEditOpen(true);
@@ -760,21 +760,17 @@ export default function Dashboard() {
     : (lang === "bn" ? "Data Browser + Server দুই জায়গাতেই Save থাকে" : "Data is saved in your browser and on the server");
 
   const bn = lang === "bn";
-  const segColors = ["#F26B1D", "#F5A623", "#241408", "#FFFFFF"];
-  const weekSegments = liveGoals.slice(0, 4).map((g, i) => ({
-    id: g._id, title: g.title, color: segColors[i % 4],
-    min: minutesBetween([g], week.from, week.to),
-  }));
-  const segTotal = Math.max(1, weekSegments.reduce((a, x) => a + x.min, 0));
-  let schedCursor = 9 * 60;
-  const scheduleBlocks = (active?.blocks || []).map((b, i) => {
-    const start = schedCursor; schedCursor += Math.max(15, b.minutes || 30);
-    return { ...b, start, row: i % 3, color: ["#F26B1D", "#241408", "#F5A623"][i % 3] };
-  });
   const timerMm = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
   const timerSs = String(timerSeconds % 60).padStart(2, "0");
   const ringPct = Math.max(0, Math.min(1, timerSeconds / Math.max(1, timerPlanned * 60)));
   const shownGoals = goalQuery ? liveGoals.filter((g) => g.title.toLowerCase().includes(goalQuery.toLowerCase())) : liveGoals;
+  const weeklyTarget = Math.max(1, liveGoals.reduce((a, g) => a + (g.dailyTargetMinutes || 0), 0) * 7);
+  const weeklyPct = Math.min(100, Math.round((weekMin / weeklyTarget) * 100));
+  const completedMilestones = liveGoals.reduce((a, g) => a + (g.milestones || []).filter((m) => m.done).length, 0);
+  const upcomingMilestones = liveGoals.flatMap((g) => (g.milestones || []).filter((m) => !m.done).map((m) => ({ ...m, goalTitle: g.title, goalId: g._id })))
+    .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999")).slice(0, 4);
+  const weekBars = Array.from({ length: 7 }, (_, i) => { const d = addDays(week.from, i); return { date: d, min: minutesBetween(liveGoals, d, d) }; });
+  const weekBarMax = Math.max(1, ...weekBars.map((x) => x.min));
 
   return (
     <div className="summit-bg relative min-h-screen overflow-x-clip">
@@ -808,178 +804,176 @@ export default function Dashboard() {
           )}
 
           {tab === "today" && active && entry && (
-          <section aria-label={bn ? "আজকের বোর্ড" : "Today board"} className="ordi-panel relative mt-2 overflow-hidden rounded-[2rem] p-4 shadow-[0_30px_70px_-35px_rgba(90,50,10,0.55)] sm:p-6">
-            <div className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-[#F7C873]/50" aria-hidden="true" />
-            <div className="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-white/30" aria-hidden="true" />
-            <div className="relative grid gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
-              <div className="order-2 min-w-0 lg:order-none">
-                <div className="relative flex items-start justify-between gap-4">
-                  <div>
-                    <h1 className="font-display text-5xl font-extrabold uppercase leading-[0.98] tracking-tight text-white drop-shadow-sm sm:text-6xl">Own<br/>Your<br/>Time</h1>
-                    <p className="mt-3 text-sm font-semibold text-[#3A2415]/70">{t(lang,"welcome")}, {user?.name} · {saveText}</p>
-                    {isRestDay(today, restDays) && <p className="mt-2 inline-block rounded-full bg-white px-3 py-1 text-xs font-bold text-[#B45309]">🌙 {t(lang,"restDayNotice")}</p>}
-                  </div>
-                  <svg viewBox="0 0 220 180" className="hidden w-44 shrink-0 sm:block lg:w-56" aria-hidden="true">
-                    <circle cx="150" cy="62" r="42" fill="#FBD38D"/>
-                    <path d="M0 180 L70 78 L118 132 L158 62 L220 180 Z" fill="#FFF7E8" opacity="0.92"/>
-                    <path d="M70 78 L96 112 L70 122 L48 104 Z" fill="#F26B1D" opacity="0.85"/>
-                    <path d="M158 62 L184 104 L158 114 L138 94 Z" fill="#F5A623" opacity="0.9"/>
-                    <path d="M30 168 Q90 120 128 128 T205 84" fill="none" stroke="#F26B1D" strokeWidth="5" strokeLinecap="round" strokeDasharray="1 12"/>
+          <section aria-label={bn ? "আজকের বোর্ড" : "Today board"} className="mt-2">
+            <h1 className="font-display text-4xl font-extrabold tracking-tight text-[#101412] sm:text-5xl">
+              {bn ? <>আজকের দিনটা <span className="relative text-[#0B362A]">কাজে লাগান।<svg viewBox="0 0 200 12" className="absolute -bottom-1 left-0 w-full" aria-hidden="true"><path d="M2 9 Q100 2 198 7" fill="none" stroke="#DDF491" strokeWidth="5" strokeLinecap="round"/></svg></span></>
+                  : <>Make today <span className="relative text-[#0B362A]">count.<svg viewBox="0 0 200 12" className="absolute -bottom-1 left-0 w-full" aria-hidden="true"><path d="M2 9 Q100 2 198 7" fill="none" stroke="#DDF491" strokeWidth="5" strokeLinecap="round"/></svg></span></>}
+            </h1>
+            <p className="mt-2 text-sm font-semibold text-[#686D68]">{t(lang,"welcome")}, {user?.name} · {saveText}</p>
+            {isRestDay(today, restDays) && <p className="mt-2 inline-block rounded-full bg-[#E9F4C4] px-3 py-1 text-xs font-bold text-[#0B362A]">🌙 {t(lang,"restDayNotice")}</p>}
+
+            <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <div className="order-2 grid min-w-0 content-start gap-5 lg:order-none">
+                <div className="relative overflow-hidden rounded-[1.4rem] bg-[#0B362A] p-6 text-white sm:p-7">
+                  <svg viewBox="0 0 320 200" className="pointer-events-none absolute -right-6 top-1/2 hidden w-72 -translate-y-1/2 sm:block" aria-hidden="true">
+                    <circle cx="190" cy="100" r="46" fill="#DDF491"/>
+                    <ellipse cx="190" cy="100" rx="130" ry="42" fill="none" stroke="#DDF491" strokeWidth="2.5" transform="rotate(-18 190 100)"/>
+                    <ellipse cx="190" cy="100" rx="105" ry="66" fill="none" stroke="#A8C9BA" strokeWidth="2" transform="rotate(24 190 100)" opacity="0.7"/>
+                    <path d="M52 44l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#DDF491"/>
+                    <path d="M282 34l2.4 6.4 6.4 2.4-6.4 2.4-2.4 6.4-2.4-6.4-6.4-2.4 6.4-2.4z" fill="#E9F4C4"/>
                   </svg>
-                </div>
-
-                <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-3xl bg-white/55 px-5 py-4 backdrop-blur">
-                  <div className="shrink-0">
-                    <p className="text-xs font-semibold text-[#3A2415]/60">{bn ? "সময়ের হিসাব" : "Time Analytics"}</p>
-                    <p className="font-display text-3xl font-extrabold text-[#241408]">{fmtHours(weekMin, lang)}</p>
-                  </div>
-                  <div className="min-w-52 flex-1">
-                    <div className="mb-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-[11px] font-semibold text-[#3A2415]/65">
-                      {weekSegments.map((x) => <span key={x.id} className="max-w-32 truncate">{x.title}</span>)}
-                      {!weekSegments.length && <span>{bn ? "এই সপ্তাহ" : "This week"}</span>}
-                    </div>
-                    <div className="flex h-7 overflow-hidden rounded-full bg-white/70">
-                      {weekSegments.map((x) => (
-                        <div key={x.id} style={{ width: `${Math.max(4, (x.min / segTotal) * 100)}%`, background: x.color }}
-                          className={`grid place-items-center text-[11px] font-bold ${x.color === "#FFFFFF" ? "text-[#3A2415]" : "text-white"}`}>
-                          {bnDigits(Math.round((x.min / segTotal) * 100), lang)}%
-                        </div>
-                      ))}
-                      {!weekSegments.length && <div className="grid w-full place-items-center text-[11px] font-bold text-[#3A2415]/50">0%</div>}
+                  <div className="relative">
+                    <h2 className="font-display text-3xl font-extrabold leading-[1.08] sm:text-4xl">{bn ? "ছোট ছোট ধাপ।" : "Small steps."}<br/><span className="text-[#DDF491]">{bn ? "বড় পরিবর্তন।" : "Big changes."}</span></h2>
+                    <div className="mt-5 flex flex-wrap items-center gap-3">
+                      <span className="relative grid h-12 w-12 place-items-center">
+                        <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90"><circle cx="24" cy="24" r="20" fill="none" stroke="#174B3B" strokeWidth="5"/><circle cx="24" cy="24" r="20" fill="none" stroke="#DDF491" strokeWidth="5" strokeLinecap="round" strokeDasharray={2*Math.PI*20} strokeDashoffset={2*Math.PI*20*(1-weeklyPct/100)}/></svg>
+                        <span className="text-[11px] font-extrabold">{bnDigits(weeklyPct, lang)}%</span>
+                      </span>
+                      <span className="text-sm font-bold">{bnDigits(weeklyPct, lang)}% <span className="font-semibold text-white/70">{bn ? "সাপ্তাহিক অগ্রগতি" : "Weekly Progress"}</span></span>
+                      <span className="hidden h-6 w-px bg-white/25 sm:block" aria-hidden="true" />
+                      <button type="button" onClick={() => setTab("goals")} className="flex items-center gap-2 text-sm font-bold">{bn ? "চালিয়ে যান!" : "Keep going!"}<span className="grid h-8 w-8 place-items-center rounded-full bg-[#DDF491] text-[#0B362A]">→</span></button>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-4 grid gap-4 xl:grid-cols-[1.25fr_1fr]">
-                  <div className="rounded-3xl bg-white/60 p-5 backdrop-blur">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <h2 className="font-display text-lg font-bold text-[#241408]">{bn ? "আজকের সময়সূচি" : "Today's Schedule"} <span className="ml-1 rounded-full bg-[#241408] px-2 py-0.5 align-middle text-[10px] font-bold text-white">{bn ? "পরিকল্পনা" : "Planned"}</span></h2>
-                        <p className="text-xs font-semibold text-[#3A2415]/55">{active.icon} {active.title} · {fmtDate(selectedDate, lang)}</p>
-                      </div>
-                      <button type="button" onClick={() => setTab("report")} aria-label={t(lang,"report")} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-[#3A2415] shadow-sm">↗</button>
+                <div className="grid grid-cols-3 gap-3 sm:gap-4">
+                  {[
+                    { icon: "🚩", bg: "#E9F4C4", label: bn ? "চলমান Goal" : "Active Goals", value: bnDigits(String(liveGoals.length).padStart(2, "0"), lang) },
+                    { icon: "🏆", bg: "#E9F4C4", label: bn ? "সম্পন্ন ধাপ" : "Completed", value: bnDigits(String(completedMilestones).padStart(2, "0"), lang) },
+                    { icon: "🔥", bg: "#FDF0D5", label: bn ? "ধারাবাহিকতা" : "Current Streak", value: `${bnDigits(streak(goals, restDays), lang)} ${bn ? "দিন" : "days"}` },
+                  ].map((x) => (
+                    <div key={x.label} className="flex items-center gap-3 rounded-2xl border border-[#D9D8D1] bg-[#FCF6EF] p-3.5 sm:p-4">
+                      <span className="hidden h-12 w-12 shrink-0 place-items-center rounded-2xl text-xl sm:grid" style={{ background: x.bg }} aria-hidden="true">{x.icon}</span>
+                      <span className="min-w-0"><span className="block truncate text-xs font-semibold text-[#686D68]">{x.label}</span>
+                      <span className="font-display text-xl font-extrabold text-[#101412] sm:text-2xl">{x.value}</span></span>
                     </div>
-                    <div className="mt-4 flex justify-between text-[11px] font-semibold text-[#3A2415]/50">
-                      {["09:00","10:00","11:00","12:00","13:00","14:00","15:00"].map((h) => <span key={h}>{bnDigits(h, lang)}</span>)}
-                    </div>
-                    <div className="relative mt-2 h-36 rounded-2xl bg-white/80">
-                      {[0,1,2,3,4,5,6].map((i) => <span key={i} className="absolute top-0 h-full w-px bg-[#3A2415]/8" style={{ left: `${(i/6)*100}%` }} aria-hidden="true" />)}
-                      {scheduleBlocks.slice(0,6).map((b) => {
-                        const left = Math.min(88, Math.max(0, ((b.start - 540) / 360) * 100));
-                        const width = Math.max(27, Math.min(46, ((b.minutes || 30) / 360) * 100));
-                        const done = entry.done.includes(b.id);
-                        return (
-                          <button key={b.id} type="button" onClick={() => toggleBlock(active, b, !done)} aria-pressed={done}
-                            style={{ left: `${left}%`, width: `${width}%`, top: `${8 + b.row * 42}px`, background: done ? "#B45309" : b.color }}
-                            className="absolute truncate rounded-xl px-3 py-2 text-left text-xs font-bold text-white shadow-sm transition hover:brightness-110">
-                            {done ? "✓ " : ""}{b.title || b.name}
+                  ))}
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="font-display text-2xl font-extrabold text-[#101412]">{bn ? "আপনার Goal" : "Your Goals"}</h2>
+                    <button type="button" onClick={() => setTab("goals")} className="text-sm font-bold text-[#0B362A]">{bn ? "সব দেখুন" : "View All"} →</button>
+                  </div>
+                  <div className="mt-3 divide-y divide-[#D9D8D1] rounded-2xl border border-[#D9D8D1] bg-[#FCF6EF]">
+                    {shownGoals.slice(0, 5).map((g) => {
+                      const pct = goalProgress(g, restDays);
+                      return (
+                        <div key={g._id} className="flex items-center gap-3 px-4 py-3.5">
+                          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#0B362A] text-xl" aria-hidden="true">{g.icon || "🎯"}</span>
+                          <button type="button" onClick={() => { setActiveId(g._id); }} className="min-w-0 flex-1 text-left">
+                            <span className="block truncate font-display text-[15px] font-bold text-[#101412]">{g.title}</span>
+                            <span className="block truncate text-xs font-semibold text-[#686D68]">{g.description || (bn ? "প্রতিদিন এক ধাপ করে এগিয়ে যান।" : "One step every day.")}</span>
                           </button>
-                        );
-                      })}
-                      {!scheduleBlocks.length && <p className="grid h-full place-items-center text-sm font-semibold text-[#3A2415]/50">{t(lang,"noGoals")}</p>}
-                    </div>
-                  </div>
-
-                  <div className="rounded-3xl bg-[#F26B1D] p-5 text-white shadow-[0_24px_45px_-25px_rgba(200,80,0,0.8)]">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <h2 className="font-display text-lg font-bold">{bn ? "লক্ষ্যের ছবি" : "Goal Overview"}</h2>
-                        <p className="text-xs font-semibold text-white/75">{bn ? "সব লক্ষ্য এক নজরে" : "All your goals at a glance"}</p>
-                      </div>
-                      <button type="button" onClick={() => setTab("goals")} aria-label={t(lang,"goals")} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/20 text-white">↗</button>
-                    </div>
-                    <button type="button" onClick={() => setTab("goals")} className="mt-4 block w-full rounded-2xl bg-white/15 p-4 text-left transition hover:bg-white/25">
-                      <p className="truncate font-display font-bold">{active.icon} {active.title}</p>
-                      <p className="mt-0.5 line-clamp-2 text-xs font-semibold text-white/75">{active.description || (bn ? "প্রতিদিন এক ধাপ করে এগিয়ে যান।" : "One step every day.")}</p>
-                      <span className="mt-3 flex flex-wrap gap-2">
-                        <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#3A2415]">{bnDigits((active.blocks||[]).length, lang)} {bn ? "কাজ" : "Tasks"}</span>
-                        <span className="rounded-lg bg-[#241408] px-2.5 py-1 text-[11px] font-bold text-white">{bnDigits(goalProgress(active, restDays), lang)}%</span>
-                      </span>
-                    </button>
-                    <div className="mt-3 rounded-2xl bg-white/15 p-4">
-                      <p className="font-display font-bold">🔥 {bnDigits(streak(goals, restDays), lang)} {t(lang,"streak")}</p>
-                      <p className="mt-0.5 text-xs font-semibold text-white/75">
-                        {countdown !== null && countdown >= 0 ? `${bnDigits(countdown, lang)} ${t(lang,"daysRemaining")}` : `${fmtHours(todayMin, lang)} ${bn ? "আজ" : "today"}`}
-                      </p>
-                      <span className="mt-3 flex flex-wrap gap-2">
-                        <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#3A2415]">{bnDigits(liveGoals.length, lang)} {bn ? "লক্ষ্য" : "Goals"}</span>
-                        <span className="rounded-lg bg-[#241408] px-2.5 py-1 text-[11px] font-bold text-white">{bnDigits(Math.round(selectedPct), lang)}% {bn ? "আজ" : "today"}</span>
-                      </span>
-                    </div>
+                          <span className="hidden w-36 items-center gap-2 sm:flex">
+                            <span className="text-sm font-extrabold text-[#101412]">{bnDigits(pct, lang)}%</span>
+                            <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#E3E2DB]"><span className="block h-full rounded-full bg-[#0B362A]" style={{ width: `${pct}%` }} /></span>
+                          </span>
+                          <span className="text-sm font-extrabold text-[#101412] sm:hidden">{bnDigits(pct, lang)}%</span>
+                          <button type="button" aria-label={bn ? "Goal-এর বিস্তারিত" : "Goal details"} onClick={() => { setActiveId(g._id); setTab("goals"); }} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#F4F2E5] font-bold text-[#0B362A]">···</button>
+                        </div>
+                      );
+                    })}
+                    {!shownGoals.length && <p className="px-4 py-6 text-sm font-semibold text-[#686D68]">{t(lang,"noGoals")}</p>}
                   </div>
                 </div>
               </div>
 
-              <div className="order-1 grid min-w-0 content-start gap-4 lg:order-none">
-                <div className="rounded-3xl bg-white/65 p-5 backdrop-blur">
+              <div className="order-1 grid min-w-0 content-start gap-5 lg:order-none">
+                <div className="rounded-2xl border border-[#D9D8D1] bg-[#FCF6EF] p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h2 className="font-display text-lg font-bold text-[#241408]">{bn ? "আজকের কাজ" : "Today's Tasks"}</h2>
-                      <p className="text-xs font-semibold text-[#3A2415]/55">{bn ? "আজ যা যা করার আছে" : "To-do list for today"}</p>
+                      <h2 className="font-display text-lg font-extrabold text-[#101412]">{bn ? "আজকের কাজ" : "Today's Tasks"}</h2>
+                      <p className="text-xs font-semibold text-[#686D68]">{active.icon} {active.title} · {fmtDate(selectedDate, lang)}</p>
                     </div>
-                    <button type="button" onClick={() => startEditTasks(active)} aria-label={t(lang,"editTasks")} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-[#3A2415] shadow-sm">↗</button>
+                    <button type="button" onClick={() => startEditTasks(active)} aria-label={t(lang,"editTasks")} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#E9F4C4] text-[#0B362A]">↗</button>
                   </div>
-                  <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3 text-[11px] font-bold text-[#3A2415]/50 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
-                    <span>{bn ? "কাজ" : "Task"}</span><span>{bn ? "গুরুত্ব" : "Priority"}</span><span className="hidden sm:block">{bn ? "অবস্থা" : "Status"}</span><span>{bn ? "সময়" : "Time"}</span>
-                  </div>
-                  <div className="mt-2 grid gap-2">
+                  <div className="mt-3 grid gap-2">
                     {(active.blocks || []).map((b) => {
                       const done = entry.done.includes(b.id);
-                      const mins = entry.done.includes(b.id) ? (entry.minutes[b.id] || b.minutes) : b.minutes;
-                      const prio = b.minutes >= 45 ? ["High","#F26B1D"] : b.minutes >= 25 ? ["Medium","#F5A623"] : ["Low","#241408"];
+                      const mins = done ? (entry.minutes[b.id] || b.minutes) : b.minutes;
                       return (
-                        <div key={b.id} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 rounded-2xl bg-white px-3 py-3 shadow-sm sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
-                          <button type="button" onClick={() => toggleBlock(active, b, !done)} aria-pressed={done} className="flex min-w-0 items-center gap-2.5 text-left">
-                            <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-lg border-2 text-xs font-bold ${done ? "border-[#F26B1D] bg-[#F26B1D] text-white" : "border-[#3A2415]/20 text-transparent"}`}>✓</span>
-                            <span className={`truncate text-sm font-bold ${done ? "text-[#3A2415]/45 line-through" : "text-[#241408]"}`}>{b.title || b.name}</span>
-                          </button>
-                          <span style={{ background: prio[1] }} className="rounded-lg px-2.5 py-1 text-[11px] font-bold text-white">{bn ? (prio[0]==="High"?"বেশি":prio[0]==="Medium"?"মাঝারি":"কম") : prio[0]}</span>
-                          <span className="hidden text-xs font-semibold text-[#3A2415]/60 sm:block">{done ? (bn?"হয়ে গেছে":"Done") : (bn?"বাকি":"Pending")}</span>
-                          <span className="text-xs font-bold text-[#241408]">{fmtMinutes(mins, lang)}</span>
-                        </div>
+                        <button key={b.id} type="button" onClick={() => toggleBlock(active, b, !done)} aria-pressed={done}
+                          className="flex items-center gap-2.5 rounded-xl border border-[#D9D8D1] bg-white px-3 py-2.5 text-left">
+                          <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-lg border-2 text-xs font-bold ${done ? "border-[#0B362A] bg-[#0B362A] text-[#DDF491]" : "border-[#0B362A]/25 text-transparent"}`}>✓</span>
+                          <span className={`min-w-0 flex-1 truncate text-sm font-bold ${done ? "text-[#686D68] line-through" : "text-[#101412]"}`}>{b.title || b.name}</span>
+                          <span className="shrink-0 text-xs font-bold text-[#0B362A]">{fmtMinutes(mins, lang)}</span>
+                        </button>
                       );
                     })}
                   </div>
                   <button type="button" onClick={() => { startEditTasks(active); document.getElementById("goal-details")?.scrollIntoView({ behavior: "smooth" }); }}
-                    className="mt-3 w-full rounded-2xl bg-white py-3.5 text-sm font-bold text-[#241408] shadow-sm transition hover:bg-[#FFF3E2]">
+                    className="mt-3 w-full rounded-xl bg-[#0B362A] py-3 text-sm font-bold text-white transition hover:bg-[#174B3B]">
                     {bn ? "নতুন কাজ যোগ করুন" : "Add New Task"}
                   </button>
                 </div>
 
-                <div className="rounded-3xl bg-white/45 p-5 backdrop-blur">
+                <div className="rounded-2xl border border-[#D9D8D1] bg-[#FCF6EF] p-5">
+                  <h2 className="font-display text-lg font-extrabold text-[#101412]">📊 {bn ? "সাপ্তাহিক কাজ" : "Weekly Activity"}</h2>
+                  <div className="mt-4 flex h-36 items-end gap-2" role="img" aria-label={`${bn ? "এই সপ্তাহে" : "This week"} ${fmtHours(weekMin, lang)}`}>
+                    {weekBars.map((x) => (
+                      <div key={x.date} className="flex flex-1 flex-col items-center gap-1.5" title={`${fmtDate(x.date, lang)} · ${fmtHours(x.min, lang)}`}>
+                        <span className="text-[10px] font-bold text-[#686D68]">{x.min ? fmtHours(x.min, lang) : ""}</span>
+                        <div className={`w-full max-w-9 rounded-t-lg ${x.date === today ? "bg-[#DDF491]" : "bg-[#0B362A]"}`} style={{ height: `${Math.max(4, (x.min / weekBarMax) * 96)}px` }} />
+                        <span className="text-[11px] font-bold text-[#686D68]">{bn ? ["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"][new Date(x.date + "T12:00:00").getDay()] : ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(x.date + "T12:00:00").getDay()]}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-[#D9D8D1] bg-[#FCF6EF] p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="font-display text-lg font-extrabold text-[#101412]">★ {bn ? "আসন্ন ধাপ" : "Upcoming Milestones"}</h2>
+                    <button type="button" onClick={() => setTab("goals")} className="text-sm font-bold text-[#0B362A]">{bn ? "সব দেখুন" : "View All"} →</button>
+                  </div>
+                  <div className="mt-4 grid gap-4">
+                    {upcomingMilestones.map((m) => (
+                      <div key={`${m.goalId}-${m.id}`} className="flex gap-3">
+                        <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-[#A8C9BA] text-[10px] text-transparent">✓</span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-bold text-[#101412]">{m.title}</span>
+                          <span className="block truncate text-xs font-semibold text-[#686D68]">{m.goalTitle}{m.date ? ` · ${fmtDate(m.date, lang)}` : ""}</span>
+                        </span>
+                      </div>
+                    ))}
+                    {!upcomingMilestones.length && <p className="text-sm font-semibold text-[#686D68]">{bn ? "আসন্ন ধাপ নেই।" : "No upcoming milestones."}</p>}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-[#D9D8D1] bg-[#FCF6EF] p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h2 className="font-display text-lg font-bold text-[#241408]">{bn ? "সময় মাপা" : "Time Tracker"}</h2>
-                      <p className="text-xs font-semibold text-[#3A2415]/55">{bn ? "এই সপ্তাহে" : "Week total"}: <b className="text-[#241408]">{fmtHours(weekMin, lang)}</b></p>
+                      <h2 className="font-display text-lg font-extrabold text-[#101412]">{bn ? "সময় মাপা" : "Time Tracker"}</h2>
+                      <p className="text-xs font-semibold text-[#686D68]">{bn ? "এই সপ্তাহে" : "Week total"}: <b className="text-[#0B362A]">{fmtHours(weekMin, lang)}</b></p>
                     </div>
-                    <button type="button" onClick={() => setFocusOpen(true)} className="rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#241408] shadow-sm">{bn ? "আজ" : "Today"} ▾</button>
+                    <button type="button" onClick={() => setFocusOpen(true)} className="rounded-full bg-[#E9F4C4] px-3.5 py-1.5 text-xs font-bold text-[#0B362A]">{bn ? "আজ" : "Today"} ▾</button>
                   </div>
-                  <div className="relative mx-auto mt-2 h-48 w-48">
+                  <div className="relative mx-auto mt-2 h-44 w-44">
                     <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90">
-                      <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth="3"/>
-                      <circle cx="100" cy="100" r="86" fill="none" stroke="#F26B1D" strokeWidth="4" strokeLinecap="round"
+                      <circle cx="100" cy="100" r="86" fill="none" stroke="#E3E2DB" strokeWidth="6"/>
+                      <circle cx="100" cy="100" r="86" fill="none" stroke="#0B362A" strokeWidth="7" strokeLinecap="round"
                         strokeDasharray={2*Math.PI*86} strokeDashoffset={2*Math.PI*86*(1-ringPct)} className="transition-all duration-500"/>
                     </svg>
                     <div className="absolute inset-0 grid place-items-center text-center">
                       <div>
-                        <p className="font-display text-4xl font-extrabold tabular-nums text-[#241408]">{bnDigits(`${timerMm}:${timerSs}`, lang)}</p>
-                        <p className="text-[11px] font-bold uppercase tracking-widest text-[#3A2415]/50">{timerRunning ? (bn?"চলছে":"Running") : (bn?"মিনিট":"Minutes")}</p>
+                        <p className="font-display text-4xl font-extrabold tabular-nums text-[#101412]">{bnDigits(`${timerMm}:${timerSs}`, lang)}</p>
+                        <p className="text-[11px] font-bold uppercase tracking-widest text-[#686D68]">{timerRunning ? (bn?"চলছে":"Running") : (bn?"মিনিট":"Minutes")}</p>
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-end justify-between">
+                  <div className="flex items-end justify-between gap-2">
                     <div className="grid gap-2">
-                      <button type="button" onClick={toggleTimer} aria-label={timerRunning ? (bn?"থামান":"Pause") : (bn?"শুরু করুন":"Start")} className="grid h-11 w-11 place-items-center rounded-2xl bg-white/70 text-base font-bold text-[#241408] shadow-sm">{timerRunning ? "❚❚" : "▶"}</button>
-                      <button type="button" onClick={stopTimer} aria-label={bn?"বন্ধ করে আগের সময়ে ফেরান":"Stop and reset"} title={bn?"বন্ধ করে আগের সময়ে ফেরান":"Stop and reset"} className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-sm font-bold text-[#241408] shadow-sm">■</button>
+                      <button type="button" onClick={toggleTimer} aria-label={timerRunning ? (bn?"থামান":"Pause") : (bn?"শুরু করুন":"Start")} className="grid h-11 w-11 place-items-center rounded-2xl bg-[#E9F4C4] text-base font-bold text-[#0B362A]">{timerRunning ? "❚❚" : "▶"}</button>
+                      <button type="button" onClick={stopTimer} aria-label={bn?"বন্ধ করে আগের সময়ে ফেরান":"Stop and reset"} title={bn?"বন্ধ করে আগের সময়ে ফেরান":"Stop and reset"} className="grid h-11 w-11 place-items-center rounded-2xl bg-[#F4F2E5] text-sm font-bold text-[#0B362A]">■</button>
                     </div>
                     <select aria-label={t(lang,"timerTask")} value={timerTaskId} onChange={(ev) => setTimerTaskId(ev.target.value)}
-                      className="mx-2 min-w-0 flex-1 truncate rounded-full bg-white/80 px-3 py-2 text-xs font-bold text-[#241408] outline-none">
+                      className="min-w-0 flex-1 truncate rounded-full border border-[#D9D8D1] bg-white px-3 py-2 text-xs font-bold text-[#101412] outline-none">
                       {(active.blocks || []).map((b) => <option key={b.id} value={b.id}>{b.title || b.name}</option>)}
                     </select>
-                    <button type="button" onClick={() => adjustTimer(-5)} aria-label={bn?"৫ মিনিট কমান":"Subtract 5 minutes"} className="grid h-11 w-10 shrink-0 place-items-center rounded-2xl bg-white text-xl font-bold text-[#241408] shadow-sm">−</button>
-                    <button type="button" onClick={() => adjustTimer(5)} aria-label={bn?"৫ মিনিট বাড়ান":"Add 5 minutes"} className="grid h-11 w-10 shrink-0 place-items-center rounded-2xl bg-white text-xl font-bold text-[#241408] shadow-sm">+</button>
+                    <button type="button" onClick={() => adjustTimer(-5)} aria-label={bn?"৫ মিনিট কমান":"Subtract 5 minutes"} className="grid h-11 w-10 shrink-0 place-items-center rounded-2xl bg-[#F4F2E5] text-xl font-bold text-[#0B362A]">−</button>
+                    <button type="button" onClick={() => adjustTimer(5)} aria-label={bn?"৫ মিনিট বাড়ান":"Add 5 minutes"} className="grid h-11 w-10 shrink-0 place-items-center rounded-2xl bg-[#0B362A] text-xl font-bold text-[#DDF491]">+</button>
                   </div>
-                  {timerDoneMsg && <p className="mt-3 text-center text-sm font-bold text-[#B45309]">{timerDoneMsg}</p>}
+                  {timerDoneMsg && <p className="mt-3 text-center text-sm font-bold text-[#0B362A]">{timerDoneMsg}</p>}
                 </div>
               </div>
             </div>
@@ -1002,13 +996,13 @@ export default function Dashboard() {
                 <button
                   key={g._id}
                   onClick={() => { setActiveId(g._id); setEditingTasks(false); setTaskError(""); }}
-                  className={`group relative w-80 max-w-[85vw] shrink-0 overflow-hidden rounded-[2rem] border bg-cream-50 text-left shadow-[0_24px_50px_-28px_rgba(59,36,21,0.55)] transition duration-300 hover:-translate-y-1.5 ${isActive ? "border-volt-500 ring-4 ring-volt-400/40" : "border-ink-900/10"}`}
+                  className={`group relative w-80 max-w-[85vw] shrink-0 overflow-hidden rounded-[2rem] border bg-cream-50 text-left shadow-[0_24px_50px_-28px_rgba(16,20,18,0.55)] transition duration-300 hover:-translate-y-1.5 ${isActive ? "border-volt-500 ring-4 ring-volt-400/40" : "border-ink-900/10"}`}
                 >
                   <span className="pitch-art relative block h-36 text-white">
                     <span className="absolute -right-3 -top-7 select-none text-[7rem] opacity-20" aria-hidden="true">{g.icon}</span>
                     <span className="relative flex h-full flex-col p-5">
                       <span className="flex items-start justify-between gap-3">
-                        <span className="sticker bg-volt-400 text-ink-900">{g.icon} {g.category}</span>
+                        <span className="sticker bg-volt-400 text-[#DDF491]">{g.icon} {g.category}</span>
                         <span className="rounded-full bg-cream-50/95 px-3 py-1 text-xs font-bold text-ink-900">★ {bnDigits(pct, lang)}%</span>
                       </span>
                       <span className="mt-auto flex items-end justify-between gap-3">
@@ -1103,10 +1097,10 @@ export default function Dashboard() {
                           <li key={m.id} className="relative pl-8">
                             <button type="button" aria-pressed={m.done}
                               onClick={() => updateGoal({ ...active, milestones: active.milestones.map((x) => x.id === m.id ? { ...x, done: !x.done, completedAt: !x.done ? today : undefined } : x) })}
-                              className={`absolute -left-[13px] top-2 grid h-6 w-6 place-items-center rounded-full border-2 text-xs font-bold transition ${m.done ? "border-volt-400 bg-volt-400 text-white" : isNext ? "border-[#ff8a2a] bg-[#ff8a2a] text-white shadow" : "border-ink-900/20 bg-cream-50 text-transparent"}`}>
+                              className={`absolute -left-[13px] top-2 grid h-6 w-6 place-items-center rounded-full border-2 text-xs font-bold transition ${m.done ? "border-volt-400 bg-volt-400 text-white" : isNext ? "border-[#DDF491] bg-[#DDF491] text-white shadow" : "border-ink-900/20 bg-cream-50 text-transparent"}`}>
                               ✓
                             </button>
-                            <div className={`rounded-2xl px-4 py-2.5 ${isNext ? "bg-[#ff8a2a]/10" : ""}`}>
+                            <div className={`rounded-2xl px-4 py-2.5 ${isNext ? "bg-[#DDF491]/10" : ""}`}>
                               <p className={`font-semibold ${m.done ? "text-ink-900/50 line-through" : "text-ink-900"}`}>{m.title}</p>
                               <p className="text-xs font-semibold text-ink-900/50">
                                 {m.date ? fmtDate(m.date, lang) : ""}{isNext ? ` · ${lang === "bn" ? "পরের ধাপ" : "Next step"}` : m.done ? ` · ${lang === "bn" ? "হয়ে গেছে" : "Done"}` : ""}
@@ -1552,7 +1546,7 @@ export default function Dashboard() {
                     return (
                       <div key={d} className="flex min-w-0 flex-1 flex-col items-center gap-1.5" title={`${fmtDate(d, lang)}: ${fmtHours(m, lang)}`}>
                         <span className="text-[11px] font-bold text-ink-900/55">{m ? fmtHours(m, lang) : ""}</span>
-                        <div className={`w-full max-w-12 rounded-t-xl transition-all ${d === today ? "bg-[#ff8a2a]" : "bg-volt-400"}`} style={{ height: `${Math.max(4, (m / max) * 104)}px` }} />
+                        <div className={`w-full max-w-12 rounded-t-xl transition-all ${d === today ? "bg-[#DDF491]" : "bg-volt-400"}`} style={{ height: `${Math.max(4, (m / max) * 104)}px` }} />
                         <span className={`text-xs font-bold ${d === today ? "text-ember-500" : "text-ink-900/55"}`}>
                           {(lang === "bn" ? ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"])[wd]}
                         </span>

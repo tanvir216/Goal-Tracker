@@ -24,7 +24,7 @@ export default function GoalStrip({ lang, user }) {
             <span className="absolute -right-3 -top-8 select-none text-[6.5rem] opacity-20 transition duration-500 group-hover:scale-110" aria-hidden="true">{tpl.icon}</span>
             <div className="relative flex h-full flex-col p-4">
               <div className="flex items-start justify-between gap-2">
-                <span className="sticker bg-volt-400 text-ink-900">{tpl.icon} {tpl.key}</span>
+                <span className="sticker bg-volt-400 text-[#DDF491]">{tpl.icon} {tpl.key}</span>
                 <span className="rounded-full bg-cream-50/95 px-2.5 py-1 text-[11px] font-bold text-ink-900">★ {bnDigits(blocks.length, lang)} {bn ? "কাজ/দিন" : "blocks/day"}</span>
               </div>
               <div className="mt-auto flex items-end justify-between gap-3">

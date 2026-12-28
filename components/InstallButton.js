@@ -53,14 +53,14 @@ export default function InstallButton({ variant = "nav" }) {
         onClick={onClick}
         aria-expanded={showHelp}
         className={variant === "footer"
-          ? "inline-flex items-center gap-2 rounded-full border border-volt-400/60 bg-volt-400/10 px-5 py-2.5 text-sm font-bold text-volt-300 transition hover:-translate-y-0.5 hover:bg-volt-400 hover:text-ink-900"
-          : "inline-flex items-center gap-1.5 rounded-full border border-ember-400/70 bg-ember-500/15 px-2 py-1.5 text-sm min-[420px]:px-3 sm:px-3.5 sm:py-2 font-bold text-ember-400 transition hover:-translate-y-0.5 hover:bg-ember-500 hover:text-white"}
+          ? "inline-flex items-center gap-2 rounded-full border border-volt-400/60 bg-volt-400/10 px-5 py-2.5 text-sm font-bold text-[#0B362A] transition hover:-translate-y-0.5 hover:bg-volt-400 hover:text-ink-900"
+          : "inline-flex items-center gap-1.5 rounded-full border border-ember-400/70 bg-ember-500/15 px-2 py-1.5 text-sm min-[420px]:px-3 sm:px-3.5 sm:py-2 font-bold text-[#0B362A] transition hover:-translate-y-0.5 hover:bg-ember-500 hover:text-white"}
       >
         <span aria-hidden="true">📲</span>
         <span className={variant === "footer" ? "" : "hidden lg:inline"}>{bn ? "App Install" : "Install App"}</span>
       </button>
       {showHelp && (
-        <span className={`animate-fade-up absolute z-50 w-72 max-w-[calc(100vw-2rem)] rounded-3xl border border-ink-900/10 bg-cream-50 p-5 text-left shadow-[0_28px_60px_-24px_rgba(59,36,21,0.70)] ${variant === "footer" ? "bottom-full left-0 mb-3" : "right-0 top-full mt-3"}`}>
+        <span className={`animate-fade-up absolute z-50 w-72 max-w-[calc(100vw-2rem)] rounded-3xl border border-ink-900/10 bg-cream-50 p-5 text-left shadow-[0_28px_60px_-24px_rgba(16,20,18,0.70)] ${variant === "footer" ? "bottom-full left-0 mb-3" : "right-0 top-full mt-3"}`}>
           <span className="flex items-start justify-between gap-3">
             <span className="font-display text-base font-bold text-ink-900">
               📲 {bn ? "App Install করুন" : "Install the app"}
