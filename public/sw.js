@@ -1,4 +1,4 @@
-const CACHE = "goal-tracker-v17";
+const CACHE = "goal-tracker-v18";
 const SHELL_PATHS = new Set(["/", "/login", "/signup"]);
 const PRECACHE = [
   "/",

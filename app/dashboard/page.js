@@ -835,7 +835,7 @@ export default function Dashboard() {
     <div className="summit-bg relative min-h-screen overflow-x-clip">
       <div className="relative">
         <TopBar user={user} />
-        <main className="mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-6 lg:pb-14">
+        <main className="mx-auto w-full max-w-7xl px-4 pb-24 pt-4 sm:px-6 lg:pb-8">
 
 
           {loadError && (
@@ -926,8 +926,8 @@ export default function Dashboard() {
             <p className="mt-2 text-sm font-semibold text-[#686D68]">{t(lang,"welcome")}, {user?.name} · {saveText}</p>
             {isRestDay(today, restDays) && <p className="mt-2 inline-block rounded-full bg-[#E9F4C4] px-3 py-1 text-xs font-bold text-[#0B362A]">🌙 {t(lang,"restDayNotice")}</p>}
 
-            <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-              <div className="order-2 grid min-w-0 content-start gap-5 lg:order-none">
+            <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <div className="order-2 grid min-w-0 content-start gap-4 lg:order-none">
                 <div className="relative overflow-hidden rounded-[1.4rem] bg-[#0B362A] p-6 text-white sm:p-7">
                   <svg viewBox="0 0 320 200" className="pointer-events-none absolute -right-6 top-1/2 hidden w-72 -translate-y-1/2 sm:block" aria-hidden="true">
                     <circle cx="190" cy="100" r="46" fill="#DDF491"/>
@@ -993,14 +993,14 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              <div className="order-1 grid min-w-0 content-start gap-5 lg:order-none">
+              <div className="order-1 grid min-w-0 content-start gap-4 lg:order-none">
                 <div className="rounded-2xl border border-[#D9D8D1] bg-[#FCF6EF] p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h2 className="font-display text-lg font-extrabold text-[#101412]">{bn ? "আজকের কাজ" : "Today's Tasks"}</h2>
                       <p className="text-xs font-semibold text-[#686D68]">{active.icon} {active.title} · {fmtDate(selectedDate, lang)}</p>
                     </div>
-                    <button type="button" onClick={() => startEditTasks(active)} aria-label={t(lang,"editTasks")} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#E9F4C4] text-[#0B362A]">↗</button>
+                    <button type="button" onClick={() => { startEditTasks(active); setTab("goals"); }} aria-label={t(lang,"editTasks")} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#E9F4C4] text-[#0B362A]">↗</button>
                   </div>
                   <div className="mt-3 grid gap-2">
                     {(active.blocks || []).map((b) => {
@@ -1016,7 +1016,7 @@ export default function Dashboard() {
                       );
                     })}
                   </div>
-                  <button type="button" onClick={() => { startEditTasks(active); document.getElementById("goal-details")?.scrollIntoView({ behavior: "smooth" }); }}
+                  <button type="button" onClick={() => { startEditTasks(active); setTab("goals"); }}
                     className="mt-3 w-full rounded-xl bg-[#0B362A] py-3 text-sm font-bold text-white transition hover:bg-[#174B3B]">
                     {bn ? "নতুন কাজ যোগ করুন" : "Add New Task"}
                   </button>
@@ -1024,11 +1024,11 @@ export default function Dashboard() {
 
                 <div className="rounded-2xl border border-[#D9D8D1] bg-[#FCF6EF] p-5">
                   <h2 className="font-display text-lg font-extrabold text-[#101412]">📊 {bn ? "সাপ্তাহিক কাজ" : "Weekly Activity"}</h2>
-                  <div className="mt-4 flex h-36 items-end gap-2" role="img" aria-label={`${bn ? "এই সপ্তাহে" : "This week"} ${fmtHours(weekMin, lang)}`}>
+                  <div className="mt-3 flex h-28 items-end gap-2" role="img" aria-label={`${bn ? "এই সপ্তাহে" : "This week"} ${fmtHours(weekMin, lang)}`}>
                     {weekBars.map((x) => (
                       <div key={x.date} className="flex flex-1 flex-col items-center gap-1.5" title={`${fmtDate(x.date, lang)} · ${fmtHours(x.min, lang)}`}>
                         <span className="text-[10px] font-bold text-[#686D68]">{x.min ? fmtHours(x.min, lang) : ""}</span>
-                        <div className={`w-full max-w-9 rounded-t-lg ${x.date === today ? "bg-[#DDF491]" : "bg-[#0B362A]"}`} style={{ height: `${Math.max(4, (x.min / weekBarMax) * 96)}px` }} />
+                        <div className={`w-full max-w-9 rounded-t-lg ${x.date === today ? "bg-[#DDF491]" : "bg-[#0B362A]"}`} style={{ height: `${Math.max(4, (x.min / weekBarMax) * 72)}px` }} />
                         <span className="text-[11px] font-bold text-[#686D68]">{bn ? ["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"][new Date(x.date + "T12:00:00").getDay()] : ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(x.date + "T12:00:00").getDay()]}</span>
                       </div>
                     ))}
@@ -1062,7 +1062,7 @@ export default function Dashboard() {
                     </div>
                     <button type="button" onClick={() => setFocusOpen(true)} className="rounded-full bg-[#E9F4C4] px-3.5 py-1.5 text-xs font-bold text-[#0B362A]">{bn ? "আজ" : "Today"} ▾</button>
                   </div>
-                  <div className="relative mx-auto mt-2 h-44 w-44">
+                  <div className="relative mx-auto mt-1 h-36 w-36">
                     <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90">
                       <circle cx="100" cy="100" r="86" fill="none" stroke="#E3E2DB" strokeWidth="6"/>
                       <circle cx="100" cy="100" r="86" fill="none" stroke="#0B362A" strokeWidth="7" strokeLinecap="round"
@@ -1109,7 +1109,7 @@ export default function Dashboard() {
               return (
                 <div
                   key={g._id}
-                  onClick={() => { setActiveId(g._id); setEditingTasks(false); setTaskError(""); }}
+                  onClick={() => { setActiveId(g._id); setEditingTasks(false); setTaskError(""); setTab("today"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
                   className={`group relative w-80 max-w-[85vw] shrink-0 cursor-pointer overflow-hidden rounded-3xl border bg-cream-50 text-left shadow-[0_24px_50px_-28px_rgba(16,20,18,0.55)] transition duration-300 hover:-translate-y-1.5 ${isActive ? "border-volt-500 ring-4 ring-volt-400/40" : "border-ink-900/10"}`}
                 >
                   <span className="absolute right-3 top-3 z-20">
@@ -1228,7 +1228,7 @@ export default function Dashboard() {
                       })}
                     </ol>
                   ) : (
-                    <p className="mt-3 text-sm font-semibold text-ink-900/60">{lang === "bn" ? "এখনো কোনো ধাপ নেই। আজ পাতা থেকে ধাপ যোগ করুন।" : "No steps yet. Add milestones from the Today tab."}</p>
+                    <p className="mt-3 text-sm font-semibold text-ink-900/60">{lang === "bn" ? "এখনো কোনো ধাপ নেই। নিচে ধাপ যোগ করুন।" : "No steps yet. Add milestones below."}</p>
                   )}
                 </div>
               </div>
@@ -1238,8 +1238,8 @@ export default function Dashboard() {
           </div>
 
           {active && entry && (
-            <div id="goal-details" className={`mt-3 grid items-start gap-4 ${tab === "today" || tab === "more" ? "" : "hidden"} ${tab === "today" ? "lg:grid-cols-[1fr_1.55fr]" : "lg:grid-cols-[1.55fr_1fr]"}`}>
-              <div className={`grid min-w-0 content-start gap-4 ${tab === "today" ? "" : "hidden"}`}>
+            <div id="goal-details" className={`mt-3 grid items-start gap-4 ${tab === "goals" || tab === "more" ? "" : "hidden"} ${tab === "goals" ? "lg:grid-cols-[1fr_1.55fr]" : "lg:grid-cols-[1.55fr_1fr]"}`}>
+              <div className={`grid min-w-0 content-start gap-4 ${tab === "goals" ? "" : "hidden"}`}>
                 <MountainCard
                   pct={selectedPct}
                   streakDays={streak(goals, restDays)}
@@ -1259,7 +1259,7 @@ export default function Dashboard() {
                   </button>
                 )}
               </div>
-              <section className={`panel min-w-0 rounded-3xl p-5 sm:p-6 ${tab === "today" ? "" : "hidden"}`}>
+              <section className={`panel min-w-0 rounded-3xl p-5 sm:p-6 ${tab === "goals" ? "" : "hidden"}`}>
                 <div className="flex flex-wrap items-center gap-3">
                   <h3 className="font-display min-w-0 text-xl font-bold text-ink-900">{active.icon} {active.title}</h3>
                   <span className="rounded-full bg-volt-400 px-3 py-1 text-xs font-bold text-ink-900">

@@ -1,11 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useLang } from "./Providers";
+import { usePathname } from "next/navigation";
 import { t } from "@/lib/i18n";
 import Logo from "./Logo";
 
 export default function Footer() {
   const { lang } = useLang();
+  const pathname = usePathname();
+  if (pathname === "/dashboard") return null;
   const bn = lang === "bn";
   const year = new Date().getFullYear();
   const links = [
