@@ -20,7 +20,7 @@ test("Account profile has Admin Panel button for admins",()=>{
   assert.ok(s.includes('href="/admin"'));
 });
 test("service worker cache bumped",()=>{
-  assert.ok(read("public/sw.js").includes("goal-tracker-v18"));
+  assert.ok(read("public/sw.js").includes("goal-tracker-v19"));
 });
 test("medium sizing: root font and calendar capped",()=>{
   assert.ok(read("app/globals.css").includes("font-size: 14.5px"));

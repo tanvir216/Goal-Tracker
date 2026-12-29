@@ -11,9 +11,9 @@ test("sidebar logo links home and sits above the sticky header", () => {
   assert.match(topbar, /gt-sidebar[^"]*z-50/);
   assert.match(topbar, /<Link href="\/" aria-label="Goal Tracker home" className="flex cursor-pointer/);
 });
-test("sticky header does not block clicks outside its panel", () => {
-  assert.match(topbar, /<header className="pointer-events-none sticky/);
-  assert.match(topbar, /pointer-events-auto mx-auto/);
+test("sticky header is a solid bar below the sidebar", () => {
+  assert.match(topbar, /<header className="gt-topbar sticky top-0 z-40/);
+  assert.ok(!topbar.includes("pointer-events-none sticky"));
 });
 test("phone top bar, footer and login logo all link home with pointer cursor", () => {
   assert.equal((topbar.match(/aria-label="Goal Tracker home" className="[^"]*cursor-pointer/g) || []).length, 3);

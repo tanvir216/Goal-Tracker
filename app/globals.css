@@ -321,3 +321,99 @@ html[data-theme="dark"] .text-\[\#686D68\] { color: rgba(241,245,239,0.62) !impo
 html[data-theme="dark"] .border-\[\#D9D8D1\], html[data-theme="dark"] .divide-\[\#D9D8D1\] > * + * { border-color: #30463A !important; }
 html[data-theme="dark"] .gt-sidebar { background-color: rgba(16,26,23,0.95); }
 html[data-theme="dark"] .gt-bottombar { background-color: rgba(16,26,23,0.95); }
+
+/* gt37: solid sticky top navbar + dark-mode contrast */
+.gt-topbar {
+  background-color: #FCF6EF;
+  border-bottom: 1px solid #D9D8D1;
+  box-shadow: 0 10px 24px -18px rgba(11, 54, 42, 0.45);
+}
+html[data-theme="dark"] .gt-topbar {
+  background-color: #101A17;
+  border-bottom-color: #30463A;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.8);
+}
+html[data-theme="dark"] .gt-sidebar { background-color: #101A17; }
+html[data-theme="dark"] .gt-bottombar { background-color: #182720; }
+html[data-theme="dark"] .gt-search {
+  background-color: #182720 !important;
+  border-color: #30463A !important;
+  color: #F1F5EF !important;
+}
+html[data-theme="dark"] .gt-search::placeholder { color: rgba(241, 245, 239, 0.62) !important; }
+html[data-theme="dark"] .gt-search:focus { border-color: #DDF491 !important; box-shadow: 0 0 0 3px rgba(221, 244, 145, 0.25); }
+html[data-theme="dark"] .gt-lang { background-color: #182720 !important; border: 1px solid #30463A; }
+
+/* dark surfaces: cards visibly above the page background */
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .glass-panel,
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-cream-50 { background-color: #182720 !important; border-color: #30463A; }
+html[data-theme="dark"] .bg-white\/60,
+html[data-theme="dark"] .bg-white\/70,
+html[data-theme="dark"] .bg-white\/85 { background-color: #21352B !important; }
+html[data-theme="dark"] .hover\:bg-white\/70:hover { background-color: #21352B !important; }
+html[data-theme="dark"] .border-\[\#101412\]\/10 { border-color: #30463A !important; }
+html[data-theme="dark"] .border-\[\#101412\]\/15 { border-color: rgba(241, 245, 239, 0.24) !important; }
+html[data-theme="dark"] .border-\[\#101412\]\/20 { border-color: rgba(241, 245, 239, 0.3) !important; }
+
+/* dark text colours: forest/muted become readable light tones */
+html[data-theme="dark"] .text-\[\#0B362A\] { color: #E9F4C4 !important; }
+html[data-theme="dark"] .text-\[\#101412\]\/80 { color: rgba(241, 245, 239, 0.88) !important; }
+html[data-theme="dark"] .text-\[\#101412\]\/70 { color: rgba(241, 245, 239, 0.8) !important; }
+html[data-theme="dark"] .text-\[\#101412\]\/55 { color: rgba(241, 245, 239, 0.72) !important; }
+html[data-theme="dark"] .text-\[\#101412\]\/50 { color: rgba(241, 245, 239, 0.7) !important; }
+html[data-theme="dark"] .text-\[\#101412\]\/45 { color: rgba(241, 245, 239, 0.68) !important; }
+html[data-theme="dark"] .text-\[\#101412\]\/40 { color: rgba(241, 245, 239, 0.62) !important; }
+html[data-theme="dark"] .text-\[\#686D68\] { color: rgba(241, 245, 239, 0.78) !important; }
+html[data-theme="dark"] .text-ink-900\/45,
+html[data-theme="dark"] .text-ink-900\/50 { color: rgba(241, 245, 239, 0.72) !important; }
+html[data-theme="dark"] .text-ink-900\/55,
+html[data-theme="dark"] .text-ink-900\/60 { color: rgba(241, 245, 239, 0.78) !important; }
+html[data-theme="dark"] .text-ink-900\/65,
+html[data-theme="dark"] .text-ink-900\/70 { color: rgba(241, 245, 239, 0.84) !important; }
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: rgba(241, 245, 239, 0.55); }
+
+/* lime surfaces always carry dark green text, light and dark */
+.bg-\[\#DDF491\], .bg-ember-400 { color: #0B362A; }
+html[data-theme="dark"] .bg-volt-400, html[data-theme="dark"] .bg-volt-500,
+html[data-theme="dark"] .bg-\[\#DDF491\], html[data-theme="dark"] .bg-ember-400 { color: #0B362A !important; }
+html[data-theme="dark"] .bg-volt-400 .text-ink-900,
+html[data-theme="dark"] .bg-volt-500 .text-ink-900,
+html[data-theme="dark"] .bg-\[\#DDF491\] .text-ink-900,
+html[data-theme="dark"] .bg-volt-400 .text-white,
+html[data-theme="dark"] .bg-volt-500 .text-white,
+html[data-theme="dark"] .bg-\[\#DDF491\] .text-white,
+html[data-theme="dark"] .bg-volt-400 .text-ember-500,
+html[data-theme="dark"] .bg-volt-500 .text-ember-500,
+html[data-theme="dark"] .bg-\[\#DDF491\] .text-ember-500,
+html[data-theme="dark"] .bg-volt-400 .text-ink-900\/60,
+html[data-theme="dark"] .bg-\[\#DDF491\] .text-\[\#0B362A\],
+html[data-theme="dark"] .bg-volt-400.text-white,
+html[data-theme="dark"] .bg-volt-500.text-white,
+html[data-theme="dark"] .bg-\[\#DDF491\].text-white,
+html[data-theme="dark"] .bg-volt-400.text-\[\#DDF491\],
+html[data-theme="dark"] .hover\:bg-volt-400:hover { color: #0B362A !important; }
+html[data-theme="dark"] .bg-volt-400 .text-white\/85 { color: rgba(11, 54, 42, 0.8) !important; }
+
+/* calendar in dark: dates readable, states distinct */
+html[data-theme="dark"] .bg-\[\#E5E7EB\] { background-color: #2A3831 !important; color: #C9D4CC !important; }
+html[data-theme="dark"] .text-\[\#6B7280\] { color: #C9D4CC !important; }
+html[data-theme="dark"] .bg-\[\#dbeafe\] { background-color: #1E3A4A !important; color: #BFDBFE !important; }
+html[data-theme="dark"] .ring-ink-900 { --tw-ring-color: #DDF491 !important; }
+html[data-theme="dark"] .opacity-35 { opacity: 0.55 !important; }
+html[data-theme="dark"] .bg-\[\#DDF491\].text-\[\#0B362A\],
+html[data-theme="dark"] .bg-volt-400.text-ink-900,
+html[data-theme="dark"] .bg-\[\#0B362A\] { background-color: #174B3B; }
+html[data-theme="dark"] .bg-\[\#DDF491\].text-\[\#0B362A\],
+html[data-theme="dark"] .bg-volt-400.text-ink-900 { color: #0B362A !important; }
+html[data-theme="dark"] .bg-\[\#DDF491\] { background-color: #DDF491 !important; }
+html[data-theme="dark"] .bg-\[\#DDF491\] .text-white\/85,
+html[data-theme="dark"] .bg-\[\#DDF491\] .text-white\/70,
+html[data-theme="dark"] .bg-volt-400 .text-white\/70 { color: rgba(11, 54, 42, 0.8) !important; }
+html[data-theme="dark"] .bg-\[\#DDF491\] .text-ink-900\/70,
+html[data-theme="dark"] .bg-\[\#DDF491\] .text-ink-900\/60,
+html[data-theme="dark"] .bg-\[\#DDF491\] .text-ink-900\/55,
+html[data-theme="dark"] .bg-volt-400 .text-ink-900\/70,
+html[data-theme="dark"] .bg-volt-500 .text-ink-900\/70 { color: rgba(11, 54, 42, 0.82) !important; }

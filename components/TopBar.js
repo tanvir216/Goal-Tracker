@@ -105,7 +105,7 @@ export default function TopBar({ user: userProp }) {
   return (
     <>
       {user && (
-        <aside className="gt-sidebar fixed inset-y-0 left-0 z-50 hidden w-60 flex-col border-r border-[#101412]/10 bg-[#FCF6EF]/90 px-4 py-5 backdrop-blur lg:flex" aria-label={bn ? "মূল মেনু" : "Main menu"}>
+        <aside className="gt-sidebar fixed inset-y-0 left-0 z-50 hidden w-60 flex-col border-r border-[#101412]/10 bg-[#FCF6EF] px-4 py-5 lg:flex" aria-label={bn ? "মূল মেনু" : "Main menu"}>
           <Link href="/" aria-label="Goal Tracker home" className="flex cursor-pointer items-center gap-2.5 rounded-2xl px-2 outline-none focus-visible:ring-2 focus-visible:ring-[#0B362A]">
             <Logo size={38} />
             <span className="font-display text-xl font-extrabold tracking-tight text-[#0B362A]">Goal Tracker</span>
@@ -157,8 +157,8 @@ export default function TopBar({ user: userProp }) {
         </aside>
       )}
 
-      <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-6 lg:pl-[16.5rem]">
-        <div className="pointer-events-auto mx-auto flex w-full max-w-7xl flex-nowrap items-center gap-2 px-1 py-2 sm:gap-3">
+      <header className="gt-topbar sticky top-0 z-40 px-3 py-2.5 sm:px-6 lg:pl-[16.5rem]">
+        <div className="mx-auto flex w-full max-w-7xl flex-nowrap items-center gap-2 px-1 py-2 sm:gap-3">
           {!user && (
             <Link href="/" aria-label="Goal Tracker home" className="flex shrink-0 cursor-pointer items-center gap-2.5 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#0B362A]">
               <Logo size={36} />
@@ -182,7 +182,7 @@ export default function TopBar({ user: userProp }) {
             <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#101412]/50" aria-hidden="true">🔍</span>
             <input name="q" type="search" aria-label={bn ? "Goal খুঁজুন" : "Search goals"}
               placeholder={bn ? "আপনার Goal খুঁজুন..." : "Search your goals..."}
-              className="h-11 w-full rounded-full border border-[#101412]/15 bg-white/60 pl-10 pr-3 text-sm font-semibold text-[#0B362A] outline-none placeholder:text-[#101412]/45 focus:bg-white/85" />
+              className="gt-search h-11 w-full rounded-full border border-[#101412]/15 bg-white pl-10 pr-3 text-sm font-semibold text-[#0B362A] outline-none placeholder:text-[#101412]/45" />
           </form>
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             {user && (
@@ -196,7 +196,7 @@ export default function TopBar({ user: userProp }) {
               className="grid h-11 w-11 place-items-center rounded-full bg-white text-base shadow-sm transition hover:bg-[#E9F4C4]">
               <span aria-hidden="true">{theme === "dark" ? "☀" : "🌙"}</span>
             </button>
-            <div className="hidden overflow-hidden rounded-full bg-white/60 p-0.5 text-sm font-bold min-[420px]:flex">
+            <div className="gt-lang hidden overflow-hidden rounded-full bg-white p-0.5 text-sm font-bold min-[420px]:flex">
               <button onClick={() => setLang("bn")} aria-pressed={lang === "bn"} className={`rounded-full px-2.5 py-1.5 text-[13px] ${lang === "bn" ? "bg-[#DDF491] text-[#0B362A]" : "text-[#101412]/70"}`}>বাংলা</button>
               <button onClick={() => setLang("en")} aria-pressed={lang === "en"} className={`rounded-full px-2.5 py-1.5 text-[13px] ${lang === "en" ? "bg-[#DDF491] text-[#0B362A]" : "text-[#101412]/70"}`}>English</button>
             </div>
@@ -211,7 +211,7 @@ export default function TopBar({ user: userProp }) {
       </header>
 
       {user && (
-        <nav className={`gt-bottombar fixed inset-x-3 bottom-3 z-40 grid ${isAdmin ? "grid-cols-6" : "grid-cols-5"} gap-1 rounded-full border border-[#101412]/10 bg-[#FCF6EF]/95 p-1 shadow-[0_20px_45px_-20px_rgba(11,54,42,0.7)] backdrop-blur lg:hidden`} aria-label={bn ? "মূল মেনু" : "Main menu"}>
+        <nav className={`gt-bottombar fixed inset-x-3 bottom-3 z-40 grid ${isAdmin ? "grid-cols-6" : "grid-cols-5"} gap-1 rounded-full border border-[#101412]/10 bg-[#FCF6EF] p-1 shadow-[0_20px_45px_-20px_rgba(11,54,42,0.7)] lg:hidden`} aria-label={bn ? "মূল মেনু" : "Main menu"}>
           {[
             { key: "today", label: bn ? "আজ" : "Today", icon: ICONS.overview, active: onDashboard && tab === "today", onClick: () => goTab("today") },
             { key: "goals", label: bn ? "লক্ষ্য" : "Goals", icon: ICONS.goals, active: onDashboard && tab === "goals", onClick: () => goTab("goals") },
