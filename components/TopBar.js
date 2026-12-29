@@ -54,7 +54,7 @@ export default function TopBar({ user: userProp }) {
   useEffect(() => {
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 300));
     const id = idle(() => {
-      for (const href of ["/dashboard", "/settings", "/report", "/student", "/"]) {
+      for (const href of ["/dashboard", "/settings", "/report", "/student", "/academic", "/"]) {
         if (href !== pathname) router.prefetch(href);
       }
     });
@@ -93,6 +93,7 @@ export default function TopBar({ user: userProp }) {
     { key: "analytics", label: bn ? "রিপোর্ট" : "Analytics", icon: ICONS.analytics, href: "/report", active: pathname === "/report" },
     { key: "more", label: bn ? "আরও" : "More", icon: ICONS.more, active: onDashboard && tab === "more", onClick: () => goTab("more") },
     { key: "student", label: "Student", icon: ICONS.student, href: "/student", active: pathname === "/student" },
+    { key: "academic", label: bn ? "Academic" : "Academic", icon: ICONS.calendar, href: "/academic", active: pathname === "/academic" },
     { key: "settings", label: t(lang, "settings"), icon: ICONS.settings, href: "/settings", active: pathname === "/settings" },
     ...(isAdmin ? [{ key: "admin", label: t(lang, "admin"), icon: ICONS.admin, href: "/admin", active: pathname === "/admin" }] : []),
   ];
@@ -176,19 +177,19 @@ export default function TopBar({ user: userProp }) {
             className="relative min-w-0 flex-1 sm:max-w-md"
             onSubmit={(ev) => {
               ev.preventDefault();
-              const q = new FormData(ev.currentTarget).get("q") || "";
-              window.dispatchEvent(new CustomEvent("goal-tracker-search", { detail: String(q) }));
-              if (pathname !== "/dashboard") router.push("/dashboard");
+              const q = String(new FormData(ev.currentTarget).get("q") || "").trim();
+              window.dispatchEvent(new CustomEvent("goal-tracker-search", { detail: q }));
+              if (q) router.push(`/academic?q=${encodeURIComponent(q)}`);
             }}
           >
             <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-[#101412]/50" aria-hidden="true">🔍</span>
-            <input name="q" type="search" aria-label={bn ? "Goal খুঁজুন" : "Search goals"}
-              placeholder={bn ? "আপনার Goal খুঁজুন..." : "Search your goals..."}
+            <input name="q" type="search" aria-label={bn ? "সব খুঁজুন" : "Search everything"}
+              placeholder={bn ? "সব খুঁজুন..." : "Search everything..."}
               className="gt-search h-11 w-full rounded-full border border-[#101412]/15 bg-white pl-10 pr-3 text-sm font-semibold text-[#0B362A] outline-none placeholder:text-[#101412]/45" />
           </form>
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             {user && (
-              <Link href="/settings" aria-label={bn ? "Reminder ও Settings" : "Reminders and settings"}
+              <Link href="/academic?tab=notifications" aria-label={bn ? "Notification" : "Notifications"}
                 className="relative grid h-11 w-11 place-items-center rounded-full bg-white text-base shadow-sm transition hover:bg-[#E9F4C4]">
                 🔔<span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[#0B362A]" aria-hidden="true" />
               </Link>
@@ -217,7 +218,7 @@ export default function TopBar({ user: userProp }) {
           {[
             { key: "today", label: bn ? "আজ" : "Today", icon: ICONS.overview, active: onDashboard && tab === "today", onClick: () => goTab("today") },
             { key: "goals", label: bn ? "লক্ষ্য" : "Goals", icon: ICONS.goals, active: onDashboard && tab === "goals", onClick: () => goTab("goals") },
-            { key: "report", label: bn ? "রিপোর্ট" : "Report", icon: ICONS.calendar, active: onDashboard && tab === "report", onClick: () => goTab("report") },
+            { key: "academic", label: "Academic", icon: ICONS.calendar, href: "/academic", active: pathname === "/academic" },
             ...(isAdmin ? [{ key: "admin", label: "Admin", icon: ICONS.admin, href: "/admin", active: pathname === "/admin" }] : []),
             { key: "student", label: "Student", icon: ICONS.student, href: "/student", active: pathname === "/student" },
           ].map((item) =>

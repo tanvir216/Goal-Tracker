@@ -1,5 +1,7 @@
 import { connectDB } from "@/lib/db";
 import Goal from "@/models/Goal";
+import Student from "@/models/Student";
+import { sanitizeStudent, EMPTY_STUDENT } from "@/lib/student";
 import { getCurrentUser, jsonError, serverError } from "@/lib/auth";
 import {
   mergeDays, mergeMilestones, mergeTopics, mergeIelts,
@@ -57,7 +59,8 @@ export async function GET() {
     if (!user) return jsonError("Please log in first.", 401);
     await connectDB();
     const goals = await Goal.find({ user: user._id }).lean();
-    return Response.json({ app: "goal-tracker", version: 2, exportedAt: new Date().toISOString(), goals });
+    const studentDoc = await Student.findOne({ user: user._id }).lean();
+    return Response.json({ app: "goal-tracker", version: 3, exportedAt: new Date().toISOString(), goals, student: studentDoc ? sanitizeStudent(studentDoc) : EMPTY_STUDENT });
   } catch (e) { return serverError(e, "Could not export your backup. Please try again."); }
 }
 
@@ -124,6 +127,21 @@ export async function POST(req) {
       existing.markModified("ielts");
       await existing.save();
       merged++;
+    }
+    if (body.student && typeof body.student === "object") {
+      const incomingStudent = sanitizeStudent(body.student);
+      const existingDoc = await Student.findOne({ user: user._id }).lean();
+      const current = existingDoc ? sanitizeStudent(existingDoc) : EMPTY_STUDENT;
+      const mergeById = (cur, inc) => {
+        const ids = new Set(cur.map((x) => x.id));
+        return [...cur, ...inc.filter((x) => !ids.has(x.id))];
+      };
+      const mergedStudent = { ...current, academicProfile: { ...incomingStudent.academicProfile, ...Object.fromEntries(Object.entries(current.academicProfile).filter(([, v]) => v !== "" && v !== 0)) } };
+      for (const key of ["notes", "classes", "assignments", "revisions", "flashcards", "courses", "semesters", "studySessions", "career", "devItems", "finance"]) {
+        mergedStudent[key] = mergeById(current[key] || [], incomingStudent[key] || []);
+      }
+      mergedStudent.notificationsRead = [...new Set([...(current.notificationsRead || []), ...(incomingStudent.notificationsRead || [])])];
+      await Student.findOneAndUpdate({ user: user._id }, { $set: sanitizeStudent(mergedStudent) }, { upsert: true });
     }
     const goals = await Goal.find({ user: user._id }).sort({ createdAt: 1 }).lean();
     return Response.json({ ok: true, created, merged, skipped, goals });

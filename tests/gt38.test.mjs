@@ -20,7 +20,7 @@ test("student sanitize: limits, validation, junk dropped", () => {
   assert.equal(out.assignments[0].due, "");
   assert.equal(out.revisions[0].stage, 0);
   assert.equal(out.flashcards.length, 1);
-  assert.deepEqual(sanitizeStudent(null), { notes: [], classes: [], assignments: [], revisions: [], flashcards: [] });
+  const empty = sanitizeStudent(null); assert.deepEqual(empty.notes, []); assert.deepEqual(empty.courses, []); assert.equal(empty.academicProfile.attendanceTarget, 75);
 });
 
 test("revision gaps 1, 3, 7 days then finished", () => {
@@ -72,5 +72,5 @@ test("student page has all sections and nav reaches it", () => {
   assert.ok((top.match(/href: "\/student"/g) || []).length >= 2);
   assert.match(top, /gt-bottombar/);
   assert.ok(read("app/dashboard/page.js").includes("<StudentSummary />"));
-  assert.ok(read("public/sw.js").includes("goal-tracker-v20"));
+  assert.ok(read("public/sw.js").includes("goal-tracker-v21"));
 });

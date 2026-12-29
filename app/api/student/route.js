@@ -1,10 +1,10 @@
 import { connectDB } from "@/lib/db";
 import Student from "@/models/Student";
 import { getCurrentUser, jsonError, serverError } from "@/lib/auth";
-import { sanitizeStudent } from "@/lib/student";
+import { sanitizeStudent, EMPTY_STUDENT } from "@/lib/student";
 import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit";
 
-const empty = { notes: [], classes: [], assignments: [], revisions: [], flashcards: [] };
+const empty = EMPTY_STUDENT;
 
 export async function GET() {
   try {

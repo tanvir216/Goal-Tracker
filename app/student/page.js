@@ -7,9 +7,9 @@ import { useLang } from "@/components/Providers";
 import { fetchMe, peekMe } from "@/lib/session";
 import { dateStr, bnDigits, fmtDate, daysLeft } from "@/lib/stats";
 import { uid } from "@/lib/templates";
-import { firstRevision, nextRevision, daysUntil } from "@/lib/student";
+import { firstRevision, nextRevision, daysUntil, EMPTY_STUDENT } from "@/lib/student";
 
-const EMPTY = { notes: [], classes: [], assignments: [], revisions: [], flashcards: [] };
+const EMPTY = EMPTY_STUDENT;
 const DAYS_BN = ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"];
 const DAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const card = "rounded-2xl border border-[#D9D8D1] bg-[#FCF6EF] p-4 sm:p-5";
@@ -118,7 +118,10 @@ export default function StudentPage() {
     const title = String(f.get("title") || "").trim(); if (!title) return;
     patch("assignments", [...data.assignments, {
       id: uid(), title, subject: String(f.get("subject") || "").trim(),
-      due: String(f.get("due") || ""), done: false,
+      course: String(f.get("course") || "").trim(),
+      due: String(f.get("due") || ""), done: false, status: "pending",
+      priority: String(f.get("priority") || "normal"),
+      link: String(f.get("link") || "").trim(), archived: false,
     }]);
     ev.currentTarget.reset();
   }
@@ -191,7 +194,7 @@ export default function StudentPage() {
     ["exam", bn ? "🎓 Exam ও Syllabus" : "🎓 Exam & Syllabus"],
     ["ai", bn ? "🤖 AI Study Chat" : "🤖 AI Study Chat"],
   ];
-  const dueAssignments = data.assignments.filter((a) => !a.done).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
+  const dueAssignments = data.assignments.filter((a) => !a.done && !a.archived).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
   const dueRevisions = data.revisions.filter((r) => !r.done && r.due && r.due <= today);
 
   return (
@@ -338,32 +341,62 @@ export default function StudentPage() {
               <div className="mt-3 grid gap-2.5">
                 <input name="title" required placeholder={bn ? "নাম" : "Title"} aria-label={bn ? "নাম" : "Title"} className={input} />
                 <input name="subject" placeholder={bn ? "বিষয়" : "Subject"} aria-label={bn ? "বিষয়" : "Subject"} className={input} list="student-subjects" />
+                <input name="course" placeholder={bn ? "Course (নাম/code)" : "Course (name/code)"} aria-label="Course" className={input} />
                 <input name="due" type="date" aria-label={bn ? "জমা দেওয়ার তারিখ" : "Due date"} className={input} />
+                <select name="priority" aria-label={bn ? "গুরুত্ব" : "Priority"} className={input}>
+                  <option value="normal">{bn ? "সাধারণ গুরুত্ব" : "Normal priority"}</option>
+                  <option value="high">{bn ? "বেশি গুরুত্ব 🔴" : "High priority 🔴"}</option>
+                  <option value="low">{bn ? "কম গুরুত্ব" : "Low priority"}</option>
+                </select>
+                <input name="link" type="url" placeholder={bn ? "জমার link (https://…)" : "Submission link (https://…)"} aria-label="Submission link" className={input} />
                 <button type="submit" className={btn}>{bn ? "যোগ করুন" : "Add"}</button>
               </div>
             </form>
             <div className="grid gap-2.5">
-              {[...dueAssignments, ...data.assignments.filter((a) => a.done)].map((a) => {
+              {[...dueAssignments, ...data.assignments.filter((a) => a.done && !a.archived)].map((a) => {
                 const left = daysUntil(a.due, today);
                 const urgent = !a.done && left !== null && left <= 2;
                 return (
                   <div key={a.id} className={`flex flex-wrap items-center gap-2.5 rounded-2xl border p-3.5 ${urgent ? "border-red-300 bg-red-50" : "border-[#D9D8D1] bg-[#FCF6EF]"}`}>
                     <button type="button" aria-pressed={a.done} aria-label={bn ? "হয়ে গেছে" : "Mark done"}
-                      onClick={() => patch("assignments", data.assignments.map((x) => (x.id === a.id ? { ...x, done: !x.done } : x)))}
+                      onClick={() => patch("assignments", data.assignments.map((x) => (x.id === a.id ? { ...x, done: !x.done, status: !x.done ? "done" : "pending" } : x)))}
                       className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 text-sm font-bold ${a.done ? "border-[#0B362A] bg-[#0B362A] text-[#DDF491]" : "border-[#0B362A]/30 text-transparent"}`}>✓</button>
                     <span className="min-w-0 flex-1">
                       <span className={`block truncate text-sm font-bold ${a.done ? "text-[#686D68] line-through" : "text-[#101412]"}`}>{a.title}</span>
                       <span className={`block text-xs font-bold ${urgent ? "text-red-700" : "text-[#686D68]"}`}>
-                        {[a.subject, a.due && fmtDate(a.due, lang),
+                        {[a.subject, a.course, a.priority === "high" ? "🔴" : "", a.status === "in-progress" ? (bn ? "চলছে" : "In progress") : "", a.due && fmtDate(a.due, lang),
                           !a.done && left !== null && (left < 0 ? (bn ? `${bnDigits(-left, lang)} দিন দেরি!` : `${-left} days late!`)
                             : left === 0 ? (bn ? "আজই জমা!" : "Due today!")
                             : bn ? `${bnDigits(left, lang)} দিন বাকি` : `${left} days left`)].filter(Boolean).join(" · ")}
                       </span>
                     </span>
+                    {a.link && <a href={a.link} target="_blank" rel="noreferrer" className={ghost}>{bn ? "Link ↗" : "Link ↗"}</a>}
+                    {!a.done && (
+                      <button type="button" className={ghost}
+                        onClick={() => patch("assignments", data.assignments.map((x) => (x.id === a.id ? { ...x, status: x.status === "in-progress" ? "pending" : "in-progress" } : x)))}>
+                        {a.status === "in-progress" ? (bn ? "বাকি" : "Pending") : (bn ? "শুরু করেছি" : "Start")}
+                      </button>
+                    )}
+                    <button type="button" className={ghost}
+                      onClick={() => patch("assignments", data.assignments.map((x) => (x.id === a.id ? { ...x, archived: true } : x)))}>
+                      {bn ? "Archive" : "Archive"}
+                    </button>
                     <button type="button" onClick={() => patch("assignments", data.assignments.filter((x) => x.id !== a.id))} className={`${ghost} !text-red-700`}>{bn ? "মুছুন" : "Delete"}</button>
                   </div>
                 );
               })}
+              {data.assignments.some((a) => a.archived) && (
+                <div className="grid gap-2">
+                  <p className="text-xs font-bold text-[#686D68]">{bn ? "Archive করা" : "Archived"} ({bnDigits(data.assignments.filter((a) => a.archived).length, lang)})</p>
+                  {data.assignments.filter((a) => a.archived).map((a) => (
+                    <div key={a.id} className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#D9D8D1] bg-white p-3 opacity-75">
+                      <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#101412]">{a.title}</span>
+                      <button type="button" className={ghost} onClick={() => patch("assignments", data.assignments.map((x) => (x.id === a.id ? { ...x, archived: false } : x)))}>{bn ? "ফেরত আনুন" : "Restore"}</button>
+                      <button type="button" onClick={() => patch("assignments", data.assignments.filter((x) => x.id !== a.id))} className={`${ghost} !text-red-700`}>{bn ? "মুছুন" : "Delete"}</button>
+                    </div>
+                  ))}
+                </div>
+              )}
               {!data.assignments.length && <p className={`${card} text-sm font-semibold text-[#686D68]`}>{bn ? "এখনো assignment নেই।" : "No assignments yet."}</p>}
             </div>
           </section>
