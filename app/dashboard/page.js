@@ -8,6 +8,7 @@ import IeltsPanel from "@/components/IeltsPanel";
 import TaskEditor from "@/components/TaskEditor";
 import FocusTimer from "@/components/FocusTimer";
 import MountainCard from "@/components/MountainCard";
+import StudentSummary from "@/components/StudentSummary";
 import { validateBlocks } from "@/lib/blocks";
 import { useLang } from "@/components/Providers";
 import { t } from "@/lib/i18n";
@@ -1021,6 +1022,8 @@ export default function Dashboard() {
                     {bn ? "নতুন কাজ যোগ করুন" : "Add New Task"}
                   </button>
                 </div>
+
+                <StudentSummary />
 
                 <div className="rounded-2xl border border-[#D9D8D1] bg-[#FCF6EF] p-5">
                   <h2 className="font-display text-lg font-extrabold text-[#101412]">📊 {bn ? "সাপ্তাহিক কাজ" : "Weekly Activity"}</h2>

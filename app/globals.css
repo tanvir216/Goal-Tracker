@@ -417,3 +417,7 @@ html[data-theme="dark"] .bg-\[\#DDF491\] .text-ink-900\/60,
 html[data-theme="dark"] .bg-\[\#DDF491\] .text-ink-900\/55,
 html[data-theme="dark"] .bg-volt-400 .text-ink-900\/70,
 html[data-theme="dark"] .bg-volt-500 .text-ink-900\/70 { color: rgba(11, 54, 42, 0.82) !important; }
+
+/* gt38 student page dark readability */
+html[data-theme="dark"] .text-\[\#101412\]\/85 { color: rgba(241, 245, 239, 0.88) !important; }
+html[data-theme="dark"] .text-\[\#101412\]\/70 { color: rgba(241, 245, 239, 0.8) !important; }

@@ -20,7 +20,7 @@ test("gt32 Orbit palette: no ORDI orange brand colours remain in UI", () => {
   assert.ok(read("app/globals.css").includes("#DDF491"));
 });
 test("gt32 cache bump and manifest", () => {
-  assert.ok(read("public/sw.js").includes("goal-tracker-v19"));
+  assert.ok(read("public/sw.js").includes("goal-tracker-v20"));
   assert.ok(read("app/manifest.js").includes('"#0B362A"'));
   assert.ok(read("app/manifest.js").includes('start_url: "/"'));
 });

@@ -36,6 +36,7 @@ const ICONS = {
   settings: ["M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"],
   admin: ["M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z", "M9.5 12l2 2 3.5-4"],
   logout: ["M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", "M16 17l5-5-5-5", "M21 12H9"],
+  student: ["M4 19.5A2.5 2.5 0 0 1 6.5 17H20", "M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"],
   rocket: ["M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2", "M9 15l-3-3c1-4 4-8 9-9 3.5-.7 6 1.5 5.3 5C19.3 13 15.5 16 12 17l-3-2z", "M14 8h.01"],
 };
 
@@ -53,7 +54,7 @@ export default function TopBar({ user: userProp }) {
   useEffect(() => {
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 300));
     const id = idle(() => {
-      for (const href of ["/dashboard", "/settings", "/report", "/"]) {
+      for (const href of ["/dashboard", "/settings", "/report", "/student", "/"]) {
         if (href !== pathname) router.prefetch(href);
       }
     });
@@ -91,6 +92,7 @@ export default function TopBar({ user: userProp }) {
     { key: "report", label: bn ? "ক্যালেন্ডার" : "Calendar", icon: ICONS.calendar, active: onDashboard && tab === "report", onClick: () => goTab("report") },
     { key: "analytics", label: bn ? "রিপোর্ট" : "Analytics", icon: ICONS.analytics, href: "/report", active: pathname === "/report" },
     { key: "more", label: bn ? "আরও" : "More", icon: ICONS.more, active: onDashboard && tab === "more", onClick: () => goTab("more") },
+    { key: "student", label: "Student", icon: ICONS.student, href: "/student", active: pathname === "/student" },
     { key: "settings", label: t(lang, "settings"), icon: ICONS.settings, href: "/settings", active: pathname === "/settings" },
     ...(isAdmin ? [{ key: "admin", label: t(lang, "admin"), icon: ICONS.admin, href: "/admin", active: pathname === "/admin" }] : []),
   ];
@@ -217,7 +219,7 @@ export default function TopBar({ user: userProp }) {
             { key: "goals", label: bn ? "লক্ষ্য" : "Goals", icon: ICONS.goals, active: onDashboard && tab === "goals", onClick: () => goTab("goals") },
             { key: "report", label: bn ? "রিপোর্ট" : "Report", icon: ICONS.calendar, active: onDashboard && tab === "report", onClick: () => goTab("report") },
             ...(isAdmin ? [{ key: "admin", label: "Admin", icon: ICONS.admin, href: "/admin", active: pathname === "/admin" }] : []),
-            { key: "settings", label: t(lang, "settings"), icon: ICONS.settings, href: "/settings", active: pathname === "/settings" },
+            { key: "student", label: "Student", icon: ICONS.student, href: "/student", active: pathname === "/student" },
           ].map((item) =>
             item.href ? (
               <Link key={item.key} href={item.href} aria-current={item.active ? "page" : undefined}

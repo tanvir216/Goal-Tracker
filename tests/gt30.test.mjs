@@ -19,7 +19,7 @@ test("compact hero keeps finder, stats, dashboard and goal cards", () => {
   assert.ok(page.includes('t(lang, "dashboard")'));
   assert.ok(page.includes("GoalStrip"));
   assert.ok(page.includes("VersityReport"));
-  assert.ok(sw.includes("goal-tracker-v19"));
+  assert.ok(sw.includes("goal-tracker-v20"));
 });
 
 test("bottom bar and sidebar have Account, no direct logout", () => {
