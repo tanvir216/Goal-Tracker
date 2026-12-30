@@ -14,8 +14,8 @@ import {
 
 const card = "rounded-2xl border border-[#D9D8D1] bg-[#FCF6EF] p-4 sm:p-5";
 const input = "field !h-11 !rounded-xl !text-sm";
-const btn = "rounded-xl bg-[#0B362A] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#174B3B] disabled:opacity-50";
-const ghost = "rounded-xl border border-[#D9D8D1] bg-white px-3 py-2 text-xs font-bold text-[#0B362A]";
+const btn = "rounded-xl bg-[#256B52] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#2E7D5F] disabled:opacity-50";
+const ghost = "rounded-xl border border-[#D9D8D1] bg-white px-3 py-2 text-xs font-bold text-[#256B52]";
 const h2 = "font-display text-lg font-extrabold text-[#101412]";
 const sub = "text-xs font-bold text-[#686D68]";
 
@@ -126,7 +126,7 @@ function AcademicInner() {
               {L("Course, attendance, CGPA, career, finance, সব এক জায়গায়।", "Courses, attendance, CGPA, career and finance in one place.")}
             </p>
           </div>
-          {saved && <p className="text-xs font-bold text-[#0B362A]" role="status">{saved}</p>}
+          {saved && <p className="text-xs font-bold text-[#256B52]" role="status">{saved}</p>}
         </div>
 
         <div className="mt-4">
@@ -137,7 +137,7 @@ function AcademicInner() {
             <div className="mt-2 grid gap-2">
               {results.map((r, i) => (
                 <Link key={`${r.kind}-${r.title}-${i}`} href={r.href} className="flex items-center gap-2 rounded-xl border border-[#D9D8D1] bg-white px-3.5 py-2.5 text-sm font-bold text-[#101412]">
-                  <span className="rounded-full bg-[#E9F4C4] px-2 py-0.5 text-[11px] font-bold uppercase text-[#0B362A]">{r.kind}</span>
+                  <span className="rounded-full bg-[#E9F4C4] px-2 py-0.5 text-[11px] font-bold uppercase text-[#256B52]">{r.kind}</span>
                   <span className="truncate">{r.title}</span>
                 </Link>
               ))}
@@ -149,13 +149,13 @@ function AcademicInner() {
         <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label={L("অংশ", "Sections")}>
           {tabs.map(([key, label]) => (
             <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
-              className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-bold transition ${tab === key ? "bg-[#DDF491] text-[#0B362A]" : "border border-[#D9D8D1] bg-white text-[#101412]/70"}`}>
+              className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-bold transition ${tab === key ? "bg-[#DDF491] text-[#256B52]" : "border border-[#D9D8D1] bg-white text-[#101412]/70"}`}>
               {label}
             </button>
           ))}
         </div>
 
-        {loading && <p className="mt-8 text-center text-sm font-bold text-[#0B362A]">{L("লোড হচ্ছে…", "Loading…")}</p>}
+        {loading && <p className="mt-8 text-center text-sm font-bold text-[#256B52]">{L("লোড হচ্ছে…", "Loading…")}</p>}
         {!loading && error && (
           <section className={`${card} mt-5 text-center`}>
             <p className="text-sm font-bold text-red-700">⚠️ {error}</p>
@@ -183,15 +183,15 @@ function AcademicInner() {
                 <button type="submit" className={btn}>{L("সংরক্ষণ করুন", "Save")}</button>
               </form>
               <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
-                <div className="rounded-2xl bg-[#0B362A] p-4 text-white">
+                <div className="rounded-2xl bg-[#256B52] p-4 text-white">
                   <p className="text-xs font-bold text-[#DDF491]">CGPA</p>
                   <p className="font-display text-3xl font-extrabold">{cgpa.cgpa === null ? "—" : bnDigits(cgpa.cgpa.toFixed(2), lang)}</p>
                   <p className="text-xs font-semibold text-white/70">{L(`মোট credit ${bnDigits(cgpa.credits, lang)}`, `${cgpa.credits} credits done`)}{profile.targetCgpa ? ` · ${L("লক্ষ্য", "Target")} ${bnDigits(profile.targetCgpa, lang)}` : ""}</p>
                 </div>
                 <div className="rounded-2xl bg-[#E9F4C4] p-4">
-                  <p className="text-xs font-bold text-[#0B362A]">{L("Course", "Courses")}</p>
-                  <p className="font-display text-3xl font-extrabold text-[#0B362A]">{bnDigits(data.courses.length, lang)}</p>
-                  <p className="text-xs font-semibold text-[#0B362A]/70">{profile.semester || L("semester দেওয়া নেই", "No semester set")}</p>
+                  <p className="text-xs font-bold text-[#256B52]">{L("Course", "Courses")}</p>
+                  <p className="font-display text-3xl font-extrabold text-[#256B52]">{bnDigits(data.courses.length, lang)}</p>
+                  <p className="text-xs font-semibold text-[#256B52]/70">{profile.semester || L("semester দেওয়া নেই", "No semester set")}</p>
                 </div>
                 <div className="rounded-2xl bg-white p-4">
                   <p className="text-xs font-bold text-[#686D68]">{L("Attendance সতর্কতা", "Attendance warnings")}</p>
@@ -324,8 +324,8 @@ function AcademicInner() {
             </div>
             <div className="grid gap-2.5">
               <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-2xl bg-[#E9F4C4] p-4"><p className="text-xs font-bold text-[#0B362A]">{L("মোট পরিকল্পনা", "Total planned")}</p><p className="font-display text-2xl font-extrabold text-[#0B362A]">{bnDigits(study.planned, lang)} {L("মিনিট", "min")}</p></div>
-                <div className="rounded-2xl bg-[#0B362A] p-4"><p className="text-xs font-bold text-[#DDF491]">{L("মোট আসল পড়া", "Total actual")}</p><p className="font-display text-2xl font-extrabold text-white">{bnDigits(study.actual, lang)} {L("মিনিট", "min")}</p></div>
+                <div className="rounded-2xl bg-[#E9F4C4] p-4"><p className="text-xs font-bold text-[#256B52]">{L("মোট পরিকল্পনা", "Total planned")}</p><p className="font-display text-2xl font-extrabold text-[#256B52]">{bnDigits(study.planned, lang)} {L("মিনিট", "min")}</p></div>
+                <div className="rounded-2xl bg-[#256B52] p-4"><p className="text-xs font-bold text-[#DDF491]">{L("মোট আসল পড়া", "Total actual")}</p><p className="font-display text-2xl font-extrabold text-white">{bnDigits(study.actual, lang)} {L("মিনিট", "min")}</p></div>
               </div>
               {[...data.studySessions].sort((a, b) => b.date.localeCompare(a.date)).map((s) => (
                 <Row key={s.id} title={s.subject}
@@ -442,7 +442,7 @@ function AcademicInner() {
                   <div className="flex flex-wrap items-center gap-2.5">
                     <button type="button" aria-pressed={d.done} aria-label={L("হয়ে গেছে", "Mark done")}
                       onClick={() => patch("devItems", data.devItems.map((x) => (x.id === d.id ? { ...x, done: !x.done, progress: !x.done ? 100 : x.progress } : x)))}
-                      className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 text-sm font-bold ${d.done ? "border-[#0B362A] bg-[#0B362A] text-[#DDF491]" : "border-[#0B362A]/30 text-transparent"}`}>✓</button>
+                      className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 text-sm font-bold ${d.done ? "border-[#256B52] bg-[#256B52] text-[#DDF491]" : "border-[#256B52]/30 text-transparent"}`}>✓</button>
                     <span className="min-w-0 flex-1">
                       <span className={`block truncate text-sm font-bold ${d.done ? "text-[#686D68] line-through" : "text-[#101412]"}`}>{d.title}</span>
                       <span className="block text-xs font-bold text-[#686D68]">{[d.type, `${bnDigits(d.progress, lang)}%`, d.note].filter(Boolean).join(" · ")}</span>
@@ -451,7 +451,7 @@ function AcademicInner() {
                     <button type="button" onClick={() => removeFrom("devItems", d.id)} className={`${ghost} !text-red-700`}>{L("মুছুন", "Delete")}</button>
                   </div>
                   <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-[#E3E2DB]">
-                    <div className="h-full rounded-full bg-[#0B362A]" style={{ width: `${d.progress}%` }} />
+                    <div className="h-full rounded-full bg-[#256B52]" style={{ width: `${d.progress}%` }} />
                   </div>
                 </div>
               ))}
@@ -511,8 +511,8 @@ function AcademicInner() {
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {[[L("আয়", "Income"), fin.income], [L("খরচ", "Expense"), fin.expense], [L("সঞ্চয়", "Savings"), fin.savings], [L("বাকি", "Balance"), fin.balance]].map(([label, value]) => (
                   <div key={label} className="rounded-2xl bg-[#E9F4C4] p-3.5">
-                    <p className="text-[11px] font-bold text-[#0B362A]">{label} · {L("এই মাস", "this month")}</p>
-                    <p className="font-display text-lg font-extrabold text-[#0B362A]">{money(value)}</p>
+                    <p className="text-[11px] font-bold text-[#256B52]">{label} · {L("এই মাস", "this month")}</p>
+                    <p className="font-display text-lg font-extrabold text-[#256B52]">{money(value)}</p>
                   </div>
                 ))}
               </div>
@@ -559,7 +559,7 @@ function AcademicInner() {
               {VERSITY_TOOLS.map((tool) => (
                 <a key={tool.url} href={tool.url} target="_blank" rel="noreferrer"
                   className="rounded-2xl border border-[#D9D8D1] bg-white p-4 transition hover:bg-[#E9F4C4]">
-                  <span className="font-display text-[15px] font-extrabold text-[#0B362A]">{tool.name} ↗</span>
+                  <span className="font-display text-[15px] font-extrabold text-[#256B52]">{tool.name} ↗</span>
                   <span className="mt-1 block text-xs font-semibold text-[#686D68]">VersityReport · {L("ফ্রি, sign-up লাগে না", "Free, no sign-up")}</span>
                 </a>
               ))}
@@ -607,7 +607,7 @@ function AcademicInner() {
 
 export default function AcademicPage() {
   return (
-    <Suspense fallback={<p className="p-8 text-center text-sm font-bold text-[#0B362A]">Loading…</p>}>
+    <Suspense fallback={<p className="p-8 text-center text-sm font-bold text-[#256B52]">Loading…</p>}>
       <AcademicInner />
     </Suspense>
   );

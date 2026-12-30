@@ -89,7 +89,7 @@ export default function GlobalError({ error, reset }) {
                 style={{
                   ...btn,
                   border: "none",
-                  background: "#0B362A",
+                  background: "#256B52",
                   color: "#fff",
                 }}
               >

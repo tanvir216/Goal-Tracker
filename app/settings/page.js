@@ -373,7 +373,7 @@ export default function SettingsPage() {
                     <h3 className="mt-7 font-display text-sm font-bold text-ink-900">{lang === "bn" ? "Goal অনুযায়ী সময়ের ভাগ" : "Time share by goal"}</h3>
                     <div className="mt-3 flex flex-wrap items-center gap-5">
                       {(() => {
-                        const colors = ["#0B362A", "#DDF491", "#C25E1E", "#DDF491", "#8A5A2B", "#C4A582"];
+                        const colors = ["#256B52", "#DDF491", "#C25E1E", "#DDF491", "#8A5A2B", "#C4A582"];
                         const list = (stats.goals || []).filter((g) => g.totalMinutes > 0);
                         const total = list.reduce((a, g) => a + g.totalMinutes, 0) || 1;
                         let acc = 0;

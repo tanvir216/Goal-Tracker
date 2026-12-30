@@ -30,7 +30,7 @@ export default function StudentSummary() {
     <div className="rounded-2xl border border-[#D9D8D1] bg-[#FCF6EF] p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-display text-lg font-extrabold text-[#101412]">🎓 {bn ? "Student" : "Student"}</h2>
-        <Link href="/student" className="text-sm font-bold text-[#0B362A]">{bn ? "সব দেখুন" : "View All"} →</Link>
+        <Link href="/student" className="text-sm font-bold text-[#256B52]">{bn ? "সব দেখুন" : "View All"} →</Link>
       </div>
       <div className="mt-3 grid gap-2 text-sm font-semibold text-[#101412]">
         {todayClasses.map((c) => (

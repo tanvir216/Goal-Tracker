@@ -11,7 +11,7 @@ export default function manifest() {
     lang: "bn",
     dir: "ltr",
     background_color: "#FCF6EF",
-    theme_color: "#0B362A",
+    theme_color: "#256B52",
     categories: ["productivity", "education"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

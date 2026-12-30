@@ -20,7 +20,7 @@ import { fetchMe, peekMe } from "@/lib/session";
 
 const MOODS = ["😀", "🙂", "😐", "😔", "😫"];
 const ICON_CHOICES = ["🎓", "🏫", "💻", "🗣️", "🏃", "💼", "🎯", "📚", "🎨", "💰"];
-const COLOR_CHOICES = ["#DDF491", "#2563eb", "#db2777", "#0B362A", "#0B362A", "#0f766e", "#7c3aed"];
+const COLOR_CHOICES = ["#DDF491", "#2563eb", "#db2777", "#256B52", "#256B52", "#0f766e", "#7c3aed"];
 const queueKey = (email) => `goal-tracker-queue-${email}`;
 const cacheKey = (email) => `goal-tracker-cache-${email}`;
 
@@ -69,7 +69,7 @@ function GoalMenu({ goal, lang, onEdit, onArchive, onDelete, light = false }) {
       <button type="button" aria-haspopup="menu" aria-expanded={open}
         aria-label={bn ? `${goal.title} — আরও কাজ` : `${goal.title} — more actions`}
         onClick={(e) => { e.stopPropagation(); setOpen((v) => !v); }} onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
-        className={`relative z-10 grid h-10 w-10 place-items-center rounded-full text-lg font-extrabold transition ${light ? "bg-white/90 text-[#0B362A] shadow hover:bg-white" : "bg-[#F4F2E5] text-[#0B362A] hover:bg-[#E9F4C4]"}`}>⋯</button>
+        className={`relative z-10 grid h-10 w-10 place-items-center rounded-full text-lg font-extrabold transition ${light ? "bg-white/90 text-[#256B52] shadow hover:bg-white" : "bg-[#F4F2E5] text-[#256B52] hover:bg-[#E9F4C4]"}`}>⋯</button>
       {open && (
         <>
           <span className="fixed inset-0 z-40" onClick={(e) => { e.stopPropagation(); setOpen(false); }} aria-hidden="true" />
@@ -868,7 +868,7 @@ export default function Dashboard() {
             <section aria-busy="true" aria-label={t(lang, "loading")} className="mt-2">
               <div className="grid animate-pulse gap-5">
                 <div className="h-10 w-72 max-w-full rounded-2xl bg-[#E9F4C4]" />
-                <div className="h-44 rounded-3xl bg-[#0B362A]/10" />
+                <div className="h-44 rounded-3xl bg-[#256B52]/10" />
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div className="h-24 rounded-2xl bg-white/70" />
                   <div className="h-24 rounded-2xl bg-white/70" />
@@ -876,7 +876,7 @@ export default function Dashboard() {
                 </div>
                 <div className="h-56 rounded-3xl bg-white/70" />
               </div>
-              <p className="mt-4 text-center text-sm font-bold text-[#0B362A]">{t(lang, "loading")}</p>
+              <p className="mt-4 text-center text-sm font-bold text-[#256B52]">{t(lang, "loading")}</p>
             </section>
           )}
 
@@ -922,15 +922,15 @@ export default function Dashboard() {
           {tab === "today" && active && entry && (
           <section aria-label={bn ? "আজকের বোর্ড" : "Today board"} className="mt-2">
             <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#101412] sm:text-3xl">
-              {bn ? <>আজকের দিনটা <span className="relative text-[#0B362A]">কাজে লাগান।<svg viewBox="0 0 200 12" className="absolute -bottom-1 left-0 w-full" aria-hidden="true"><path d="M2 9 Q100 2 198 7" fill="none" stroke="#DDF491" strokeWidth="5" strokeLinecap="round"/></svg></span></>
-                  : <>Make today <span className="relative text-[#0B362A]">count.<svg viewBox="0 0 200 12" className="absolute -bottom-1 left-0 w-full" aria-hidden="true"><path d="M2 9 Q100 2 198 7" fill="none" stroke="#DDF491" strokeWidth="5" strokeLinecap="round"/></svg></span></>}
+              {bn ? <>আজকের দিনটা <span className="relative text-[#256B52]">কাজে লাগান।<svg viewBox="0 0 200 12" className="absolute -bottom-1 left-0 w-full" aria-hidden="true"><path d="M2 9 Q100 2 198 7" fill="none" stroke="#DDF491" strokeWidth="5" strokeLinecap="round"/></svg></span></>
+                  : <>Make today <span className="relative text-[#256B52]">count.<svg viewBox="0 0 200 12" className="absolute -bottom-1 left-0 w-full" aria-hidden="true"><path d="M2 9 Q100 2 198 7" fill="none" stroke="#DDF491" strokeWidth="5" strokeLinecap="round"/></svg></span></>}
             </h1>
             <p className="mt-2 text-sm font-semibold text-[#686D68]">{t(lang,"welcome")}, {user?.name} · {saveText}</p>
-            {isRestDay(today, restDays) && <p className="mt-2 inline-block rounded-full bg-[#E9F4C4] px-3 py-1 text-xs font-bold text-[#0B362A]">🌙 {t(lang,"restDayNotice")}</p>}
+            {isRestDay(today, restDays) && <p className="mt-2 inline-block rounded-full bg-[#E9F4C4] px-3 py-1 text-xs font-bold text-[#256B52]">🌙 {t(lang,"restDayNotice")}</p>}
 
             <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
               <div className="order-2 grid min-w-0 content-start gap-4 lg:order-none">
-                <div className="relative overflow-hidden rounded-[1.4rem] bg-[#0B362A] p-6 text-white sm:p-7">
+                <div className="relative overflow-hidden rounded-[1.4rem] bg-[#256B52] p-6 text-white sm:p-7">
                   <svg viewBox="0 0 320 200" className="pointer-events-none absolute -right-6 top-1/2 hidden w-72 -translate-y-1/2 sm:block" aria-hidden="true">
                     <circle cx="190" cy="100" r="46" fill="#DDF491"/>
                     <ellipse cx="190" cy="100" rx="130" ry="42" fill="none" stroke="#DDF491" strokeWidth="2.5" transform="rotate(-18 190 100)"/>
@@ -942,12 +942,12 @@ export default function Dashboard() {
                     <h2 className="font-display text-3xl font-extrabold leading-[1.08] sm:text-3xl">{bn ? "ছোট ছোট ধাপ।" : "Small steps."}<br/><span className="text-[#DDF491]">{bn ? "বড় পরিবর্তন।" : "Big changes."}</span></h2>
                     <div className="mt-5 flex flex-wrap items-center gap-3">
                       <span className="relative grid h-12 w-12 place-items-center">
-                        <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90"><circle cx="24" cy="24" r="20" fill="none" stroke="#174B3B" strokeWidth="5"/><circle cx="24" cy="24" r="20" fill="none" stroke="#DDF491" strokeWidth="5" strokeLinecap="round" strokeDasharray={2*Math.PI*20} strokeDashoffset={2*Math.PI*20*(1-weeklyPct/100)}/></svg>
+                        <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90"><circle cx="24" cy="24" r="20" fill="none" stroke="#2E7D5F" strokeWidth="5"/><circle cx="24" cy="24" r="20" fill="none" stroke="#DDF491" strokeWidth="5" strokeLinecap="round" strokeDasharray={2*Math.PI*20} strokeDashoffset={2*Math.PI*20*(1-weeklyPct/100)}/></svg>
                         <span className="text-[11px] font-extrabold">{bnDigits(weeklyPct, lang)}%</span>
                       </span>
                       <span className="text-sm font-bold">{bnDigits(weeklyPct, lang)}% <span className="font-semibold text-white/70">{bn ? "সাপ্তাহিক অগ্রগতি" : "Weekly Progress"}</span></span>
                       <span className="hidden h-6 w-px bg-white/25 sm:block" aria-hidden="true" />
-                      <button type="button" onClick={() => setTab("goals")} className="flex items-center gap-2 text-sm font-bold">{bn ? "চালিয়ে যান!" : "Keep going!"}<span className="grid h-8 w-8 place-items-center rounded-full bg-[#DDF491] text-[#0B362A]">→</span></button>
+                      <button type="button" onClick={() => setTab("goals")} className="flex items-center gap-2 text-sm font-bold">{bn ? "চালিয়ে যান!" : "Keep going!"}<span className="grid h-8 w-8 place-items-center rounded-full bg-[#DDF491] text-[#256B52]">→</span></button>
                     </div>
                   </div>
                 </div>
@@ -969,21 +969,21 @@ export default function Dashboard() {
                 <div>
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="font-display text-2xl font-extrabold text-[#101412]">{bn ? "আপনার Goal" : "Your Goals"}</h2>
-                    <button type="button" onClick={() => setTab("goals")} className="text-sm font-bold text-[#0B362A]">{bn ? "সব দেখুন" : "View All"} →</button>
+                    <button type="button" onClick={() => setTab("goals")} className="text-sm font-bold text-[#256B52]">{bn ? "সব দেখুন" : "View All"} →</button>
                   </div>
                   <div className="mt-3 divide-y divide-[#D9D8D1] rounded-2xl border border-[#D9D8D1] bg-[#FCF6EF]">
                     {shownGoals.slice(0, 5).map((g) => {
                       const pct = goalProgress(g, restDays);
                       return (
                         <div key={g._id} className="flex items-center gap-3 px-4 py-3.5">
-                          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#0B362A] text-xl" aria-hidden="true">{g.icon || "🎯"}</span>
+                          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#256B52] text-xl" aria-hidden="true">{g.icon || "🎯"}</span>
                           <button type="button" onClick={() => { setActiveId(g._id); }} className="min-w-0 flex-1 text-left">
                             <span className="block truncate font-display text-[15px] font-bold text-[#101412]">{g.title}</span>
                             <span className="block truncate text-xs font-semibold text-[#686D68]">{g.description || (bn ? "প্রতিদিন এক ধাপ করে এগিয়ে যান।" : "One step every day.")}</span>
                           </button>
                           <span className="hidden w-36 items-center gap-2 sm:flex">
                             <span className="text-sm font-extrabold text-[#101412]">{bnDigits(pct, lang)}%</span>
-                            <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#E3E2DB]"><span className="block h-full rounded-full bg-[#0B362A]" style={{ width: `${pct}%` }} /></span>
+                            <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#E3E2DB]"><span className="block h-full rounded-full bg-[#256B52]" style={{ width: `${pct}%` }} /></span>
                           </span>
                           <span className="text-sm font-extrabold text-[#101412] sm:hidden">{bnDigits(pct, lang)}%</span>
                           <GoalMenu goal={g} lang={lang} onEdit={openEditGoal} onArchive={archiveGoal} onDelete={deleteGoal} />
@@ -1002,7 +1002,7 @@ export default function Dashboard() {
                       <h2 className="font-display text-lg font-extrabold text-[#101412]">{bn ? "আজকের কাজ" : "Today's Tasks"}</h2>
                       <p className="text-xs font-semibold text-[#686D68]">{active.icon} {active.title} · {fmtDate(selectedDate, lang)}</p>
                     </div>
-                    <button type="button" onClick={() => { startEditTasks(active); setTab("goals"); }} aria-label={t(lang,"editTasks")} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#E9F4C4] text-[#0B362A]">↗</button>
+                    <button type="button" onClick={() => { startEditTasks(active); setTab("goals"); }} aria-label={t(lang,"editTasks")} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#E9F4C4] text-[#256B52]">↗</button>
                   </div>
                   <div className="mt-3 grid gap-2">
                     {(active.blocks || []).map((b) => {
@@ -1011,15 +1011,15 @@ export default function Dashboard() {
                       return (
                         <button key={b.id} type="button" onClick={() => toggleBlock(active, b, !done)} aria-pressed={done}
                           className="flex items-center gap-2.5 rounded-xl border border-[#D9D8D1] bg-white px-3 py-2.5 text-left">
-                          <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-lg border-2 text-xs font-bold ${done ? "border-[#0B362A] bg-[#0B362A] text-[#DDF491]" : "border-[#0B362A]/25 text-transparent"}`}>✓</span>
+                          <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-lg border-2 text-xs font-bold ${done ? "border-[#256B52] bg-[#256B52] text-[#DDF491]" : "border-[#256B52]/25 text-transparent"}`}>✓</span>
                           <span className={`min-w-0 flex-1 truncate text-sm font-bold ${done ? "text-[#686D68] line-through" : "text-[#101412]"}`}>{b.title || b.name}</span>
-                          <span className="shrink-0 text-xs font-bold text-[#0B362A]">{fmtMinutes(mins, lang)}</span>
+                          <span className="shrink-0 text-xs font-bold text-[#256B52]">{fmtMinutes(mins, lang)}</span>
                         </button>
                       );
                     })}
                   </div>
                   <button type="button" onClick={() => { startEditTasks(active); setTab("goals"); }}
-                    className="mt-3 w-full rounded-xl bg-[#0B362A] py-3 text-sm font-bold text-white transition hover:bg-[#174B3B]">
+                    className="mt-3 w-full rounded-xl bg-[#256B52] py-3 text-sm font-bold text-white transition hover:bg-[#2E7D5F]">
                     {bn ? "নতুন কাজ যোগ করুন" : "Add New Task"}
                   </button>
                 </div>
@@ -1032,7 +1032,7 @@ export default function Dashboard() {
                     {weekBars.map((x) => (
                       <div key={x.date} className="flex flex-1 flex-col items-center gap-1.5" title={`${fmtDate(x.date, lang)} · ${fmtHours(x.min, lang)}`}>
                         <span className="text-[10px] font-bold text-[#686D68]">{x.min ? fmtHours(x.min, lang) : ""}</span>
-                        <div className={`w-full max-w-9 rounded-t-lg ${x.date === today ? "bg-[#DDF491]" : "bg-[#0B362A]"}`} style={{ height: `${Math.max(4, (x.min / weekBarMax) * 72)}px` }} />
+                        <div className={`w-full max-w-9 rounded-t-lg ${x.date === today ? "bg-[#DDF491]" : "bg-[#256B52]"}`} style={{ height: `${Math.max(4, (x.min / weekBarMax) * 72)}px` }} />
                         <span className="text-[11px] font-bold text-[#686D68]">{bn ? ["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"][new Date(x.date + "T12:00:00").getDay()] : ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(x.date + "T12:00:00").getDay()]}</span>
                       </div>
                     ))}
@@ -1042,7 +1042,7 @@ export default function Dashboard() {
                 <div className="rounded-2xl border border-[#D9D8D1] bg-[#FCF6EF] p-5">
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="font-display text-lg font-extrabold text-[#101412]">★ {bn ? "আসন্ন ধাপ" : "Upcoming Milestones"}</h2>
-                    <button type="button" onClick={() => setTab("goals")} className="text-sm font-bold text-[#0B362A]">{bn ? "সব দেখুন" : "View All"} →</button>
+                    <button type="button" onClick={() => setTab("goals")} className="text-sm font-bold text-[#256B52]">{bn ? "সব দেখুন" : "View All"} →</button>
                   </div>
                   <div className="mt-4 grid gap-4">
                     {upcomingMilestones.map((m) => (
@@ -1062,14 +1062,14 @@ export default function Dashboard() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h2 className="font-display text-lg font-extrabold text-[#101412]">{bn ? "সময় মাপা" : "Time Tracker"}</h2>
-                      <p className="text-xs font-semibold text-[#686D68]">{bn ? "এই সপ্তাহে" : "Week total"}: <b className="text-[#0B362A]">{fmtHours(weekMin, lang)}</b></p>
+                      <p className="text-xs font-semibold text-[#686D68]">{bn ? "এই সপ্তাহে" : "Week total"}: <b className="text-[#256B52]">{fmtHours(weekMin, lang)}</b></p>
                     </div>
-                    <button type="button" onClick={() => setFocusOpen(true)} className="rounded-full bg-[#E9F4C4] px-3.5 py-1.5 text-xs font-bold text-[#0B362A]">{bn ? "আজ" : "Today"} ▾</button>
+                    <button type="button" onClick={() => setFocusOpen(true)} className="rounded-full bg-[#E9F4C4] px-3.5 py-1.5 text-xs font-bold text-[#256B52]">{bn ? "আজ" : "Today"} ▾</button>
                   </div>
                   <div className="relative mx-auto mt-1 h-36 w-36">
                     <svg viewBox="0 0 200 200" className="h-full w-full -rotate-90">
                       <circle cx="100" cy="100" r="86" fill="none" stroke="#E3E2DB" strokeWidth="6"/>
-                      <circle cx="100" cy="100" r="86" fill="none" stroke="#0B362A" strokeWidth="7" strokeLinecap="round"
+                      <circle cx="100" cy="100" r="86" fill="none" stroke="#256B52" strokeWidth="7" strokeLinecap="round"
                         strokeDasharray={2*Math.PI*86} strokeDashoffset={2*Math.PI*86*(1-ringPct)} className="transition-all duration-500"/>
                     </svg>
                     <div className="absolute inset-0 grid place-items-center text-center">
@@ -1081,17 +1081,17 @@ export default function Dashboard() {
                   </div>
                   <div className="flex items-end justify-between gap-2">
                     <div className="grid gap-2">
-                      <button type="button" onClick={toggleTimer} aria-label={timerRunning ? (bn?"থামান":"Pause") : (bn?"শুরু করুন":"Start")} className="grid h-11 w-11 place-items-center rounded-2xl bg-[#E9F4C4] text-base font-bold text-[#0B362A]">{timerRunning ? "❚❚" : "▶"}</button>
-                      <button type="button" onClick={stopTimer} aria-label={bn?"বন্ধ করে আগের সময়ে ফেরান":"Stop and reset"} title={bn?"বন্ধ করে আগের সময়ে ফেরান":"Stop and reset"} className="grid h-11 w-11 place-items-center rounded-2xl bg-[#F4F2E5] text-sm font-bold text-[#0B362A]">■</button>
+                      <button type="button" onClick={toggleTimer} aria-label={timerRunning ? (bn?"থামান":"Pause") : (bn?"শুরু করুন":"Start")} className="grid h-11 w-11 place-items-center rounded-2xl bg-[#E9F4C4] text-base font-bold text-[#256B52]">{timerRunning ? "❚❚" : "▶"}</button>
+                      <button type="button" onClick={stopTimer} aria-label={bn?"বন্ধ করে আগের সময়ে ফেরান":"Stop and reset"} title={bn?"বন্ধ করে আগের সময়ে ফেরান":"Stop and reset"} className="grid h-11 w-11 place-items-center rounded-2xl bg-[#F4F2E5] text-sm font-bold text-[#256B52]">■</button>
                     </div>
                     <select aria-label={t(lang,"timerTask")} value={timerTaskId} onChange={(ev) => setTimerTaskId(ev.target.value)}
                       className="min-w-0 flex-1 truncate rounded-full border border-[#D9D8D1] bg-white px-3 py-2 text-xs font-bold text-[#101412] outline-none">
                       {(active.blocks || []).map((b) => <option key={b.id} value={b.id}>{b.title || b.name}</option>)}
                     </select>
-                    <button type="button" onClick={() => adjustTimer(-5)} aria-label={bn?"৫ মিনিট কমান":"Subtract 5 minutes"} className="grid h-11 w-10 shrink-0 place-items-center rounded-2xl bg-[#F4F2E5] text-xl font-bold text-[#0B362A]">−</button>
-                    <button type="button" onClick={() => adjustTimer(5)} aria-label={bn?"৫ মিনিট বাড়ান":"Add 5 minutes"} className="grid h-11 w-10 shrink-0 place-items-center rounded-2xl bg-[#0B362A] text-xl font-bold text-[#DDF491]">+</button>
+                    <button type="button" onClick={() => adjustTimer(-5)} aria-label={bn?"৫ মিনিট কমান":"Subtract 5 minutes"} className="grid h-11 w-10 shrink-0 place-items-center rounded-2xl bg-[#F4F2E5] text-xl font-bold text-[#256B52]">−</button>
+                    <button type="button" onClick={() => adjustTimer(5)} aria-label={bn?"৫ মিনিট বাড়ান":"Add 5 minutes"} className="grid h-11 w-10 shrink-0 place-items-center rounded-2xl bg-[#256B52] text-xl font-bold text-[#DDF491]">+</button>
                   </div>
-                  {timerDoneMsg && <p className="mt-3 text-center text-sm font-bold text-[#0B362A]">{timerDoneMsg}</p>}
+                  {timerDoneMsg && <p className="mt-3 text-center text-sm font-bold text-[#256B52]">{timerDoneMsg}</p>}
                 </div>
               </div>
             </div>

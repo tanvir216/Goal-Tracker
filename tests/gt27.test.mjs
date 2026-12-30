@@ -15,13 +15,13 @@ test("gt32 Orbit palette: no ORDI orange brand colours remain in UI", () => {
     const src = readFileSync(file, "utf8").toUpperCase();
     for (const hex of old) assert.ok(!src.includes(hex), `${file} still has ${hex}`);
   }
-  assert.ok(read("tailwind.config.js").includes("#0B362A"));
+  assert.ok(read("tailwind.config.js").includes("#256B52"));
   assert.ok(read("app/globals.css").includes("#FCF6EF"));
   assert.ok(read("app/globals.css").includes("#DDF491"));
 });
 test("gt32 cache bump and manifest", () => {
-  assert.ok(read("public/sw.js").includes("goal-tracker-v22"));
-  assert.ok(read("app/manifest.js").includes('"#0B362A"'));
+  assert.ok(read("public/sw.js").includes("goal-tracker-v23"));
+  assert.ok(read("app/manifest.js").includes('"#256B52"'));
   assert.ok(read("app/manifest.js").includes('start_url: "/"'));
 });
 test("gt32 keeps earlier fixes", () => {

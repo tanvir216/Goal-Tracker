@@ -8,7 +8,7 @@ export default function FocusTimer({ lang, taskTitle, timerSeconds, timerPlanned
   const endTimer = onEnd;
   return (
       <div role="dialog" aria-modal="true" aria-label={t(lang, "focus")} className="fixed inset-0 z-[60] grid place-items-center p-6 text-center text-white"
-        style={{ background: "radial-gradient(120% 90% at 50% 0%, #174B3B 0%, #101A17 70%)" }}>
+        style={{ background: "radial-gradient(120% 90% at 50% 0%, #2E7D5F 0%, #1E5B47 70%)" }}>
         <div className="w-full max-w-lg">
           <p className="text-sm font-semibold tracking-wide text-cream-100/70">⏱️ {t(lang, "focus")}</p>
           <p className="mt-2 truncate text-lg font-semibold text-cream-100">

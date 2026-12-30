@@ -70,7 +70,7 @@ test("academic page, nav, backup and sw wired", () => {
   const backup = read("app/api/backup/route.js");
   assert.match(backup, /version: 3/);
   assert.match(backup, /sanitizeStudent/);
-  assert.ok(read("public/sw.js").includes("goal-tracker-v22"));
+  assert.ok(read("public/sw.js").includes("goal-tracker-v23"));
   const student = read("app/student/page.js");
   assert.match(student, /in-progress/);
   assert.match(student, /archived/);

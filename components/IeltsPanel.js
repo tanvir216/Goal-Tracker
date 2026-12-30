@@ -38,8 +38,8 @@ function ScoreGraph({ scores, target, lang }) {
         ))}
         {target?.overall ? (
           <g>
-            <line x1={L} x2={W - R} y1={targetY} y2={targetY} stroke="#0B362A" strokeWidth="2" strokeDasharray="6 5" />
-            <text x={W - R} y={targetY - 6} textAnchor="end" fontSize="11" fontWeight="800" fill="#0B362A">
+            <line x1={L} x2={W - R} y1={targetY} y2={targetY} stroke="#256B52" strokeWidth="2" strokeDasharray="6 5" />
+            <text x={W - R} y={targetY - 6} textAnchor="end" fontSize="11" fontWeight="800" fill="#256B52">
               {t(lang, "target")} {band(target.overall, lang)}
             </text>
           </g>
@@ -47,8 +47,8 @@ function ScoreGraph({ scores, target, lang }) {
         <polyline points={points} fill="none" stroke="#5da80e" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
         {sorted.map((s, i) => (
           <g key={s.id || i}>
-            <circle cx={x(i)} cy={y(overallOf(s))} r="5" fill="#DDF491" stroke="#0B362A" strokeWidth="2" />
-            <text x={x(i)} y={y(overallOf(s)) - 11} textAnchor="middle" fontSize="12" fontWeight="800" fill="#0B362A">{band(overallOf(s), lang)}</text>
+            <circle cx={x(i)} cy={y(overallOf(s))} r="5" fill="#DDF491" stroke="#256B52" strokeWidth="2" />
+            <text x={x(i)} y={y(overallOf(s)) - 11} textAnchor="middle" fontSize="12" fontWeight="800" fill="#256B52">{band(overallOf(s), lang)}</text>
             <text x={x(i)} y={H - 10} textAnchor="middle" fontSize="10" fontWeight="700" fill="rgba(16,20,18,0.55)">
               {bnDigits(String(s.date || "").slice(5), lang)}
             </text>

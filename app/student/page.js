@@ -14,8 +14,8 @@ const DAYS_BN = ["রবিবার", "সোমবার", "মঙ্গলব
 const DAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const card = "rounded-2xl border border-[#D9D8D1] bg-[#FCF6EF] p-4 sm:p-5";
 const input = "field !h-11 !rounded-xl !text-sm";
-const btn = "rounded-xl bg-[#0B362A] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#174B3B] disabled:opacity-50";
-const ghost = "rounded-xl border border-[#D9D8D1] bg-white px-3 py-2 text-xs font-bold text-[#0B362A]";
+const btn = "rounded-xl bg-[#256B52] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#2E7D5F] disabled:opacity-50";
+const ghost = "rounded-xl border border-[#D9D8D1] bg-white px-3 py-2 text-xs font-bold text-[#256B52]";
 
 export default function StudentPage() {
   const router = useRouter();
@@ -208,20 +208,20 @@ export default function StudentPage() {
               {bn ? "Notes, routine, assignment, revision আর flashcard, সব এক জায়গায়।" : "Notes, routine, assignments, revision and flashcards in one place."}
             </p>
           </div>
-          {saved && <p className="text-xs font-bold text-[#0B362A]" role="status">{saved}</p>}
+          {saved && <p className="text-xs font-bold text-[#256B52]" role="status">{saved}</p>}
         </div>
 
         <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label={bn ? "Student অংশ" : "Student sections"}>
           {tabs.map(([key, label]) => (
             <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
-              className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-bold transition ${tab === key ? "bg-[#DDF491] text-[#0B362A]" : "border border-[#D9D8D1] bg-white text-[#101412]/70"}`}>
+              className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-bold transition ${tab === key ? "bg-[#DDF491] text-[#256B52]" : "border border-[#D9D8D1] bg-white text-[#101412]/70"}`}>
               {label}
               {key === "revision" && dueRevisions.length > 0 && <span className="ml-1.5 rounded-full bg-red-600 px-1.5 text-[11px] text-white">{bnDigits(dueRevisions.length, lang)}</span>}
             </button>
           ))}
         </div>
 
-        {loading && <p className="mt-8 text-center text-sm font-bold text-[#0B362A]">{bn ? "লোড হচ্ছে…" : "Loading…"}</p>}
+        {loading && <p className="mt-8 text-center text-sm font-bold text-[#256B52]">{bn ? "লোড হচ্ছে…" : "Loading…"}</p>}
         {!loading && error && (
           <section className={`${card} mt-5 text-center`}>
             <p className="text-sm font-bold text-red-700">⚠️ {error}</p>
@@ -312,7 +312,7 @@ export default function StudentPage() {
                 return (
                   <div key={dayName} className={card}>
                     <h3 className="font-display text-[15px] font-extrabold text-[#101412]">
-                      {dayName}{day === new Date().getDay() && <span className="ml-2 rounded-full bg-[#DDF491] px-2 py-0.5 text-[11px] font-bold text-[#0B362A]">{bn ? "আজ" : "Today"}</span>}
+                      {dayName}{day === new Date().getDay() && <span className="ml-2 rounded-full bg-[#DDF491] px-2 py-0.5 text-[11px] font-bold text-[#256B52]">{bn ? "আজ" : "Today"}</span>}
                     </h3>
                     <div className="mt-2 grid gap-2">
                       {dayClasses.map((c) => (
@@ -360,7 +360,7 @@ export default function StudentPage() {
                   <div key={a.id} className={`flex flex-wrap items-center gap-2.5 rounded-2xl border p-3.5 ${urgent ? "border-red-300 bg-red-50" : "border-[#D9D8D1] bg-[#FCF6EF]"}`}>
                     <button type="button" aria-pressed={a.done} aria-label={bn ? "হয়ে গেছে" : "Mark done"}
                       onClick={() => patch("assignments", data.assignments.map((x) => (x.id === a.id ? { ...x, done: !x.done, status: !x.done ? "done" : "pending" } : x)))}
-                      className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 text-sm font-bold ${a.done ? "border-[#0B362A] bg-[#0B362A] text-[#DDF491]" : "border-[#0B362A]/30 text-transparent"}`}>✓</button>
+                      className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 text-sm font-bold ${a.done ? "border-[#256B52] bg-[#256B52] text-[#DDF491]" : "border-[#256B52]/30 text-transparent"}`}>✓</button>
                     <span className="min-w-0 flex-1">
                       <span className={`block truncate text-sm font-bold ${a.done ? "text-[#686D68] line-through" : "text-[#101412]"}`}>{a.title}</span>
                       <span className={`block text-xs font-bold ${urgent ? "text-red-700" : "text-[#686D68]"}`}>
@@ -457,7 +457,7 @@ export default function StudentPage() {
               {currentCard ? (
                 <div className="mt-3">
                   <button type="button" onClick={() => setFlipped((v) => !v)} aria-label={bn ? "Card উল্টান" : "Flip card"}
-                    className="grid min-h-48 w-full place-items-center rounded-3xl bg-[#0B362A] p-6 text-center text-white">
+                    className="grid min-h-48 w-full place-items-center rounded-3xl bg-[#256B52] p-6 text-center text-white">
                     <span>
                       <span className="block text-[11px] font-bold uppercase tracking-widest text-[#DDF491]">{flipped ? (bn ? "উত্তর" : "Answer") : (bn ? "প্রশ্ন" : "Question")}{currentCard.subject ? ` · ${currentCard.subject}` : ""}</span>
                       <span className="mt-2 block font-display text-xl font-extrabold leading-snug">{flipped ? currentCard.answer : currentCard.question}</span>
@@ -487,7 +487,7 @@ export default function StudentPage() {
               return (
                 <article key={g._id} className={card}>
                   <h3 className="font-display text-[15px] font-extrabold text-[#101412]">{g.icon} {g.title}</h3>
-                  <p className="mt-1 text-sm font-bold text-[#0B362A]">
+                  <p className="mt-1 text-sm font-bold text-[#256B52]">
                     {left === null || left === undefined ? (bn ? "পরীক্ষার তারিখ নেই" : "No exam date")
                       : left >= 0 ? (bn ? `পরীক্ষার আর ${bnDigits(left, lang)} দিন` : `${left} days to exam`)
                       : (bn ? "তারিখ পেরিয়ে গেছে" : "Date passed")}
@@ -499,7 +499,7 @@ export default function StudentPage() {
                       <span>{topics.length ? `${bnDigits(doneTopics, lang)}/${bnDigits(topics.length, lang)}` : (bn ? "টপিক নেই" : "No topics")}</span>
                     </div>
                     <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#E3E2DB]">
-                      <div className="h-full rounded-full bg-[#0B362A]" style={{ width: `${topics.length ? Math.round((doneTopics / topics.length) * 100) : 0}%` }} />
+                      <div className="h-full rounded-full bg-[#256B52]" style={{ width: `${topics.length ? Math.round((doneTopics / topics.length) * 100) : 0}%` }} />
                     </div>
                   </div>
                   <Link href="/dashboard" className={`${ghost} mt-3 inline-block`}>{bn ? "Goal-এ যান →" : "Open goal →"}</Link>
@@ -534,11 +534,11 @@ export default function StudentPage() {
               <div className="grid max-h-[55vh] gap-2.5 overflow-y-auto pr-1" aria-live="polite">
                 {!chat.length && <p className="text-sm font-semibold text-[#686D68]">{bn ? "নিচে প্রশ্ন লিখুন, যেমন: \"Present perfect tense সহজ করে বুঝিয়ে দাও\"" : "Ask below, e.g. \"Explain present perfect tense simply\""}</p>}
                 {chat.map((m, i) => (
-                  <div key={i} className={`max-w-[92%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm font-medium leading-relaxed ${m.role === "user" ? "justify-self-end bg-[#DDF491] text-[#0B362A]" : "justify-self-start border border-[#D9D8D1] bg-white text-[#101412]"}`}>
+                  <div key={i} className={`max-w-[92%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm font-medium leading-relaxed ${m.role === "user" ? "justify-self-end bg-[#DDF491] text-[#256B52]" : "justify-self-start border border-[#D9D8D1] bg-white text-[#101412]"}`}>
                     {m.text}
                   </div>
                 ))}
-                {aiBusy && <p className="text-sm font-bold text-[#0B362A]">{bn ? "AI ভাবছে…" : "AI is thinking…"}</p>}
+                {aiBusy && <p className="text-sm font-bold text-[#256B52]">{bn ? "AI ভাবছে…" : "AI is thinking…"}</p>}
               </div>
               <form className="mt-3 flex gap-2" onSubmit={(ev) => {
                 ev.preventDefault();

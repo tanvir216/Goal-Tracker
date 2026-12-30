@@ -11,11 +11,11 @@ export default function MountainCard({ pct, streakDays, todayLabel, weekLabel, t
     <section
       aria-label={lang === "bn" ? "আজকের অগ্রগতি" : "Today's progress"}
       className="relative overflow-hidden rounded-[1.6rem] text-white shadow-[0_24px_50px_-28px_rgba(16,20,18,0.55)]"
-      style={{ background: "linear-gradient(150deg, #3A1E08 0%, #174B3B 55%, #0B362A 130%)" }}
+      style={{ background: "linear-gradient(150deg, #3A1E08 0%, #2E7D5F 55%, #256B52 130%)" }}
     >
       <svg viewBox="0 0 320 170" className="block h-36 w-full sm:h-44 lg:h-52" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <circle cx="282" cy="30" r="13" fill="#DDF491" opacity="0.9" />
-        <path d="M-10 170 L90 70 L150 118 L215 38 L330 170 Z" fill="#174B3B" opacity="0.85" />
+        <path d="M-10 170 L90 70 L150 118 L215 38 L330 170 Z" fill="#2E7D5F" opacity="0.85" />
         <path d="M60 170 L180 52 L250 112 L330 170 Z" fill="#9A4E16" opacity="0.8" />
         <path d="M196 62 L215 38 L234 62 L224 56 L215 64 L206 56 Z" fill="#FCF6EF" opacity="0.95" />
         <path d={pathD} fill="none" stroke="#FCF6EF" strokeWidth="2.5" strokeDasharray="1 7" strokeLinecap="round" opacity="0.85" />

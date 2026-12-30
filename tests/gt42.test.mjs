@@ -12,7 +12,7 @@ test("gt42 no heroui/framer in bundle path", () => {
 test("gt42 singapore region and sw v22 cache-first shell", () => {
   assert.deepEqual(JSON.parse(read("vercel.json")).regions, ["sin1"]);
   const sw = read("public/sw.js");
-  assert.ok(sw.includes("goal-tracker-v22"));
+  assert.ok(sw.includes("goal-tracker-v23"));
   assert.ok(sw.includes('"/dashboard"'));
   assert.ok(sw.includes("return cached || network"));
 });
