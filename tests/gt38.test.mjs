@@ -72,5 +72,5 @@ test("student page has all sections and nav reaches it", () => {
   assert.ok((top.match(/href: "\/student"/g) || []).length >= 2);
   assert.match(top, /gt-bottombar/);
   assert.ok(read("app/dashboard/page.js").includes("<StudentSummary />"));
-  assert.ok(read("public/sw.js").includes("goal-tracker-v21"));
+  assert.ok(read("public/sw.js").includes("goal-tracker-v22"));
 });

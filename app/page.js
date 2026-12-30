@@ -112,7 +112,7 @@ export default function Home() {
                 {lang === "bn" ? "কভার পেজ, CV বা CGPA হিসাব দরকার?" : "Need a cover page, CV or CGPA calculation?"}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-cream-100/75">
-                {lang === "bn" ? "VersityReport-এ ফ্রি বানান — Cover Page, CV, CGPA আর PDF Tools, এক জায়গায়।" : "Make it free on VersityReport — cover pages, CVs, CGPA and PDF tools in one place."}
+                {lang === "bn" ? "VersityReport-এ ফ্রি বানান — Cover Page, CV, CGPA, Application আর Reference, এক জায়গায়।" : "Make it free on VersityReport — cover pages, CVs, CGPA, applications and references in one place."}
               </p>
             </div>
             <a href="https://all-in-one-eight-pied.vercel.app/" target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-volt-400 px-7 py-3.5 text-base font-bold text-white shadow-glow transition hover:-translate-y-0.5">

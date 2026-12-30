@@ -24,5 +24,5 @@ test("dark mode: search, muted text and calendar are readable", () => {
   assert.ok(css.includes('html[data-theme="dark"] .text-\\[\\#686D68\\] { color: rgba(241, 245, 239, 0.78)'));
   assert.ok(css.includes('html[data-theme="dark"] .bg-\\[\\#E5E7EB\\]'));
   assert.ok(css.includes('html[data-theme="dark"] .ring-ink-900'));
-  assert.ok(read("public/sw.js").includes("goal-tracker-v21"));
+  assert.ok(read("public/sw.js").includes("goal-tracker-v22"));
 });

@@ -1,5 +1,4 @@
 "use client";
-import { HeroUIProvider } from "@heroui/react";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 const LangCtx = createContext({ lang: "bn", setLang: () => {}, theme: "light", setTheme: () => {} });
@@ -42,8 +41,6 @@ export default function Providers({ children }) {
     try { localStorage.setItem("goal-tracker-theme", value); } catch {}
   }, [theme]);
   return (
-    <HeroUIProvider>
-      <LangCtx.Provider value={{ lang, setLang, theme, setTheme }}>{children}</LangCtx.Provider>
-    </HeroUIProvider>
+    <LangCtx.Provider value={{ lang, setLang, theme, setTheme }}>{children}</LangCtx.Provider>
   );
 }

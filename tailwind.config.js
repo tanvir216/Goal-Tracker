@@ -1,9 +1,7 @@
-const { heroui } = require("@heroui/react");
 module.exports = {
   content: [
     "./app/**/*.{js,jsx}",
     "./components/**/*.{js,jsx}",
-    "./node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {
@@ -26,5 +24,5 @@ module.exports = {
     },
   },
   darkMode: "class",
-  plugins: [heroui({ themes: { light: { colors: { primary: { DEFAULT: "#0B362A", foreground: "#FFFFFF" }, success: { DEFAULT: "#174B3B", foreground: "#E9F4C4" }, focus: "#0B362A" } } } })],
+  plugins: [],
 };

@@ -50,5 +50,5 @@ test("every main segment has friendly error screen with retry", () => {
 });
 
 test("service worker cache bumped to v20", () => {
-  assert.ok(read("public/sw.js").includes("goal-tracker-v21"));
+  assert.ok(read("public/sw.js").includes("goal-tracker-v22"));
 });

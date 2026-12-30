@@ -1,9 +1,12 @@
-const CACHE = "goal-tracker-v21";
-const SHELL_PATHS = new Set(["/", "/login", "/signup"]);
+const CACHE = "goal-tracker-v22";
+const SHELL_PATHS = new Set(["/", "/login", "/signup", "/dashboard", "/student", "/academic", "/settings", "/report"]);
 const PRECACHE = [
   "/",
   "/login",
   "/signup",
+  "/dashboard",
+  "/student",
+  "/academic",
   "/offline.html",
   "/manifest.webmanifest",
   "/icons/icon-192.png",
@@ -34,17 +37,18 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response && response.status === 200 && SHELL_PATHS.has(url.pathname)) {
-            const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
-          }
-          return response;
-        })
-        .catch(async () => (await caches.match(request)) || caches.match("/offline.html"))
-    );
+    // Cache-first shell: page সঙ্গে সঙ্গে খোলে, নতুন version পেছনে cache হয়।
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const cached = SHELL_PATHS.has(url.pathname) ? await cache.match(request) : null;
+      const network = fetch(request).then((response) => {
+        if (response && response.status === 200 && SHELL_PATHS.has(url.pathname)) {
+          cache.put(request, response.clone()).catch(() => {});
+        }
+        return response;
+      }).catch(async () => cached || cache.match("/offline.html"));
+      return cached || network;
+    })());
     return;
   }
 
